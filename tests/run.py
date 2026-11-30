@@ -1027,6 +1027,22 @@ def debug_jump(b):
 
 
 @test
+def item_img(b):
+    """もちもの画像（itemImg）：画像がある物は一覧にサムネイル、開くと大きい画像。ない物は文字だけ"""
+    pg = page(b, MINI)
+    pg.click("text=はじめから"); advance(pg); pg.click("#card")
+    pg.evaluate("() => { const m = window.__mg; m.state.items.push('key', 'memo'); m.openNotebook(); }")
+    pg.click("#nbook >> text=もちもの")
+    k = pg.locator("#nbook details.item", has_text="鍵")
+    assert k.locator("summary img.item-thumb").count() == 1
+    k.locator("summary").click()
+    img = k.locator(".desc img.item-img")
+    assert img.is_visible() and pg.evaluate("(e) => e.naturalWidth", img.element_handle()) > 0   # 画像が読みこめている
+    assert pg.locator("#nbook details.item", has_text="メモ").count() == 0 and "メモ" in pg.inner_text("#nbook")   # 画像も説明もない物は今までどおり文字だけ
+    return pg.errs
+
+
+@test
 def item_info(b):
     """もちものを押すと説明が開く。調べが進むと説明が変わる（冬の汐見の新聞の切り抜き）"""
     pg = page(b, FUYU)
