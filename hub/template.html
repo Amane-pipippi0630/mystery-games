@@ -13,6 +13,7 @@ html,body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans
 body{background:radial-gradient(ellipse at 50% 0%,#24304a 0%,var(--bg) 60%) no-repeat;display:flex;justify-content:center}
 #wrap{width:100%;max-width:560px;padding:34px 16px 40px}
 .eyebrow{color:var(--accent);font-size:12px;letter-spacing:.35em;text-align:center}
+.eyebrow.top{margin:6px 0 12px}
 h1{font-family:'Shippori Mincho',serif;font-weight:800;font-size:38px;letter-spacing:.08em;text-align:center;margin:8px 0 10px;text-shadow:0 4px 30px #000}
 .lead{color:var(--sub);font-size:14px;line-height:1.9;text-align:center;text-wrap:balance}
 .stat{display:flex;justify-content:center;gap:10px;margin:18px 0 6px}
@@ -77,6 +78,7 @@ let toastT;
 const toast = t => { const e = document.getElementById('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2200); };
 
 const allGames = H.games.concat(H.epilogue ? [H.epilogue] : []);
+const TOP_TITLE = H.series.map(x => x.name).join('・');
 const gamesOf = sid => H.games.filter(g => g.series === sid);
 const trilogyOf = sid => gamesOf(sid).filter(g => g.trilogy);
 const epiOf = sid => (H.epilogue && H.epilogue.series === sid) ? H.epilogue : null;
@@ -117,8 +119,11 @@ const w = document.getElementById('wrap');
 const FOOTER = '<footer>進み具合とクリアの記録は、このブラウザに保存されます。<br>音楽：OpenTracks（旧DOVA-SYNDROME）の素材を使っています。音源の抜き出し・転用・再配布は禁止です。</footer>';
 
 function renderTop() {
-  w.innerHTML = `<div class="eyebrow">${esc(H.eyebrow)}</div><h1>${esc(H.title)}</h1><p class="lead">${esc(H.lead)}</p>
-    <div class="stat"><span>⭐️ クリア ${H.games.filter(g => cleared.includes(g.id)).length} / ${H.games.length}</span></div>
+  // 題字は置かない（全体の名前は未定）。数えるのは遊べる作品（status: play）だけ
+  const playable = allGames.filter(g => g.status === 'play');
+  document.title = TOP_TITLE;
+  w.innerHTML = `<div class="eyebrow top">${esc(H.eyebrow)}</div><p class="lead">${esc(H.lead)}</p>
+    <div class="stat"><span>⭐️ クリア ${playable.filter(g => cleared.includes(g.id)).length} / ${playable.length}</span></div>
     <div class="sec">シリーズを選ぶ</div>`;
   H.series.forEach(s => {
     const gs = gamesOf(s.id);
@@ -158,6 +163,7 @@ function renderSeries(sid) {
   const allDone = tri.length > 0 && triDone === tri.length;
   const epi = epiOf(sid);
   w.innerHTML = '';
+  document.title = s.name;
   const back = document.createElement('button'); back.className = 'back'; back.textContent = '← シリーズ選択へ';
   back.onclick = renderTop;
   w.appendChild(back);

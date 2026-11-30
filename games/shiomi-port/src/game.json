@@ -3,7 +3,7 @@
  "nbLabel": "捜査メモ",
   "id": "shiomi-port",
   "title": "汐見港殺人事件",
-  "hub": "../../index.html",
+  "hub": "../../index.html?s=shiomi",
   "start": "ch1",
   "chapters": [
     "ch1"

@@ -47,7 +47,7 @@ def main():
     if errs:
         raise SystemExit("エラー:\n" + "\n".join(errs))
     data = json.dumps(h, ensure_ascii=False).replace("</", "<\\/")
-    html = (HUB / "template.html").read_text(encoding="utf-8").replace("{{TITLE}}", h["title"]).replace("{{DATA}}", data)
+    html = (HUB / "template.html").read_text(encoding="utf-8").replace("{{TITLE}}", "・".join(x["name"] for x in h["series"])).replace("{{DATA}}", data)
     (ROOT / "index.html").write_text(html, encoding="utf-8")
     print(f"できあがり: index.html（作品 {len(h['games'])} 本）")
 
