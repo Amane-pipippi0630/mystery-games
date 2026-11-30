@@ -1048,19 +1048,51 @@ def you_shomei_ch5(b):
         click(pg, "聞く", "梓", "いまのこと"); assert "四十二ページ" in msg(pg); advance(pg)   # 目録を見ずに即答する
         click(pg, "移動", "閲覧室"); advance(pg)
         click(pg, "調べる", "綴じ込み"); assert "赤い字もない" in msg(pg); advance(pg)
-        contra(pg, "覚知", "22時50分"); assert "言い切れない" in msg(pg); advance(pg)
+        contra(pg, "覚知", "炎上する"); assert "言い切れない" in msg(pg) and "22時50分" not in msg(pg); advance(pg)
         click(pg, "聞く", "梓", "署名の記者のこと"); assert "父です" in msg(pg); advance(pg)
         click(pg, "聞く", "梓", "載らなかった写真のこと"); assert "開けたことがありません" in msg(pg); advance(pg)
         click(pg, "移動", "書庫の前"); advance(pg)
         click(pg, "聞く", "梓", "載らなかった写真のこと"); advance(pg)
         pg.locator("#cmd button", has_text=pick).first.click(); advance(pg)
         click(pg, "移動", "喫茶店"); advance(pg)
-        pg.wait_for_function("window.__mg.state.done === true", timeout=10000)
+        pg.wait_for_function("window.__mg.state.chapter === 'ch6'", timeout=10000)   # 梓の電話のあと、第6章へ
         log = pg.evaluate("window.__mg.state.log.map(e => e.t).join('\\n')")
         assert word in log and "見せるだけなら" in log, pick   # どの選択でも電話は来る。言い方だけ変わる
         assert pg.errs == [], pg.errs
         pg.close()
     return []
+
+
+@test
+def you_shomei_ch6(b):
+    """署名のない記事 第6章：梓が父の箱を開けてネガを全部複写、黒板に揚げ物なし、風向き、白石の検証の問い（まちがいは選び直し）、茶封筒の使途と50分、村瀬の献立帳と記事の矛盾で終わる"""
+    pg = page(b, YOU1)
+    pg.click("text=はじめから"); pg.click("#bGo"); advance(pg); pg.click("#card")
+    pg.evaluate("() => { const m = window.__mg; m.state.items.push('kirinuki', 'satei'); m.startChapter('ch6'); }")
+    advance(pg); pg.click("#card"); pg.click("#modal >> text=つづける")
+    assert "一週間" in pg.evaluate("window.__mg.state.log.map(e => e.t).join('')")       # 冒頭で時間の経過を見せる
+    click(pg, "移動", "資料室"); advance(pg)
+    click(pg, "調べる", "箱"); advance(pg)
+    assert "十二枚、全部複写します" in pg.evaluate("window.__mg.state.log.map(e => e.t).join('')")
+    click(pg, "調べる", "ネガの複写"); assert "揚げ物の字は、どこにもない" in msg(pg); advance(pg)
+    click(pg, "移動", "研究室"); advance(pg)
+    click(pg, "聞く", "白石", "延焼の検証"); assert "風向き" in msg(pg); advance(pg)   # 風の記録がないと検証しない
+    click(pg, "調べる", "パソコン"); advance(pg)
+    click(pg, "聞く", "白石", "延焼の検証"); advance(pg)
+    pg.locator("#cmd button", has_text="調理場").first.click(); assert "燃え残る" in msg(pg); advance(pg)   # まちがいは選び直し
+    pg.locator("#cmd button", has_text="倉庫の側").first.click(); advance(pg)
+    assert pg.evaluate("window.__mg.state.f.kensho_done")
+    click(pg, "移動", "客室"); advance(pg)
+    click(pg, "調べる", "茶封筒"); advance(pg); click(pg, "調べる", "茶封筒"); advance(pg)
+    click(pg, "調べる", "記事のコピー"); advance(pg)
+    click(pg, "移動", "帳場"); advance(pg)
+    click(pg, "聞く", "村瀬", "その日の献立"); advance(pg)
+    contra(pg, "揚げ物の油の始末", "献立帳"); advance(pg)
+    S = pg.evaluate("window.__mg.state")
+    assert {"kokuban", "kisho", "shiraishi_k", "shito", "gap", "murase_k", "y_age"} <= {c.get("id") for c in S["cards"]}, S["f"]
+    click(pg, "移動", "客室"); advance(pg)
+    pg.wait_for_function("window.__mg.state.done === true", timeout=10000)
+    return pg.errs
 
 
 @test
