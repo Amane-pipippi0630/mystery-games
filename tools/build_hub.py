@@ -18,6 +18,12 @@ HUB = ROOT / "hub"
 def main():
     h = json.loads((HUB / "hub.json").read_text(encoding="utf-8"))
     errs = []
+    series_ids = [s["id"] for s in h.get("series", [])]
+    if not series_ids:
+        errs.append("hub.json に series がありません")
+    for g in h["games"] + ([h["epilogue"]] if h.get("epilogue") else []):
+        if g.get("series") not in series_ids:
+            errs.append(f"{g['id']}: series '{g.get('series')}' が series 一覧にありません")
     thumbs = HUB / "thumbs"
     thumbs.mkdir(exist_ok=True)
     for f in thumbs.glob("*.webp"):
@@ -41,10 +47,11 @@ def main():
     if errs:
         raise SystemExit("エラー:\n" + "\n".join(errs))
     data = json.dumps(h, ensure_ascii=False).replace("</", "<\\/")
-    html = (HUB / "template.html").read_text(encoding="utf-8").replace("{{TITLE}}", h["title"]).replace("{{DATA}}", data)
+    html = (HUB / "template.html").read_text(encoding="utf-8").replace("{{TITLE}}", "・".join(x["name"] for x in h["series"])).replace("{{DATA}}", data)
     (ROOT / "index.html").write_text(html, encoding="utf-8")
     print(f"できあがり: index.html（作品 {len(h['games'])} 本）")
 
 
 if __name__ == "__main__":
     main()
+

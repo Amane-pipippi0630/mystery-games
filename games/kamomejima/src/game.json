@@ -3,7 +3,7 @@
  "nbLabel": "取材メモ",
   "id": "kamomejima",
   "title": "鴎島館の論理",
-  "hub": "../../index.html",
+  "hub": "../../index.html?s=shiomi",
   "start": "ch1",
   "chapters": [
     "ch1",

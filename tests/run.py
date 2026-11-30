@@ -360,19 +360,28 @@ def notebook(b):
     return pg.errs
 
 
-def hub_page(b):
+def hub_page(b, s=None, q=""):
+    """作品選択を開く。s にシリーズのid（shiomi・you）を渡すと、そのシリーズの作品選択から始める"""
     ctx = b.new_context(viewport={"width": 390, "height": 844})
     pg = ctx.new_page(); pg.errs = []
     pg.on("pageerror", lambda e: pg.errs.append(str(e)))
-    pg.goto(HUB)
+    qs = "&".join(x for x in ([f"s={s}"] if s else []) + ([q] if q else []))
+    pg.goto(HUB + ("?" + qs if qs else ""))
     return pg
 
 
 @test
 def hub(b):
-    """作品選択：遊べる作品へ移動して戻れる。クリアで⭐️、続きがあれば「つづきあり」"""
+    """作品選択：シリーズを選んで作品へ移動し、クリア後はそのシリーズの作品選択に戻る。クリアで⭐️、続きがあれば「つづきあり」"""
     pg = hub_page(b)
-    assert pg.locator(".game").count() == 4
+    # トップはシリーズの選択だけ。題字（全体の名前）は置かず、クリア数は遊べる作品だけで数える
+    assert pg.locator(".series-card").count() == 2 and pg.locator(".game[data-id]").count() == 0
+    assert pg.locator("h1").count() == 0
+    assert pg.title() == "汐見ミステリー・陽の名で"
+    assert "0 / 5" in pg.locator(".stat").inner_text()   # 汐見の4作＋エピローグ。準備中の3作は数えない
+    pg.click(".series-card:has-text('汐見ミステリー')")
+    assert pg.title() == "汐見ミステリー" and pg.locator("h1").inner_text() == "汐見ミステリー"
+    assert pg.locator(".game[data-id]").count() == 4
     assert pg.locator(".game[data-id=epilogue]").count() == 0
     assert pg.locator(".game.soon").count() == 0  # すべて公開
     pg.click(".game[data-id=shiomi-port]")
@@ -380,22 +389,56 @@ def hub(b):
     pg.click("text=はじめから"); pg.click("#bGo"); click(pg, "移動", "居間")
     pg.click("#menu"); pg.click("#modal .row:has-text('タイトルへ')")
     pg.click("text=作品選択へ")
-    pg.wait_for_selector(".game")
+    pg.wait_for_selector(".game[data-id=shiomi-port]")       # シリーズ選択ではなく、汐見の作品選択に戻る
+    assert "s=shiomi" in pg.url and pg.locator("h1").inner_text() == "汐見ミステリー"
     assert "つづきあり" in pg.locator(".game[data-id=shiomi-port]").inner_text()
     assert pg.locator(".game[data-id=shiomi-port] .clear").count() == 0
     pg.evaluate("localStorage.setItem('mg:cleared', JSON.stringify(['shiomi-port']))"); pg.reload()
     assert pg.locator(".game[data-id=shiomi-port] .clear").count() == 1
-    assert "1 / 4" in pg.locator(".stat").inner_text()
+    assert "1 / 5" in pg.locator(".stat").inner_text()
+    pg.click(".back"); assert "1 / 5" in pg.locator(".stat").inner_text()
+    return pg.errs
+
+
+@test
+def hub_you(b):
+    """『陽の名で』：どちらのシリーズも遊んだ記録がない人にだけ案内を出す。作品は前作のクリアで順に開く"""
+    pg = hub_page(b)
+    pg.click(".series-card:has-text('陽の名で')")
+    assert "単独でも遊べます" in pg.inner_text("#openpop")
+    pg.click("#openpop .sub-btn")                            # 「汐見ミステリーへ」
+    assert pg.locator("h1").inner_text() == "汐見ミステリー"
+    pg.click(".back"); pg.click(".series-card:has-text('陽の名で')")
+    assert pg.locator("#openpop").count() == 1               # 記録がない間は、選ぶたびに出る
+    pg.click("#openpop .ok")                                 # 「このまま遊ぶ」
+    assert pg.locator("h1").inner_text() == "陽の名で"
+    assert pg.locator(".game[data-id]").count() == 3
+    assert "locked" not in pg.locator(".game[data-id=you-shomei]").get_attribute("class")
+    t = pg.locator(".game[data-id=you-tenraku]")
+    assert "locked" in t.get_attribute("class") and "署名のない記事』をクリア" in t.inner_text()
+    assert "転落の重心』をクリア" in pg.locator(".game[data-id=you-teisei]").inner_text()
+    assert "20年前の火災" in pg.locator(".game[data-id=you-shomei]").inner_text()
+    assert "廃止が決まったフェリー航路" in t.inner_text()              # 鍵がかかっていても紹介文は見せる
+    assert pg.locator(".stat").inner_text().strip() == "制作中"        # 遊べる作品がないシリーズは数えない
+    # 汐見を1作でもクリアしていれば、案内は出ない
+    pg.evaluate("localStorage.setItem('mg:cleared', JSON.stringify(['shiomi-port']))"); pg.goto(HUB)
+    pg.click(".series-card:has-text('陽の名で')")
+    assert pg.locator("#openpop").count() == 0 and pg.locator("h1").inner_text() == "陽の名で"
+    # 第一作をクリアすると第二作が開く
+    pg.evaluate("localStorage.setItem('mg:cleared', JSON.stringify(['you-shomei']))"); pg.goto(HUB + "?s=you")
+    assert "locked" not in pg.locator(".game[data-id=you-tenraku]").get_attribute("class")
+    assert "locked" in pg.locator(".game[data-id=you-teisei]").get_attribute("class")
     return pg.errs
 
 
 @test
 def hub_epilogue(b):
     """三部作を1つクリアすると隠しエピローグが「？？？」で見え、全部クリアで開く"""
-    pg = hub_page(b)
+    pg = hub_page(b, "shiomi")
     pg.evaluate("localStorage.setItem('mg:cleared', JSON.stringify(['kamomejima']))"); pg.reload()
     e = pg.locator(".game[data-id=epilogue]")
     assert e.count() == 1 and "locked" in e.get_attribute("class") and "1/3" in e.inner_text()
+    assert "？？？" in e.inner_text() and e.locator(".lockmsg").count() == 0   # 隠しエピローグは伏せたまま
     pg.evaluate("localStorage.setItem('mg:cleared', JSON.stringify(['kamomejima','furiko','fuyu-shiomi']))"); pg.reload()
     e = pg.locator(".game[data-id=epilogue]")
     assert "locked" not in e.get_attribute("class") and "最後のページ" in e.inner_text()
@@ -879,14 +922,15 @@ def epilogue_clear(b):
 @test
 def sequential_unlock(b):
     """前の作品をクリアしないと次の作品は開かない（作品選択とタイトル画面の両方）"""
-    pg = hub_page(b); pg.evaluate("localStorage.setItem('mg:cleared','[]')"); pg.reload()
+    pg = hub_page(b, "shiomi"); pg.evaluate("localStorage.setItem('mg:cleared','[]')"); pg.reload()
     furi = pg.locator('.game[data-id="furiko"]')
     assert "locked" in furi.get_attribute("class") and "鴎島館の論理』をクリア" in furi.inner_text()
+    assert "下町の川沿い" in furi.inner_text() and furi.locator(".lockmsg").count() == 1   # 紹介文と鍵の案内を併記
     assert "locked" not in pg.locator('.game[data-id="kamomejima"]').get_attribute("class")
     pg2 = page(b, FURI, cleared=["shiomi-port"])
     assert "鴎島館の論理』をクリアすると遊べます" in pg2.inner_text("#title")
     assert pg2.locator("#title button", has_text="はじめから").count() == 0
-    pg3 = hub_page(b); pg3.evaluate("""localStorage.setItem('mg:cleared','["kamomejima"]')"""); pg3.reload()
+    pg3 = hub_page(b, "shiomi"); pg3.evaluate("""localStorage.setItem('mg:cleared','["kamomejima"]')"""); pg3.reload()
     assert "locked" not in pg3.locator('.game[data-id="furiko"]').get_attribute("class")
     assert "locked" in pg3.locator('.game[data-id="fuyu-shiomi"]').get_attribute("class")
     return pg.errs + pg2.errs + pg3.errs
@@ -897,14 +941,14 @@ def hub_debug(b):
     """作品選択に ?debug をつけると、クリア記録を切り替えて第二作・第三作・エピローグをすぐ遊べる"""
     pg = hub_page(b)
     assert pg.locator(".debug").count() == 0                      # ふだんは出ない
-    pg.goto(HUB + "?debug")
-    pg.click(".debug >> text=第二作までクリア")
+    pg.goto(HUB + "?s=shiomi&debug")
+    pg.click(".debug >> text=汐見ミステリー：2作目までクリア")
     pg.wait_for_selector(".debug")
     assert pg.evaluate("JSON.parse(localStorage.getItem('mg:cleared'))") == ["kamomejima", "furiko"]
     # 新しく開いた作品はポップアップで知らせる（一度だけ）
     pop = pg.inner_text("#openpop"); assert "振り子の止まる夜" in pop and "冬の汐見" in pop, pop
     pg.click("#openpop .ok"); pg.reload(); pg.wait_for_selector(".debug"); assert pg.locator("#openpop").count() == 0
-    pg.click(".debug >> text=第三作までクリア")
+    pg.click(".debug >> text=汐見ミステリー：3作目までクリア")
     pg.wait_for_selector(".game[data-id=epilogue]")
     assert "最後のページ" in pg.inner_text("#openpop") and "冬の汐見" not in pg.inner_text("#openpop")
     pg.click("#openpop .ok")
