@@ -1200,10 +1200,16 @@ function itemInfo(i) {
   if (typeof v === 'string') return v;
   const r = v.find(r => cond(r.if)); return r ? r.text : '';
 }
+// もちものの画像：game.json の itemImg: {アイテムid: "画像名"}（実体は src/item/<画像名>）。無い物は文字だけ
+function itemImgSrc(i) {
+  const name = D.itemImg && D.itemImg[i];
+  return name && D.assets && D.assets.item ? D.assets.item[name] || null : null;
+}
 function nbItems(body) {
   // 押すと説明が開く（開いたものは、タブを切り替えても開いたまま）
-  body.innerHTML = S.items.length ? S.items.map(i => { const t = itemInfo(i);
-    return t ? `<details class="nb-entry item" data-i="${esc(i)}"${nbOpenItems.has(i) ? ' open' : ''}><summary class="txt">${esc(D.items[i])}</summary><div class="desc">${esc(t)}</div></details>`
+  body.innerHTML = S.items.length ? S.items.map(i => { const t = itemInfo(i), img = itemImgSrc(i);
+    const thumb = img ? `<img class="item-thumb" src="${img}" alt="">` : '';
+    return (t || img) ? `<details class="nb-entry item" data-i="${esc(i)}"${nbOpenItems.has(i) ? ' open' : ''}><summary class="txt">${thumb}${esc(D.items[i])}</summary><div class="desc">${img ? `<img class="item-img" src="${img}" alt="">` : ''}${esc(t)}</div></details>`
              : `<div class="nb-entry"><div class="txt">${esc(D.items[i])}</div></div>`; }).join('') : '<p class="nb-empty">まだ何も持っていない。</p>';
   body.querySelectorAll('details.item').forEach(d => d.addEventListener('toggle', () => { d.open ? nbOpenItems.add(d.dataset.i) : nbOpenItems.delete(d.dataset.i); }));
 }
@@ -1242,7 +1248,7 @@ const hm = s => { s = s || 0; const h = Math.floor(s / 3600), m = Math.floor(s %
 // ---------- 起動時の一括読み込み ----------
 // 背景をすべて先に読み込んでおき、遊んでいる間は通信しないようにする。
 function preload() {
-  const urls = Object.values((D.assets && D.assets.bg) || {});
+  const urls = Object.values((D.assets && D.assets.bg) || {}).concat(Object.values((D.assets && D.assets.item) || {}));
   let done = 0, failed = 0;
   const bar = $('loadbar'), txt = $('loadtxt');
   const tick = () => { bar.style.width = (urls.length ? done / urls.length * 100 : 100) + '%'; txt.textContent = `読み込み中… ${done}/${urls.length}`; };
@@ -1338,3 +1344,4 @@ preload().then(failed => {
   if (failed) toast(`背景 ${failed} 枚を読み込めませんでした`);
 });
 })();
+

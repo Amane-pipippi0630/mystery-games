@@ -10,6 +10,8 @@
 games/<id>/src/ に game.json・章ごとの <章id>.json・bg/<名前>.jpg を置く。
 エンジン（engine/）とシナリオはHTMLに埋め込み、背景は幅1280pxのWebPにして
 games/<id>/bg/ に書き出す。背景は起動時にまとめて読み込むので、遊んでいる間は通信しない。
+もちものの画像は src/item/<名前>.jpg に置き、game.json の itemImg: {アイテムid: "名前"} で
+結びつける。幅480pxのWebPにして games/<id>/item/ に書き出す（任意。無い物は文字だけ）。
 """
 import base64, hashlib, io, json, re, shutil, sys
 from pathlib import Path
@@ -17,6 +19,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 BG_WIDTH = 1280      # 背景の最大幅（px）
+ITEM_WIDTH = 480     # もちもの画像の最大幅（px）
 BG_QUALITY = 80      # WebPの画質
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 TOK = re.compile(r"\s*(\|\||&&|!|\(|\)|true|false|[a-z]+:[A-Za-z0-9_\-]+(?:\s*(?:>=|<=|==|!=|>|<)\s*-?\d+)?)")
@@ -131,7 +134,7 @@ def load(gid):
         if c.get("id") != cid:
             raise SystemExit(f"{cid}.json の id が {c.get('id')} になっています")
         g["chapters"][cid] = c
-    g["assets"] = {"bg": {}}
+    g["assets"] = {"bg": {}, "item": {}}
     g["_bgsrc"] = {}
     bgdir = src / "bg"
     if bgdir.exists():
@@ -139,6 +142,13 @@ def load(gid):
             if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
                 g["_bgsrc"][f.stem] = f
                 g["assets"]["bg"][f.stem] = f"bg/{f.stem}.webp"
+    g["_itemsrc"] = {}
+    idir = src / "item"
+    if idir.exists():
+        for f in sorted(idir.iterdir()):
+            if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
+                g["_itemsrc"][f.stem] = f
+                g["assets"]["item"][f.stem] = f"item/{f.stem}.webp"
     return g
 
 
@@ -194,6 +204,14 @@ def check(g):
                 c.warn(f"src/bg/{f.name}", f"幅が {w}px です（1280px以上がおすすめ）")
             if abs(w / h - 16 / 9) > 0.03:
                 c.warn(f"src/bg/{f.name}", f"縦横比が16:9ではありません（{w}x{h}）。はみ出た部分は切れます")
+    for k, f in g["_itemsrc"].items():
+        if not NAME.match(k):
+            c.err(f"src/item/{f.name}", "ファイル名は英小文字・数字・ハイフンにしてください")
+    for iid, name in (g.get("itemImg") or {}).items():
+        if iid not in g["items"]:
+            c.err("game.itemImg", f"アイテム {iid} は items にありません")
+        elif name not in g["_itemsrc"]:
+            c.err("game.itemImg", f"もちもの画像 {name} が src/item にありません")
     if g["start"] not in g["chapters"]:
         c.err("game", f"start の章 {g['start']} がありません")
     check_audio(c, g)
@@ -363,6 +381,20 @@ def build(gid, only_check=False):
         else:
             bg_out.mkdir(exist_ok=True)
             (bg_out / f"{k}.webp").write_bytes(buf.getvalue())
+    item_out = out_dir / "item"
+    if item_out.exists():
+        shutil.rmtree(item_out)
+    for k, f in g.pop("_itemsrc").items():
+        im = Image.open(f).convert("RGB")
+        if im.width > ITEM_WIDTH:
+            im = im.resize((ITEM_WIDTH, round(ITEM_WIDTH * im.height / im.width)), Image.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, "WEBP", quality=BG_QUALITY, method=6)
+        if inline:
+            g["assets"]["item"][k] = "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+        else:
+            item_out.mkdir(exist_ok=True)
+            (item_out / f"{k}.webp").write_bytes(buf.getvalue())
     eng = ROOT / "engine"
     data = json.dumps(g, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = (eng / "template.html").read_text(encoding="utf-8")
@@ -381,3 +413,4 @@ if __name__ == "__main__":
     if not args:
         raise SystemExit(__doc__)
     build(args[0], "--check" in sys.argv)
+
