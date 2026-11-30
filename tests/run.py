@@ -977,8 +977,37 @@ def you_shomei_ch2(b):
     ids = {c.get("id") for c in pg.evaluate("window.__mg.state.cards")}
     assert {"ao_neji", "kumagai_slip", "soichi_21", "kayoko_22", "tae_2155", "murase_22", "fuutou_nai", "kumagai_fuutou"} <= ids, ids
     click(pg, "移動", "客室"); advance(pg)
+    pg.wait_for_function("window.__mg.state.chapter === 'ch3'", timeout=10000)   # 夜の場面のあと、第3章へ
+    return pg.errs
+
+
+@test
+def you_shomei_ch3(b):
+    """署名のない記事 第3章：熊谷の電話、フミの口すべり、関口の話、速報に名前がない、検索で「戸田」が0件、タエの涙のあと、客室で差出人のない封書が届く"""
+    pg = page(b, YOU1)
+    pg.click("text=はじめから"); pg.click("#bGo"); advance(pg); pg.click("#card")
+    pg.evaluate("() => { const m = window.__mg; m.state.items.push('shiryo'); m.startChapter('ch3'); }")
+    advance(pg); pg.click("#card"); pg.click("#modal >> text=つづける")
+    click(pg, "調べる", "スマホ"); advance(pg)
+    click(pg, "移動", "土産店"); advance(pg)
+    assert "戸田さんのこと" not in " ".join(pg.locator("#cmd button").all_inner_texts())
+    click(pg, "聞く", "フミ", "2008年の火災"); advance(pg)
+    click(pg, "移動", "共同湯"); advance(pg)
+    click(pg, "聞く", "関口", "2008年の火災"); advance(pg)
+    click(pg, "見せる", "編集部の資料", "蒼"); advance(pg)
+    click(pg, "聞く", "蒼", "記事を調べる"); advance(pg)
+    pg.fill("#sq", "松葉館"); click(pg, "探す"); assert "1件だけ" in msg(pg); advance(pg)
+    assert not pg.evaluate("window.__mg.state.f.s_toda")
+    click(pg, "聞く", "蒼", "記事を調べる"); advance(pg)
+    pg.fill("#sq", "戸田"); click(pg, "探す"); assert "0件" in msg(pg); advance(pg)
+    click(pg, "移動", "帳場"); advance(pg)
+    click(pg, "聞く", "タエ", "戸田さんのこと"); advance(pg)
+    S = pg.evaluate("window.__mg.state")
+    assert S["f"].get("ready3") and {"fumi_toda", "seki_shinbun", "no_name", "s_toda"} <= {c.get("id") for c in S["cards"]}, S["f"]
+    click(pg, "移動", "客室"); advance(pg)
     pg.wait_for_function("window.__mg.state.done === true", timeout=10000)
-    assert "you-shomei" not in pg.evaluate("localStorage.getItem('mg:cleared') || ''")   # 試作の終わりはクリア扱いにしない
+    S = pg.evaluate("window.__mg.state")
+    assert "kirinuki" in S["items"] and "you-shomei" not in pg.evaluate("localStorage.getItem('mg:cleared') || ''")
     return pg.errs
 
 
