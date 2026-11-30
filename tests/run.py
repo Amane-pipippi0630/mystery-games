@@ -860,12 +860,18 @@ def epilogue_clear(b):
     click(pg, "調べる", "墓石"); click(pg, "聞く", "宮下千鶴", "これからのこと")
     click(pg, "移動", "汐見の浜"); click(pg, "調べる", "波打ちぎわ")
     texts = []
-    for _ in range(40):
+    for _ in range(80):
         if pg.locator("#cmd button", has_text="作品選択へ").count():
             break
         texts.append(msg(pg)); click(pg, "つぎへ")
     assert any("名前は、聞かないでおきます" in t for t in texts)
     assert any("毎月来てくれてありがとう" in t for t in texts)
+    # エンディングの全ページが、欠けずに順番どおり出る
+    flat = lambda s: "".join(s.split())
+    shown = [flat(t) for t in texts]
+    pages = json.loads((ROOT / "games/epilogue/src/game.json").read_text())["endings"]["main"]["pages"]
+    at = [next(i for i, t in enumerate(shown) if flat(p) == t) for p in pages]
+    assert at == sorted(at) and at[-1] - at[0] == len(pages) - 1, at
     assert len(state(pg)["docs"]) == 7
     assert "汐見ミステリー 完" in msg(pg)
     return pg.errs
