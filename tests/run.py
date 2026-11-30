@@ -1032,8 +1032,35 @@ def you_shomei_ch4(b):
     S = pg.evaluate("window.__mg.state")
     assert S["f"].get("dusk4") and {"satei", "shobo", "ao_35", "nippo_nai"} <= {c.get("id") for c in S["cards"]}, S["f"]
     click(pg, "移動", "集会所"); advance(pg)
-    pg.wait_for_function("window.__mg.state.done === true", timeout=10000)
+    pg.wait_for_function("window.__mg.state.chapter === 'ch5'", timeout=10000)   # 通夜のあと、第5章へ
     return pg.errs
+
+
+@test
+def you_shomei_ch5(b):
+    """署名のない記事 第5章：梓の応対、原本に赤字がなく写真は倉庫の側、矛盾つき、署名は梓の父、ネガの箱は開けたことがない、説得の選択はどれでも夕方の電話が来る"""
+    for pick, word in (("確かめたいのは", "証明する"), ("間違っていたかもしれません", "私の前で")):
+        pg = page(b, YOU1)
+        pg.click("text=はじめから"); pg.click("#bGo"); advance(pg); pg.click("#card")
+        pg.evaluate("""() => { const S = window.__mg.state; S.cards.push({ id: 'shobo', c: 'ch4', l: 'kyaku', p: null, t: '消防の記録：覚知23時02分、出火推定22時45分ごろ、出火箇所は別棟・調理場付近', pin: false });
+          window.__mg.startChapter('ch5'); }""")
+        advance(pg); pg.click("#card"); pg.click("#modal >> text=つづける")
+        click(pg, "聞く", "梓", "いまのこと"); assert "四十二ページ" in msg(pg); advance(pg)   # 目録を見ずに即答する
+        click(pg, "移動", "閲覧室"); advance(pg)
+        click(pg, "調べる", "綴じ込み"); assert "赤い字もない" in msg(pg); advance(pg)
+        contra(pg, "覚知", "22時50分"); assert "言い切れない" in msg(pg); advance(pg)
+        click(pg, "聞く", "梓", "署名の記者のこと"); assert "父です" in msg(pg); advance(pg)
+        click(pg, "聞く", "梓", "載らなかった写真のこと"); assert "開けたことがありません" in msg(pg); advance(pg)
+        click(pg, "移動", "書庫の前"); advance(pg)
+        click(pg, "聞く", "梓", "載らなかった写真のこと"); advance(pg)
+        pg.locator("#cmd button", has_text=pick).first.click(); advance(pg)
+        click(pg, "移動", "喫茶店"); advance(pg)
+        pg.wait_for_function("window.__mg.state.done === true", timeout=10000)
+        log = pg.evaluate("window.__mg.state.log.map(e => e.t).join('\\n')")
+        assert word in log and "見せるだけなら" in log, pick   # どの選択でも電話は来る。言い方だけ変わる
+        assert pg.errs == [], pg.errs
+        pg.close()
+    return []
 
 
 @test
