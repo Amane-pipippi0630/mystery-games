@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>汐見ミステリー</title>
+<title>ミステリーゲームズ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -19,6 +19,8 @@ h1{font-family:'Shippori Mincho',serif;font-weight:800;font-size:38px;letter-spa
 .stat span{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px}
 .order{color:var(--sub);font-size:12.5px;line-height:1.8;text-align:center;margin:6px 0 18px;text-wrap:balance}
 .sec{color:var(--sub);font-size:12px;letter-spacing:.2em;margin:22px 2px 10px}
+.back{display:block;margin:0 auto 14px;font:inherit;font-size:13px;color:var(--sub);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer}
+.back:hover{color:var(--text);border-color:var(--accent)}
 .game{display:block;width:100%;text-align:left;color:inherit;font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px;cursor:pointer;position:relative}
 .game:hover{border-color:var(--accent)}
 .game{transition:transform .08s,filter .15s,border-color .15s}
@@ -29,6 +31,7 @@ h1{font-family:'Shippori Mincho',serif;font-weight:800;font-size:38px;letter-spa
 .game .img::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#171b24 100%)}
 .game .body{padding:2px 16px 15px;position:relative}
 .game .tag{display:inline-block;color:#1a1405;background:var(--accent);font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px}
+.game.you .tag{background:var(--accent2);color:#fff}
 .game .era{color:var(--sub);font-size:12px}
 .game h2{font-family:'Shippori Mincho',serif;font-weight:800;font-size:22px;margin:6px 0 4px}
 .game p{color:var(--sub);font-size:13.5px;line-height:1.8}
@@ -41,25 +44,28 @@ h1{font-family:'Shippori Mincho',serif;font-weight:800;font-size:38px;letter-spa
 .game.locked .img{filter:blur(6px) brightness(.4)}
 .game.locked h2{letter-spacing:.3em}
 .game.epi{border-color:var(--accent)}
+.series-card .img{aspect-ratio:16/6}
 #toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-20px);opacity:0;background:#fff;color:#111;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;transition:.3s;z-index:9;pointer-events:none;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 footer{color:#5c6370;font-size:11px;text-align:center;margin-top:24px}
 .debug{margin:18px 0 6px;padding:14px;border:1px dashed #e0a43a;border-radius:16px;display:flex;flex-direction:column;gap:8px}
 .debug h2{font-size:15px;color:#e0a43a}
+.debug h3{font-size:13px;color:#e0a43a;margin-top:6px}
 .debug p{font-size:12px;color:#8a93a3;line-height:1.6}
 .debug button{font:inherit;font-size:14px;padding:12px;border-radius:12px;border:1px solid #3a4254;background:#1b2130;color:#e8e8ea;cursor:pointer;text-align:left}
 #openpop{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:center;justify-content:center;padding:24px}
 #openpop .sheet{width:100%;max-width:340px;background:#161b26;border:1px solid #e0a43a;border-radius:20px;padding:22px 20px 18px;text-align:center}
 #openpop .eyebrow{color:#e0a43a;font-size:12px;letter-spacing:.2em}
 #openpop h3{font-family:'Shippori Mincho',serif;font-size:19px;margin:6px 0 12px}
-#openpop .t{font-size:16px;font-weight:700;margin:6px 0}
+#openpop .t{font-size:14px;line-height:1.9;color:var(--sub);margin:6px 0}
 #openpop .ok{margin-top:14px;width:100%;font:inherit;font-weight:700;font-size:15px;padding:12px;border-radius:999px;border:0;background:#e0a43a;color:#1a1405;cursor:pointer}
+#openpop .sub-btn{margin-top:8px;width:100%;font:inherit;font-size:14px;padding:12px;border-radius:999px;border:1px solid #3a4254;background:none;color:#e8e8ea;cursor:pointer}
 </style>
 </head>
 <body>
 <div id="toast"></div>
 <div id="wrap"></div>
-<script type="application/json" id="hub-data">{"title": "汐見ミステリー", "eyebrow": "MYSTERY ADVENTURE SERIES", "lead": "港町・汐見と、1冊の古い手帳をめぐる推理アドベンチャー。", "order": "第一作から順に遊びます。前の作品をクリアすると、次の作品が開きます。番外編はいつでも遊べます。", "games": [{"id": "kamomejima", "tag": "第一作", "title": "鴎島館の論理", "era": "2026年夏", "lead": "嵐で孤立した島の洋館。閂のかかった書庫で、弁護士が死んでいた。", "thumb": "games/kamomejima/src/bg/island.jpg", "path": "games/kamomejima/index.html", "status": "play", "trilogy": true, "thumbUrl": "hub/thumbs/kamomejima.webp"}, {"id": "furiko", "tag": "第二作", "title": "振り子の止まる夜", "era": "2027年冬", "lead": "下町の川沿いに停められた車の中で、男が冷たくなっていた。", "thumb": "games/furiko/src/bg/shop.jpg", "path": "games/furiko/index.html", "status": "play", "trilogy": true, "requires": "kamomejima", "thumbUrl": "hub/thumbs/furiko.webp"}, {"id": "fuyu-shiomi", "tag": "第三作", "title": "冬の汐見", "era": "1959年冬", "lead": "品川の安宿で見つかった身元不明の男。手がかりは、汐見行きの切符の半券。", "thumb": "games/fuyu-shiomi/src/bg/beach.jpg", "path": "games/fuyu-shiomi/index.html", "status": "play", "trilogy": true, "requires": "furiko", "thumbUrl": "hub/thumbs/fuyu-shiomi.webp"}, {"id": "shiomi-port", "tag": "番外編", "title": "汐見港殺人事件", "era": "2025年秋", "lead": "鍵のかかった書斎で、水産会社の社長が死んでいた。30分ほどで遊べる短編。", "thumb": "games/shiomi-port/src/bg/study.jpg", "path": "games/shiomi-port/index.html", "status": "play", "thumbUrl": "hub/thumbs/shiomi-port.webp"}], "epilogue": {"id": "epilogue", "title": "最後のページ", "lead": "3作すべてを解いた人へ。", "path": "games/epilogue/index.html", "status": "play"}}</script>
+<script type="application/json" id="hub-data">{"epilogue": {"id": "epilogue", "lead": "3作すべてを解いた人へ。", "path": "games/epilogue/index.html", "series": "shiomi", "status": "play", "title": "最後のページ"}, "eyebrow": "MYSTERY ADVENTURE SERIES", "games": [{"era": "2026年夏", "id": "kamomejima", "lead": "嵐で孤立した島の洋館。閂のかかった書庫で、弁護士が死んでいた。", "path": "games/kamomejima/index.html", "series": "shiomi", "status": "play", "tag": "第一作", "thumb": "games/kamomejima/src/bg/island.jpg", "title": "鴎島館の論理", "trilogy": true, "thumbUrl": "hub/thumbs/kamomejima.webp"}, {"era": "2027年冬", "id": "furiko", "lead": "下町の川沿いに停められた車の中で、男が冷たくなっていた。", "path": "games/furiko/index.html", "requires": "kamomejima", "series": "shiomi", "status": "play", "tag": "第二作", "thumb": "games/furiko/src/bg/shop.jpg", "title": "振り子の止まる夜", "trilogy": true, "thumbUrl": "hub/thumbs/furiko.webp"}, {"era": "1959年冬", "id": "fuyu-shiomi", "lead": "品川の安宿で見つかった身元不明の男。手がかりは、汐見行きの切符の半券。", "path": "games/fuyu-shiomi/index.html", "requires": "furiko", "series": "shiomi", "status": "play", "tag": "第三作", "thumb": "games/fuyu-shiomi/src/bg/beach.jpg", "title": "冬の汐見", "trilogy": true, "thumbUrl": "hub/thumbs/fuyu-shiomi.webp"}, {"era": "2025年秋", "id": "shiomi-port", "lead": "鍵のかかった書斎で、水産会社の社長が死んでいた。30分ほどで遊べる短編。", "path": "games/shiomi-port/index.html", "series": "shiomi", "status": "play", "tag": "番外編", "thumb": "games/shiomi-port/src/bg/study.jpg", "title": "汐見港殺人事件", "thumbUrl": "hub/thumbs/shiomi-port.webp"}, {"era": "2028年晩秋", "id": "you-shomei", "lead": "温泉町の老舗旅館で起きた、20年前の放火と現在の死。誤報の訂正に挑む。", "path": "games/you-shomei/index.html", "series": "you", "status": "soon", "tag": "第一作", "title": "署名のない記事", "trilogy": true}, {"era": "2029年冬", "id": "you-tenraku", "lead": "廃止が決まったフェリー航路。船員の転落死は、本当に「飲酒」だったのか。", "path": "games/you-tenraku/index.html", "series": "you", "status": "soon", "tag": "第二作", "title": "転落の重心", "trilogy": true}, {"era": "2029年", "id": "you-teisei", "lead": "汐見への帰還。再び疑われる男と、書き終えられなかった赤字。", "path": "games/you-teisei/index.html", "series": "you", "status": "soon", "tag": "第三作", "title": "最後の訂正", "trilogy": true}], "lead": "ブラウザで遊べる推理アドベンチャー。シリーズを選んでください。", "order": "", "series": [{"id": "shiomi", "lead": "港町・汐見と、1冊の古い手帳をめぐる推理アドベンチャー。", "name": "汐見ミステリー", "note": "第一作から順に遊びます。前の作品をクリアすると、次の作品が開きます。番外編はいつでも遊べます。"}, {"id": "you", "lead": "フリー記者の三島陽が、誤報の訂正をめぐって奔走する新シリーズ。", "name": "陽の名で", "note": "どの作品からでも遊べます。『汐見ミステリー』を遊んでいると、登場人物や出来事がより分かります。"}], "title": "ミステリーゲームズ"}</script>
 <script>
 'use strict';
 (() => {
@@ -70,11 +76,19 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 let toastT;
 const toast = t => { const e = document.getElementById('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2200); };
 
-const trilogy = H.games.filter(g => g.trilogy);
-const triDone = trilogy.filter(g => cleared.includes(g.id)).length;
-const allDone = triDone === trilogy.length;
+const allGames = H.games.concat(H.epilogue ? [H.epilogue] : []);
+const gamesOf = sid => H.games.filter(g => g.series === sid);
+const trilogyOf = sid => gamesOf(sid).filter(g => g.trilogy);
+const epiOf = sid => (H.epilogue && H.epilogue.series === sid) ? H.epilogue : null;
+const hasAuto = id => { const a = get('mg:' + id + ':auto'); return !!(a && a.state); };
+// プレイ記録（セーブかクリア）がどちらかのシリーズに1つでもあるか
+const hasAnyRecord = () => cleared.length > 0 || allGames.some(g => hasAuto(g.id));
+const seriesPlayed = sid => gamesOf(sid).some(g => cleared.includes(g.id) || hasAuto(g.id));
 
 function card(g, opt = {}) {
+  const sid = g.series;
+  const tri = trilogyOf(sid);
+  const triDone = tri.filter(x => cleared.includes(x.id)).length;
   const b = document.createElement('button');
   const done = cleared.includes(g.id);
   const auto = get('mg:' + g.id + ':auto');
@@ -83,13 +97,13 @@ function card(g, opt = {}) {
   // 前の作品をクリアするまで開かない（hub.json の requires）
   const need = g.requires && !cleared.includes(g.requires) ? H.games.find(x => x.id === g.requires) : null;
   if (need) { opt.locked = true; opt.msg = `『${need.title}』をクリアすると開きます`; opt.showTitle = true; }
-  b.className = 'game' + (soon ? ' soon' : '') + (opt.locked ? ' locked' : '') + (opt.epi ? ' epi' : '');
+  b.className = 'game' + (sid === 'you' ? ' you' : '') + (soon ? ' soon' : '') + (opt.locked ? ' locked' : '') + (opt.epi ? ' epi' : '');
   b.dataset.id = g.id;
   const badges = [done ? '<span class="clear">⭐️ クリア</span>' : '', cont ? '<span>つづきあり</span>' : '', soon && !opt.locked ? '<span class="wait">準備中</span>' : ''].join('');
   b.innerHTML = `<div class="img" style="${g.thumbUrl ? `background-image:url('${g.thumbUrl}')` : ''}"></div>
     <div class="badges">${badges}</div>
     <div class="body">${g.tag ? `<span class="tag">${esc(g.tag)}</span>` : ''}<span class="era">${esc(g.era || '')}</span>
-    <h2>${esc(opt.locked && !opt.showTitle ? '？？？' : g.title)}</h2><p>${esc(opt.locked ? (opt.msg || `三部作をすべてクリアすると開きます（${triDone}/${trilogy.length}）`) : g.lead)}</p></div>`;
+    <h2>${esc(opt.locked && !opt.showTitle ? '？？？' : g.title)}</h2><p>${esc(opt.locked ? (opt.msg || `三部作をすべてクリアすると開きます（${triDone}/${tri.length}）`) : g.lead)}</p></div>`;
   b.onclick = () => {
     if (opt.locked) return toast(opt.msg || '三部作をすべてクリアすると開きます');
     if (soon) return toast('ただいま準備中です');
@@ -100,20 +114,95 @@ function card(g, opt = {}) {
 }
 
 const w = document.getElementById('wrap');
-w.innerHTML = `<div class="eyebrow">${esc(H.eyebrow)}</div><h1>${esc(H.title)}</h1><p class="lead">${esc(H.lead)}</p>
-  <div class="stat"><span>⭐️ クリア ${H.games.filter(g => cleared.includes(g.id)).length} / ${H.games.length}</span></div>
-  <p class="order">${esc(H.order)}</p><div class="sec">三部作</div>`;
-trilogy.forEach(g => w.appendChild(card(g)));
-if (triDone > 0) w.appendChild(card(H.epilogue, { locked: !allDone, epi: true }));
-const others = H.games.filter(g => !g.trilogy);
-if (others.length) {
-  w.insertAdjacentHTML('beforeend', '<div class="sec">ほかの事件</div>');
-  others.forEach(g => w.appendChild(card(g)));
+const FOOTER = '<footer>進み具合とクリアの記録は、このブラウザに保存されます。<br>音楽：OpenTracks（旧DOVA-SYNDROME）の素材を使っています。音源の抜き出し・転用・再配布は禁止です。</footer>';
+
+function renderTop() {
+  w.innerHTML = `<div class="eyebrow">${esc(H.eyebrow)}</div><h1>${esc(H.title)}</h1><p class="lead">${esc(H.lead)}</p>
+    <div class="stat"><span>⭐️ クリア ${H.games.filter(g => cleared.includes(g.id)).length} / ${H.games.length}</span></div>
+    <div class="sec">シリーズを選ぶ</div>`;
+  H.series.forEach(s => {
+    const gs = gamesOf(s.id);
+    const tri = trilogyOf(s.id);
+    const done = gs.filter(g => cleared.includes(g.id)).length + (epiOf(s.id) && cleared.includes(epiOf(s.id).id) ? 1 : 0);
+    const first = gs.find(g => g.thumbUrl);
+    const soon = gs.length > 0 && gs.every(g => g.status !== 'play');
+    const b = document.createElement('button');
+    b.className = 'game series-card' + (s.id === 'you' ? ' you' : '');
+    b.innerHTML = `<div class="img" style="${first ? `background-image:url('${first.thumbUrl}')` : ''}"></div>
+      <div class="badges">${soon ? '<span class="wait">制作中</span>' : ''}${done ? `<span class="clear">⭐️ ${done}</span>` : ''}</div>
+      <div class="body"><h2>${esc(s.name)}</h2><p>${esc(s.lead)}</p></div>`;
+    b.onclick = () => {
+      // 『陽の名で』は単独でも遊べるが、どちらのシリーズも未プレイなら先に一言出す（遊んだ記録ができるまで毎回）
+      if (s.id === 'you' && !hasAnyRecord() && !seriesPlayed('you')) return youPopup();
+      renderSeries(s.id);
+    };
+    w.appendChild(b);
+  });
+  w.insertAdjacentHTML('beforeend', FOOTER);
 }
+
+function youPopup() {
+  const m = document.createElement('div'); m.id = 'openpop';
+  m.innerHTML = `<div class="sheet" role="dialog" aria-label="陽の名でについて"><div class="eyebrow">陽の名で</div><h3>はじめての方へ</h3>
+    <p class="t">このシリーズは単独でも遊べますが、先に『汐見ミステリー』を遊ぶと、登場人物や出来事がより分かります。</p>
+    <button class="ok">このまま遊ぶ</button><button class="sub-btn">汐見ミステリーへ</button></div>`;
+  m.querySelector('.ok').onclick = () => { m.remove(); renderSeries('you'); };
+  m.querySelector('.sub-btn').onclick = () => { m.remove(); renderSeries('shiomi'); };
+  document.body.appendChild(m);
+}
+
+function renderSeries(sid) {
+  const s = H.series.find(x => x.id === sid);
+  const tri = trilogyOf(sid);
+  const triDone = tri.filter(g => cleared.includes(g.id)).length;
+  const allDone = tri.length > 0 && triDone === tri.length;
+  const epi = epiOf(sid);
+  w.innerHTML = '';
+  const back = document.createElement('button'); back.className = 'back'; back.textContent = '← シリーズ選択へ';
+  back.onclick = renderTop;
+  w.appendChild(back);
+  w.insertAdjacentHTML('beforeend', `<div class="eyebrow">${esc(H.eyebrow)}</div><h1>${esc(s.name)}</h1><p class="lead">${esc(s.lead)}</p>
+    <div class="stat"><span>⭐️ クリア ${gamesOf(sid).filter(g => cleared.includes(g.id)).length + (epi && cleared.includes(epi.id) ? 1 : 0)} / ${gamesOf(sid).length + (epi ? 1 : 0)}</span></div>
+    <p class="order">${esc(s.note || '')}</p><div class="sec">三部作</div>`);
+  tri.forEach(g => w.appendChild(card(g)));
+  if (epi && triDone > 0) w.appendChild(card(epi, { locked: !allDone, epi: true }));
+  const others = gamesOf(sid).filter(g => !g.trilogy);
+  if (others.length) {
+    w.insertAdjacentHTML('beforeend', '<div class="sec">ほかの事件</div>');
+    others.forEach(g => w.appendChild(card(g)));
+  }
+  if (/[?&]debug\b/.test(location.search)) w.appendChild(debugBox());
+  w.insertAdjacentHTML('beforeend', FOOTER);
+  window.scrollTo(0, 0);
+}
+
+// デバッグ用：URL に ?debug をつけると、クリア記録を切り替えるボタンが出る（シリーズごと）
+function debugBox() {
+  const box = document.createElement('section'); box.className = 'debug';
+  box.innerHTML = '<h2>デバッグ：クリア記録</h2><p>このブラウザのクリア記録だけを書きかえます。各作品の途中のセーブはそのままです。</p><p class="now">いま：' + esc(cleared.join('、') || 'なし') + '</p>';
+  const addSet = (label, ids) => {
+    const b = document.createElement('button'); b.textContent = label;
+    b.onclick = () => { localStorage.setItem('mg:cleared', JSON.stringify(ids)); location.reload(); };
+    box.appendChild(b);
+  };
+  addSet('クリア記録なし', []);
+  H.series.forEach(s => {
+    const tri = trilogyOf(s.id).map(g => g.id);
+    const h = document.createElement('h3'); h.textContent = s.name; box.appendChild(h);
+    tri.forEach((_, i) => addSet(`${s.name}：${i + 1}作目までクリア`, tri.slice(0, i + 1)));
+  });
+  addSet('すべてクリア', allGames.map(g => g.id));
+  return box;
+}
+
 // 新しく開いた作品を知らせる（前の作品をクリアして戻ってきたとき）
-{
+function notifyOpened() {
   const opened = H.games.filter(g => g.requires && cleared.includes(g.requires));
-  if (H.epilogue && allDone) opened.push(H.epilogue);
+  H.series.forEach(s => {
+    const tri = trilogyOf(s.id);
+    const epi = epiOf(s.id);
+    if (epi && tri.length && tri.every(g => cleared.includes(g.id))) opened.push(epi);
+  });
   const seen = get('mg:opened') || [];
   const fresh = opened.filter(g => !seen.includes(g.id));
   try { localStorage.setItem('mg:opened', JSON.stringify(opened.map(g => g.id))); } catch (e) {}
@@ -125,20 +214,10 @@ if (others.length) {
     document.body.appendChild(m);
   }
 }
-// デバッグ用：URL に ?debug をつけると、クリア記録を切り替えるボタンが出る（スマホとPCで記録が別々なので）
-if (/[?&]debug\b/.test(location.search)) {
-  const tri = trilogy.map(g => g.id);
-  const sets = [['クリア記録なし', []], ['第一作をクリア', tri.slice(0, 1)], ['第二作までクリア', tri.slice(0, 2)], ['第三作までクリア（エピローグが開く）', tri.slice(0, 3)], ['すべてクリア', H.games.map(g => g.id).concat(H.epilogue ? [H.epilogue.id] : [])]];
-  const box = document.createElement('section'); box.className = 'debug';
-  box.innerHTML = '<h2>デバッグ：クリア記録</h2><p>このブラウザのクリア記録だけを書きかえます。各作品の途中のセーブはそのままです。</p><p class="now">いま：' + esc(cleared.join('、') || 'なし') + '</p>';
-  sets.forEach(([label, ids]) => {
-    const b = document.createElement('button'); b.textContent = label;
-    b.onclick = () => { localStorage.setItem('mg:cleared', JSON.stringify(ids)); location.reload(); };
-    box.appendChild(b);
-  });
-  w.appendChild(box);
-}
-w.insertAdjacentHTML('beforeend', '<footer>進み具合とクリアの記録は、このブラウザに保存されます。<br>音楽：OpenTracks（旧DOVA-SYNDROME）の素材を使っています。音源の抜き出し・転用・再配布は禁止です。</footer>');
+
+const startSeries = new URLSearchParams(location.search).get('s');
+if (startSeries && H.series.some(s => s.id === startSeries)) renderSeries(startSeries); else renderTop();
+notifyOpened();
 // 「戻る」で戻ってきたとき、押した状態が残らないようにする
 window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 // サムネイルを先に読み込んでおく

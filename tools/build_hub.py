@@ -18,6 +18,12 @@ HUB = ROOT / "hub"
 def main():
     h = json.loads((HUB / "hub.json").read_text(encoding="utf-8"))
     errs = []
+    series_ids = [s["id"] for s in h.get("series", [])]
+    if not series_ids:
+        errs.append("hub.json に series がありません")
+    for g in h["games"] + ([h["epilogue"]] if h.get("epilogue") else []):
+        if g.get("series") not in series_ids:
+            errs.append(f"{g['id']}: series '{g.get('series')}' が series 一覧にありません")
     thumbs = HUB / "thumbs"
     thumbs.mkdir(exist_ok=True)
     for f in thumbs.glob("*.webp"):
@@ -48,3 +54,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
