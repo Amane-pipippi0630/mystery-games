@@ -1005,9 +1005,34 @@ def you_shomei_ch3(b):
     S = pg.evaluate("window.__mg.state")
     assert S["f"].get("ready3") and {"fumi_toda", "seki_shinbun", "no_name", "s_toda"} <= {c.get("id") for c in S["cards"]}, S["f"]
     click(pg, "移動", "客室"); advance(pg)
-    pg.wait_for_function("window.__mg.state.done === true", timeout=10000)
+    pg.wait_for_function("window.__mg.state.chapter === 'ch4'", timeout=10000)   # 封書の場面のあと、第4章へ
     S = pg.evaluate("window.__mg.state")
-    assert "kirinuki" in S["items"] and "you-shomei" not in pg.evaluate("localStorage.getItem('mg:cleared') || ''")
+    assert "kirinuki" in S["items"]
+    return pg.errs
+
+
+@test
+def you_shomei_ch4(b):
+    """署名のない記事 第4章（蒼視点）：処分の箱から保険の査定、消防の記録の数字、矛盾つきで35分のずれ、日報の束が消えている、陽の電話のあと通夜で終わる"""
+    pg = page(b, YOU1)
+    pg.click("text=はじめから"); pg.click("#bGo"); advance(pg); pg.click("#card")
+    pg.evaluate("() => window.__mg.startChapter('ch4')"); advance(pg); pg.click("#card"); pg.click("#modal >> text=つづける")
+    assert "蒼のメモ" in pg.locator("#cmd button.nb").inner_text() and "考える" in " ".join(pg.locator("#cmd button").all_inner_texts())
+    click(pg, "移動", "帳場"); advance(pg)
+    click(pg, "調べる", "段ボール"); assert "断らないと" in msg(pg); advance(pg)       # 断る前は開けられない
+    click(pg, "聞く", "佳代子", "処分の箱のこと"); advance(pg)
+    click(pg, "調べる", "段ボール"); assert "22時10分" in msg(pg); advance(pg)
+    click(pg, "移動", "客室"); advance(pg)
+    click(pg, "調べる", "資料"); advance(pg)
+    contra(pg, "覚知", "22時10分"); advance(pg)
+    click(pg, "移動", "ボイラー室"); advance(pg)
+    click(pg, "調べる", "奥の壁"); advance(pg)
+    assert "21:23" not in msg(pg) and "21時23分" not in msg(pg)          # 日報の中身は第6〜7章まで出さない
+    advance(pg)
+    S = pg.evaluate("window.__mg.state")
+    assert S["f"].get("dusk4") and {"satei", "shobo", "ao_35", "nippo_nai"} <= {c.get("id") for c in S["cards"]}, S["f"]
+    click(pg, "移動", "集会所"); advance(pg)
+    pg.wait_for_function("window.__mg.state.done === true", timeout=10000)
     return pg.errs
 
 
