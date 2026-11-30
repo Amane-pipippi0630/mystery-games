@@ -44,6 +44,7 @@ h1{font-family:'Shippori Mincho',serif;font-weight:800;font-size:38px;letter-spa
 .game.soon .badges .wait{color:var(--sub)}
 .game.locked .img{filter:blur(6px) brightness(.4)}
 .game.locked h2{letter-spacing:.3em}
+.game .lockmsg{margin-top:6px;color:var(--text);font-size:12.5px}
 .game.epi{border-color:var(--accent)}
 .series-card .img{aspect-ratio:16/6}
 #toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-20px);opacity:0;background:#fff;color:#111;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;transition:.3s;z-index:9;pointer-events:none;white-space:nowrap}
@@ -105,7 +106,10 @@ function card(g, opt = {}) {
   b.innerHTML = `<div class="img" style="${g.thumbUrl ? `background-image:url('${g.thumbUrl}')` : ''}"></div>
     <div class="badges">${badges}</div>
     <div class="body">${g.tag ? `<span class="tag">${esc(g.tag)}</span>` : ''}<span class="era">${esc(g.era || '')}</span>
-    <h2>${esc(opt.locked && !opt.showTitle ? '？？？' : g.title)}</h2><p>${esc(opt.locked ? (opt.msg || `三部作をすべてクリアすると開きます（${triDone}/${tri.length}）`) : g.lead)}</p></div>`;
+    <h2>${esc(opt.locked && !opt.showTitle ? '？？？' : g.title)}</h2>${
+      // 順番の鍵（requires）は紹介文を見せて鍵の案内を併記する。隠しエピローグは今までどおり伏せる
+      opt.locked && opt.showTitle ? `<p>${esc(g.lead)}</p><p class="lockmsg">🔒 ${esc(opt.msg)}</p>`
+      : `<p>${esc(opt.locked ? (opt.msg || `三部作をすべてクリアすると開きます（${triDone}/${tri.length}）`) : g.lead)}</p>`}</div>`;
   b.onclick = () => {
     if (opt.locked) return toast(opt.msg || '三部作をすべてクリアすると開きます');
     if (soon) return toast('ただいま準備中です');
@@ -167,8 +171,11 @@ function renderSeries(sid) {
   const back = document.createElement('button'); back.className = 'back'; back.textContent = '← シリーズ選択へ';
   back.onclick = renderTop;
   w.appendChild(back);
+  // トップと同じく、数えるのは遊べる作品（status: play）だけ。遊べる作品がなければ「制作中」
+  const playable = gamesOf(sid).concat(epi ? [epi] : []).filter(g => g.status === 'play');
+  const stat = playable.length ? `⭐️ クリア ${playable.filter(g => cleared.includes(g.id)).length} / ${playable.length}` : '制作中';
   w.insertAdjacentHTML('beforeend', `<div class="eyebrow">${esc(H.eyebrow)}</div><h1>${esc(s.name)}</h1><p class="lead">${esc(s.lead)}</p>
-    <div class="stat"><span>⭐️ クリア ${gamesOf(sid).filter(g => cleared.includes(g.id)).length + (epi && cleared.includes(epi.id) ? 1 : 0)} / ${gamesOf(sid).length + (epi ? 1 : 0)}</span></div>
+    <div class="stat"><span>${stat}</span></div>
     <p class="order">${esc(s.note || '')}</p><div class="sec">三部作</div>`);
   tri.forEach(g => w.appendChild(card(g)));
   if (epi && triDone > 0) w.appendChild(card(epi, { locked: !allDone, epi: true }));

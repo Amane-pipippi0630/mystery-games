@@ -418,6 +418,8 @@ def hub_you(b):
     assert "locked" in t.get_attribute("class") and "署名のない記事』をクリア" in t.inner_text()
     assert "転落の重心』をクリア" in pg.locator(".game[data-id=you-teisei]").inner_text()
     assert "20年前の火災" in pg.locator(".game[data-id=you-shomei]").inner_text()
+    assert "廃止が決まったフェリー航路" in t.inner_text()              # 鍵がかかっていても紹介文は見せる
+    assert pg.locator(".stat").inner_text().strip() == "制作中"        # 遊べる作品がないシリーズは数えない
     # 汐見を1作でもクリアしていれば、案内は出ない
     pg.evaluate("localStorage.setItem('mg:cleared', JSON.stringify(['shiomi-port']))"); pg.goto(HUB)
     pg.click(".series-card:has-text('陽の名で')")
@@ -436,6 +438,7 @@ def hub_epilogue(b):
     pg.evaluate("localStorage.setItem('mg:cleared', JSON.stringify(['kamomejima']))"); pg.reload()
     e = pg.locator(".game[data-id=epilogue]")
     assert e.count() == 1 and "locked" in e.get_attribute("class") and "1/3" in e.inner_text()
+    assert "？？？" in e.inner_text() and e.locator(".lockmsg").count() == 0   # 隠しエピローグは伏せたまま
     pg.evaluate("localStorage.setItem('mg:cleared', JSON.stringify(['kamomejima','furiko','fuyu-shiomi']))"); pg.reload()
     e = pg.locator(".game[data-id=epilogue]")
     assert "locked" not in e.get_attribute("class") and "最後のページ" in e.inner_text()
@@ -922,6 +925,7 @@ def sequential_unlock(b):
     pg = hub_page(b, "shiomi"); pg.evaluate("localStorage.setItem('mg:cleared','[]')"); pg.reload()
     furi = pg.locator('.game[data-id="furiko"]')
     assert "locked" in furi.get_attribute("class") and "鴎島館の論理』をクリア" in furi.inner_text()
+    assert "下町の川沿い" in furi.inner_text() and furi.locator(".lockmsg").count() == 1   # 紹介文と鍵の案内を併記
     assert "locked" not in pg.locator('.game[data-id="kamomejima"]').get_attribute("class")
     pg2 = page(b, FURI, cleared=["shiomi-port"])
     assert "鴎島館の論理』をクリアすると遊べます" in pg2.inner_text("#title")
