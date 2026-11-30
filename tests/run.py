@@ -944,8 +944,39 @@ def you_shomei_ch1(b):
     assert S["f"].get("night_ready") and {"ono_hiza", "ono_yakusoku", "ao_tesuri", "soichi_boiler"} <= {c.get("id") for c in S["cards"]}, S["f"]
     click(pg, "移動", "帳場"); advance(pg); click(pg, "移動", "客室")   # 夜になってから客室に入ると、夜の場面
     advance(pg)
+    pg.wait_for_function("window.__mg.state.chapter === 'ch2'", timeout=10000)   # 夜の場面のあと、第2章へ
+    return pg.errs
+
+
+@test
+def you_shomei_ch2(b):
+    """署名のない記事 第2章：発見、熊谷の見立てと大野の膝の矛盾で蒼の手すりの観察がカードに、封筒が消え、証言を集めると夜の場面で終わる"""
+    pg = page(b, YOU1)
+    pg.click("text=はじめから"); pg.click("#bGo"); advance(pg); pg.click("#card")
+    pg.evaluate("""() => { const S = window.__mg.state; S.cards.push({ id: 'ono_hiza', c: 'ch1', l: 'onoroom', p: 'ono', t: '膝が悪く、手すりにつかまらないと露天風呂には入れない', pin: false });
+      window.__mg.startChapter('ch2'); }""")
+    advance(pg); pg.click("#card"); pg.click("#modal >> text=つづける")
+    click(pg, "移動", "大浴場"); advance(pg)
+    assert pg.evaluate("window.__mg.state.f.found")
+    click(pg, "移動", "ボイラー室"); advance(pg); click(pg, "調べる", "紙の束")
+    assert "21:23" not in msg(pg)                                      # 日報は、あることだけ。中身は読ませない
+    advance(pg)
+    click(pg, "移動", "大浴場"); advance(pg)
+    click(pg, "聞く", "熊谷", "今朝のこと"); advance(pg)
+    contra(pg, "手すりにつかまらないと", "酔って足を滑らせた"); advance(pg)
+    assert pg.evaluate("window.__mg.state.f.contra_hiza")
+    click(pg, "聞く", "熊谷", "大野さんのこと"); advance(pg)
+    click(pg, "移動", "大野の部屋"); advance(pg)
+    click(pg, "調べる", "座卓"); advance(pg)
+    click(pg, "移動", "帳場"); advance(pg)
+    for p in ["宗一", "佳代子", "タエ", "村瀬"]:
+        click(pg, "聞く", p, "昨夜のこと"); advance(pg)
+    advance(pg)
+    ids = {c.get("id") for c in pg.evaluate("window.__mg.state.cards")}
+    assert {"ao_neji", "kumagai_slip", "soichi_21", "kayoko_22", "tae_2155", "murase_22", "fuutou_nai"} <= ids, ids
+    click(pg, "移動", "客室"); advance(pg)
     pg.wait_for_function("window.__mg.state.done === true", timeout=10000)
-    assert "mg:cleared" not in pg.evaluate("Object.keys(localStorage)") or "you-shomei" not in pg.evaluate("localStorage.getItem('mg:cleared') || ''")  # 試作の終わりはクリア扱いにしない
+    assert "you-shomei" not in pg.evaluate("localStorage.getItem('mg:cleared') || ''")   # 試作の終わりはクリア扱いにしない
     return pg.errs
 
 

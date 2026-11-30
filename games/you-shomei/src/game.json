@@ -4,7 +4,8 @@
   "hub": "../../index.html?s=you",
   "start": "ch1",
   "chapters": [
-    "ch1"
+    "ch1",
+    "ch2"
   ],
   "nbLabel": "現場ノート",
   "nbTitle": "三島陽の現場ノート",
@@ -54,7 +55,8 @@
     "soichi": {"name": "真鍋宗一", "short": "宗一"},
     "kayoko": {"name": "女将の佳代子", "short": "佳代子"},
     "tae": {"name": "仲居のタエ", "short": "タエ"},
-    "murase": {"name": "板長の村瀬", "short": "村瀬"}
+    "murase": {"name": "板長の村瀬", "short": "村瀬"},
+    "kumagai": {"name": "湯ノ原署の熊谷", "short": "熊谷"}
   },
   "topics": {
     "ima": "いまのこと",
@@ -62,26 +64,29 @@
     "kaji": "2008年の火災",
     "ono": "大野さんのこと",
     "renraku": "連絡をくれたわけ",
+    "kesa": "今朝のこと",
+    "yuube": "昨夜のこと",
+    "fuutou": "封筒のこと",
     "hint": "相談する"
   },
   "assistant": "ao",
   "hintTopic": "hint",
   "assistantHint": "蒼「三島さん、{name}さん、まだ何か話してくれそうですよ」",
   "endings": {
-    "ch1end": {
-      "place": "第一章　了",
+    "proto": {
+      "place": "ここまで",
       "small": "署名のない記事",
       "pages": [
-        "――翌朝、陽は大野の話を聞くことになっていた。",
-        "（第二章は制作中です）"
+        "――陽は、湯ノ原に残ることにした。",
+        "（第三章は制作中です）"
       ],
       "finalPlace": "つづく",
       "finalSmall": "陽の名で　第一作",
       "clear": false,
       "ranks": [
-        {"label": "第一章まで"}
+        {"label": "第二章まで"}
       ],
-      "result": "第一章　了\n\n行動回数：{turns}\nヒントを聞いた回数：{hints}\n\n第二章からは制作中です。"
+      "result": "第二章　了\n\n行動回数：{turns}\nヒントを聞いた回数：{hints}\n\n第三章からは制作中です。"
     }
   }
 }
