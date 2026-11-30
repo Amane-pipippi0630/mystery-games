@@ -18,6 +18,7 @@ KAMO = (ROOT / "games/kamomejima/index.html").as_uri()
 FURI = (ROOT / "games/furiko/index.html").as_uri()
 FUYU = (ROOT / "games/fuyu-shiomi/index.html").as_uri()
 EPI = (ROOT / "games/epilogue/index.html").as_uri()
+YOU1 = (ROOT / "games/you-shomei/index.html").as_uri()
 results = []
 
 
@@ -918,6 +919,35 @@ def epilogue_clear(b):
     assert len(state(pg)["docs"]) == 7
     assert "汐見ミステリー 完" in msg(pg)
     return pg.errs
+
+@test
+def you_shomei_ch1(b):
+    """署名のない記事 第1章：全員と話し、手すりを調べ、大野と約束し、柏木の電話のあと客室に戻ると夜の場面で章が終わる"""
+    pg = page(b, YOU1)
+    pg.click("text=はじめから"); pg.click("#bGo"); advance(pg); pg.click("#card")
+    assert "現場ノート" in pg.locator("#cmd button.nb").inner_text()
+    click(pg, "移動", "帳場"); advance(pg)
+    click(pg, "聞く", "佳代子", "いまのこと"); advance(pg)
+    click(pg, "聞く", "村瀬", "いまのこと"); advance(pg)
+    click(pg, "移動", "大野の部屋"); advance(pg)
+    click(pg, "聞く", "大野", "いまのこと"); advance(pg)
+    click(pg, "聞く", "大野", "2008年の火災"); advance(pg)
+    click(pg, "調べる", "封筒"); assert "三島様" in msg(pg); advance(pg)
+    click(pg, "移動", "大浴場"); advance(pg)
+    click(pg, "調べる", "手すり"); advance(pg)
+    click(pg, "聞く", "宗一", "いまのこと"); advance(pg)
+    click(pg, "移動", "客室"); advance(pg)
+    click(pg, "聞く", "タエ", "いまのこと"); advance(pg)
+    assert not pg.evaluate("window.__mg.state.f.night_ready")
+    click(pg, "調べる", "スマホ"); advance(pg)
+    S = pg.evaluate("window.__mg.state")
+    assert S["f"].get("night_ready") and {"ono_hiza", "ono_yakusoku", "ao_tesuri", "soichi_boiler"} <= {c.get("id") for c in S["cards"]}, S["f"]
+    click(pg, "移動", "帳場"); advance(pg); click(pg, "移動", "客室")   # 夜になってから客室に入ると、夜の場面
+    advance(pg)
+    pg.wait_for_function("window.__mg.state.done === true", timeout=10000)
+    assert "mg:cleared" not in pg.evaluate("Object.keys(localStorage)") or "you-shomei" not in pg.evaluate("localStorage.getItem('mg:cleared') || ''")  # 試作の終わりはクリア扱いにしない
+    return pg.errs
+
 
 @test
 def sequential_unlock(b):
