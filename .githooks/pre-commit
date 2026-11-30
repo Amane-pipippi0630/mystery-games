@@ -1,0 +1,59 @@
+#!/bin/sh
+# APIキー・トークン・秘密鍵をコミットさせないための検査（pre-commit フック）
+#
+# 有効にする（クローンごとに1回）:
+#   git config core.hooksPath .githooks
+#
+# 検査するのは「今回コミットに追加される行」だけ。前からある行は見ない。
+# 誤検知の行は、行のどこかに  secret-scan:allow  と書くと通る（本物のキーには使わないこと）。
+
+pat='AIza[0-9A-Za-z_-]{35}'                                   # Google（Gemini / AI Studio など）
+pat="$pat"'|(^|[^A-Za-z0-9])sk-ant-[A-Za-z0-9_-]{20,}'        # Anthropic
+pat="$pat"'|(^|[^A-Za-z0-9])sk-(proj-)?[A-Za-z0-9_-]{20,}'    # OpenAI など
+pat="$pat"'|gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,}'  # GitHub
+pat="$pat"'|AKIA[0-9A-Z]{16}'                                 # AWS
+pat="$pat"'|xox[abprs]-[A-Za-z0-9-]{10,}'                     # Slack
+pat="$pat"'|-----BEGIN [A-Z ]*PRIVATE KEY-----'               # 秘密鍵
+
+found=0
+
+list=$(mktemp) || exit 1
+trap 'rm -f "$list"' EXIT
+git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR > "$list"
+
+# 1) キーを入れるためのファイルそのものを止める
+while IFS= read -r f; do
+  base=$(basename "$f")
+  case "$base" in
+    .env.example|.env.sample|.env.template) ;;
+    .env|.env.*|*.pem|*.p12|*.pfx|id_rsa|id_rsa.*|id_ed25519|id_ed25519.*)
+      echo "✋ 秘密情報用のファイルはコミットできません: $f" >&2
+      found=1 ;;
+  esac
+done < "$list"
+
+# 2) 追加される行にキーらしい文字列がないか見る
+while IFS= read -r f; do
+  hits=$(git diff --cached -U0 --no-color -- "$f" \
+    | grep -E '^\+' | grep -vE '^\+\+\+ ' \
+    | grep -v 'secret-scan:allow' \
+    | grep -oE "$pat" | sed -E 's/^[^A-Za-z-]//')
+  if [ -n "$hits" ]; then
+    echo "✋ キーらしい文字列があります: $f" >&2
+    # 値は出さず、先頭6文字だけ見せる
+    echo "$hits" | cut -c1-6 | sed 's/$/…（以下省略）/; s/^/    /' >&2
+    found=1
+  fi
+done < "$list"
+
+if [ "$found" -ne 0 ]; then
+  cat >&2 <<'MSG'
+
+コミットを止めました。
+- キーはファイルに書かず、環境変数（例：GEMINI_API_KEY）から読むようにしてください
+- 取り消すには: git restore --staged <ファイル>
+- もし一度でも push したキーなら、発行元で無効にして作り直してください
+MSG
+  exit 1
+fi
+exit 0
