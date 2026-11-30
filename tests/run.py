@@ -968,12 +968,14 @@ def you_shomei_ch2(b):
     click(pg, "聞く", "熊谷", "大野さんのこと"); advance(pg)
     click(pg, "移動", "大野の部屋"); advance(pg)
     click(pg, "調べる", "座卓"); advance(pg)
+    click(pg, "移動", "大浴場"); advance(pg)
+    click(pg, "聞く", "熊谷", "封筒のこと"); advance(pg)                # 封筒が消えたと分かってから出る話題。夜の整理の前提
     click(pg, "移動", "帳場"); advance(pg)
     for p in ["宗一", "佳代子", "タエ", "村瀬"]:
         click(pg, "聞く", p, "昨夜のこと"); advance(pg)
     advance(pg)
     ids = {c.get("id") for c in pg.evaluate("window.__mg.state.cards")}
-    assert {"ao_neji", "kumagai_slip", "soichi_21", "kayoko_22", "tae_2155", "murase_22", "fuutou_nai"} <= ids, ids
+    assert {"ao_neji", "kumagai_slip", "soichi_21", "kayoko_22", "tae_2155", "murase_22", "fuutou_nai", "kumagai_fuutou"} <= ids, ids
     click(pg, "移動", "客室"); advance(pg)
     pg.wait_for_function("window.__mg.state.done === true", timeout=10000)
     assert "you-shomei" not in pg.evaluate("localStorage.getItem('mg:cleared') || ''")   # 試作の終わりはクリア扱いにしない
