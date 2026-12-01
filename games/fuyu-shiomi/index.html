@@ -944,12 +944,12 @@ function playEvent(id) {
   if (SIM) { E.pages.forEach(t => say(t)); pending = {}; openBefore = openLocs(); run(E.do); return after(); }
   if (E.bg || E.place) setScene(E.bg || bgOf(loc().bg), E.place || loc().name, ch().label || '現在地');
   if (E.hush) snd.hush(typeof E.hush === 'number' ? E.hush : undefined);
-  if (E.bgm) snd.bgm(E.bgm);
+  if ('bgm' in E) snd.bgm(E.bgm);   // null なら、そのイベントのあいだ曲を止める
   if ('amb' in E) snd.amb(E.amb);
   let k = 0;
   const next = () => {
     if (k < E.pages.length) { say(E.pages[k++]); nextBtn(next); return; }
-    if (E.bgm && !E.bgmKeep) snd.bgm(chapterBgm());
+    if ('bgm' in E && !E.bgmKeep) snd.bgm(chapterBgm());
     pending = {}; openBefore = openLocs(); run(E.do);
     renderScene(); after();
   };
