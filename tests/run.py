@@ -1113,7 +1113,8 @@ def you_shomei_ch5(b):
           window.__mg.startChapter('ch5'); }""")
         advance(pg); pg.click("#card"); pg.click("#modal >> text=つづける")
         click(pg, "聞く", "梓", "いまのこと"); assert "四十二ページ" in msg(pg); advance(pg)   # 目録を見ずに即答する
-        click(pg, "移動", "閲覧室"); advance(pg)
+        S = pg.evaluate("window.__mg.state")                               # 梓に案内されて、そのまま閲覧室へ
+        assert S["loc"] == "etsuran" and not any("行けるようになった" in t for t in pg.evaluate("window.__mg.toastLog")), S["loc"]
         click(pg, "調べる", "綴じ込み"); assert "赤い字もない" in msg(pg); advance(pg)
         contra(pg, "覚知", "炎上する"); assert "言い切れない" in msg(pg) and "22時50分" not in msg(pg); advance(pg)
         click(pg, "聞く", "梓", "署名の記者のこと"); assert "父です" in msg(pg); advance(pg)

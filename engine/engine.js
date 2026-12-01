@@ -563,7 +563,7 @@ function after() {
   const said = actSaid && !SIM; actSaid = false;
   const gate = (id, fn) => (said && (id === null || reask !== id)) ? nextBtn(fn) : fn();
   if (openBefore) {
-    const now = openLocs().filter(k => !openBefore.includes(k));
+    const now = openLocs().filter(k => !openBefore.includes(k) && k !== p.goto);   // 連れていかれた場所は知らせない
     if (now.length) toast(now.map(k => ch().locations[k].name).join('・') + 'に行けるようになった');
     openBefore = null;
   }
