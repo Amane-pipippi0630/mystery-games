@@ -85,7 +85,7 @@
       "era": "2029年冬",
       "lead": "廃止が決まったフェリー航路。船員の転落死は、本当に「飲酒」だったのか。",
       "path": "games/you-tenraku/index.html",
-      "status": "soon",
+      "status": "debug",
       "trilogy": true,
       "requires": "you-shomei"
     },
