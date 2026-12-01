@@ -67,7 +67,7 @@ python3 tools/build.py tests/fixtures/mini && python3 tests/run.py
 | `id`・`label`・`title` | 章のid、「第一章」のような番号、章の題 |
 | `card` | `false` にすると章のはじめの題字画面を出さない |
 | `start` | `{loc, text}`。章のはじめの場所と文 |
-| `locations` | `{id: {name, bg, unlock, people, objs, arrive}}`。`people` には `{"id": "...", "if": "条件"}` も書け、場面によって人を出入りさせられる。`unlock` は行けるようになる条件（満たした瞬間に「○○に行けるようになった」と自動で通知される）、`objs` は `{id: 表示名}` |
+| `locations` | `{id: {name, bg, unlock, people, objs, arrive}}`。`bg` は `[{"if": "flag:dusk", "bg": "inn-night"}, {"bg": "inn"}]` のように条件つきのリストにもでき、最初に合うものを使う（夕方から夜の絵にする、など）。`people` には `{"id": "...", "if": "条件"}` も書け、場面によって人を出入りさせられる。`unlock` は行けるようになる条件（満たした瞬間に「○○に行けるようになった」と自動で通知される）、`objs` は `{id: 表示名}` |
 | `onMove` | 移動するたびに確かめるルールの配列（当てはまるものすべてを実行） |
 | `triggers` | 行動のたびに確かめ、条件がそろったら1つだけ動くルール（宴の始まりなど）。`do` に同じトリガーが二度動かないためのフラグを入れる |
 | `events` | `{id: {bg, place, pages, do}}`。何ページか続く場面 |

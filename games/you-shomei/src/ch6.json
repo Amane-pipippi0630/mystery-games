@@ -10,6 +10,7 @@
   "locations": {
     "kyaku": {
       "name": "松葉館・客室",
+      "bg": "you-kyaku",
       "people": [
         "ao"
       ],
@@ -29,6 +30,7 @@
     },
     "choba": {
       "name": "松葉館・帳場",
+      "bg": "you-choba-empty",
       "people": [
         "ao",
         "kayoko",
@@ -41,6 +43,7 @@
     },
     "shiryo": {
       "name": "嶺北新聞本社・資料室",
+      "bg": "you-etsuran",
       "people": [
         "ao",
         "azusa"
@@ -64,6 +67,7 @@
     },
     "kenkyu": {
       "name": "大学・白石研究室",
+      "bg": "you-kenkyu",
       "unlock": "has:nega",
       "people": [
         "ao",
@@ -451,6 +455,7 @@
     },
     "end6": {
       "place": "松葉館・客室",
+      "bg": "you-kyaku-night",
       "small": "その夜",
       "pages": [
         "陽は、現場ノートに、今日わかったことを並べた。",

@@ -429,6 +429,12 @@ def hub_you(b):
     pg.evaluate("localStorage.setItem('mg:cleared', JSON.stringify(['you-shomei']))"); pg.goto(HUB + "?s=you")
     assert "locked" not in pg.locator(".game[data-id=you-tenraku]").get_attribute("class")
     assert "locked" in pg.locator(".game[data-id=you-teisei]").get_attribute("class")
+    # 第一作は status が debug：ふだんは準備中、?debug のときだけ開ける
+    assert "soon" in pg.locator(".game[data-id=you-shomei]").get_attribute("class")
+    pg.goto(HUB + "?s=you&debug")
+    assert "soon" not in pg.locator(".game[data-id=you-shomei]").get_attribute("class")
+    assert "soon" in pg.locator(".game[data-id=you-tenraku]").get_attribute("class")
+    pg.click(".game[data-id=you-shomei]"); pg.wait_for_url("**/you-shomei/index.html?debug")
     return pg.errs
 
 
@@ -978,6 +984,25 @@ def you_shomei_ch2(b):
     assert {"ao_neji", "kumagai_slip", "soichi_21", "kayoko_22", "tae_2155", "murase_22", "fuutou_nai", "kumagai_fuutou"} <= ids, ids
     click(pg, "移動", "客室"); advance(pg)
     pg.wait_for_function("window.__mg.state.chapter === 'ch3'", timeout=10000)   # 夜の場面のあと、第3章へ
+    return pg.errs
+
+
+@test
+def you_shomei_bg(b):
+    """署名のない記事 背景：客室は夕方から夜の絵、露天風呂は発見のあと立入禁止の絵、帳場は第6章から閉館後の絵"""
+    pg = page(b, YOU1)
+    pg.click("text=はじめから"); pg.click("#bGo"); advance(pg); pg.click("#card")
+    bg = lambda: pg.evaluate("(document.querySelector('#bg img') || {}).src || ''").rsplit('/', 1)[-1]
+    pg.evaluate("window.__mg.startChapter('ch2')"); advance(pg); pg.click("#card"); pg.click("#modal >> text=つづける")
+    assert bg() == "you-kyaku.webp", bg()
+    pg.evaluate("() => { const f = window.__mg.state.f; f.found = true; f.dusk = true; f.night2 = true; }")
+    click(pg, "移動", "大浴場"); advance(pg)
+    assert bg() == "you-roten-tape.webp", bg()
+    click(pg, "移動", "客室"); advance(pg)
+    assert bg() == "you-kyaku-night.webp", bg()
+    pg.evaluate("window.__mg.startChapter('ch6')"); advance(pg); pg.click("#card"); pg.click("#modal >> text=つづける")
+    click(pg, "移動", "帳場"); advance(pg)
+    assert bg() == "you-choba-empty.webp", bg()
     return pg.errs
 
 

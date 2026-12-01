@@ -147,12 +147,14 @@ function setScene(bgKey, place, small) {
   $('bg').innerHTML = src ? `<img src="${src}" alt="">` : '';
   $('locname').innerHTML = `<small>${small || ''}</small>${place || ''}`;
 }
+// 場所の bg は名前か、条件つきのリスト [{if, bg}]（最初に合うもの）
+const bgOf = b => Array.isArray(b) ? ((b.find(r => cond(r.if)) || {}).bg) : b;
 function renderScene() {
   if (SIM) return;
   const L = loc();
   updateNbBadge();
   snd.amb(locAmb());
-  setScene(L.bg, L.name, ch().label || '現在地');
+  setScene(bgOf(L.bg), L.name, ch().label || '現在地');
   $('here').innerHTML = here(L).map(p => `<span>${person(p).name}</span>`).join('');
 }
 
@@ -709,7 +711,7 @@ function accuse(p) {
 function playEvent(id) {
   const E = ch().events[id];
   if (SIM) { E.pages.forEach(t => say(t)); pending = {}; openBefore = openLocs(); run(E.do); return after(); }
-  if (E.bg || E.place) setScene(E.bg || loc().bg, E.place || loc().name, ch().label || '現在地');
+  if (E.bg || E.place) setScene(E.bg || bgOf(loc().bg), E.place || loc().name, ch().label || '現在地');
   if (E.hush) snd.hush(typeof E.hush === 'number' ? E.hush : undefined);
   if (E.bgm) snd.bgm(E.bgm);
   if ('amb' in E) snd.amb(E.amb);

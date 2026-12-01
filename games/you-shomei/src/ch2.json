@@ -10,6 +10,7 @@
   "locations": {
     "kyaku": {
       "name": "松葉館・客室",
+      "bg": [{"if": "flag:dusk", "bg": "you-kyaku-night"}, {"bg": "you-kyaku"}],
       "people": ["ao"],
       "objs": {"mado": "窓", "sumaho": "スマホ"},
       "arrive": [
@@ -19,6 +20,7 @@
     },
     "yokujo": {
       "name": "松葉館・大浴場と露天風呂",
+      "bg": [{"if": "flag:found", "bg": "you-roten-tape"}, {"bg": "you-roten"}],
       "people": ["ao", {"id": "kumagai", "if": "flag:found && !flag:dusk"}],
       "objs": {"tesuri": "露天風呂の手すり", "tape": "黄色いテープ", "datsui": "脱衣所"},
       "arrive": [
@@ -29,6 +31,7 @@
     },
     "choba": {
       "name": "松葉館・帳場",
+      "bg": "you-choba",
       "people": ["ao", {"id": "soichi", "if": "flag:found"}, {"id": "kayoko", "if": "flag:found"}, {"id": "tae", "if": "flag:found"}, {"id": "murase", "if": "flag:found"}],
       "objs": {"tv": "小さなテレビ", "danbo": "段ボール箱"},
       "arrive": [
@@ -38,6 +41,7 @@
     },
     "boiler": {
       "name": "松葉館・ボイラー室の前",
+      "bg": "you-boiler-door",
       "unlock": "flag:found",
       "people": ["ao"],
       "objs": {"tobira": "鉄の扉", "nippo": "壁の紙の束"},
@@ -45,6 +49,7 @@
     },
     "onoroom": {
       "name": "松葉館・大野の部屋",
+      "bg": "you-onoroom",
       "unlock": "flag:room_ok",
       "people": ["ao"],
       "objs": {"tsukue": "座卓", "tokkuri": "徳利と湯のみ", "note": "棚のノート"},
@@ -179,6 +184,7 @@
   "events": {
     "found": {
       "place": "松葉館・露天風呂",
+      "bg": "you-roten",
       "small": "6時30分ごろ",
       "pages": [
         "陽と蒼は、渡り廊下を走った。",
@@ -213,6 +219,7 @@
     },
     "night2": {
       "place": "松葉館・客室",
+      "bg": "you-kyaku-night",
       "small": "その夜",
       "pages": [
         "陽は、現場ノートを広げた。蒼が、向かいに座る。",

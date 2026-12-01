@@ -238,8 +238,10 @@ def check(g):
             c.err(w, f"開始場所 {ch['start']['loc']} がありません")
         looks = ch.get("look", {})
         for lid, L in ch["locations"].items():
-            if L.get("bg") and L["bg"] not in bgs:
-                c.err(f"{w}.{lid}", f"背景 {L['bg']} が src/bg にありません")
+            lbg = L.get("bg")
+            for b in ([r.get("bg") for r in lbg] if isinstance(lbg, list) else [lbg]):
+                if b and b not in bgs:
+                    c.err(f"{w}.{lid}", f"背景 {b} が src/bg にありません")
             c.cond(f"{w}.{lid}.unlock", L.get("unlock"), ch)
             for p in L.get("people", []):
                 if isinstance(p, dict):

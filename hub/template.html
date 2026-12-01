@@ -96,7 +96,8 @@ function card(g, opt = {}) {
   const done = cleared.includes(g.id);
   const auto = get('mg:' + g.id + ':auto');
   const cont = auto && auto.state && !auto.state.done;
-  const soon = g.status !== 'play';
+  // status が debug の作品は、?debug のときだけ遊べる（ふだんは準備中）
+  const soon = g.status !== 'play' && !(g.status === 'debug' && /[?&]debug\b/.test(location.search));
   // 前の作品をクリアするまで開かない（hub.json の requires）
   const need = g.requires && !cleared.includes(g.requires) ? H.games.find(x => x.id === g.requires) : null;
   if (need) { opt.locked = true; opt.msg = `『${need.title}』をクリアすると開きます`; opt.showTitle = true; }

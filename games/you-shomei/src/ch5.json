@@ -13,6 +13,7 @@
   "locations": {
     "uketsuke": {
       "name": "嶺北新聞本社・受付",
+      "bg": "you-uketsuke",
       "people": [
         "ao",
         {
@@ -39,6 +40,7 @@
     },
     "etsuran": {
       "name": "嶺北新聞本社・資料室の閲覧室",
+      "bg": "you-etsuran",
       "unlock": "flag:az_ima",
       "people": [
         "ao",
@@ -57,6 +59,7 @@
     },
     "shoko": {
       "name": "資料室・書庫の前",
+      "bg": "you-shoko",
       "unlock": "flag:nega_ask",
       "people": [
         "ao",
@@ -69,6 +72,7 @@
     },
     "kissa": {
       "name": "本社の向かいの喫茶店",
+      "bg": "you-kissa",
       "unlock": "flag:persuaded",
       "people": [
         "ao"
@@ -342,6 +346,7 @@
   "events": {
     "kissa": {
       "place": "本社の向かいの喫茶店",
+      "bg": "you-kissa",
       "small": "夕方",
       "pages": [
         "陽と蒼は、窓ぎわの席で、今日のことを整理した。",
