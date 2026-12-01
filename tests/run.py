@@ -985,6 +985,28 @@ def you_shomei_ch1_night(b):
 
 
 @test
+def talk_pause(b):
+    """talkPause（陽の名で）：聞く・調べるの返事のあとは「つぎへ」1つだけになり、押すと元のボタンに戻る。汐見シリーズは今までどおり"""
+    pg = page(b, TEN, cleared=["you-shomei"])
+    pg.click("text=はじめから"); pg.click("#bGo"); advance(pg); pg.click("#card")
+    click(pg, "聞く", "根岸", "いまのこと"); msg(pg)
+    labels = [x.strip() for x in pg.locator("#cmd button").all_inner_texts()]
+    assert labels == ["つぎへ"], labels
+    pg.locator("#cmd button", has_text="つぎへ").click()
+    assert "いまのこと" in pg.inner_text("#cmd")             # 同じ人の話題に戻る
+    assert not pg.locator("#msgbox").is_visible()           # 文の枠を閉じて、ボタンを元の位置に
+    click(pg, "もどる"); click(pg, "調べる", "かもめ"); msg(pg)
+    assert pg.locator("#msgbox").is_visible()               # 次の文で開く
+    assert [x.strip() for x in pg.locator("#cmd button").all_inner_texts()] == ["つぎへ"]
+    pg.locator("#cmd button", has_text="つぎへ").click()
+    assert "何を調べる" in pg.inner_text("#cmd") or "かもめ" in pg.inner_text("#cmd")
+    import json as J
+    for g in ("shiomi-port", "kamomejima", "furiko", "fuyu-shiomi", "epilogue"):   # 汐見シリーズは入れない
+        assert not J.loads((ROOT / f"games/{g}/src/game.json").read_text(encoding="utf-8")).get("talkPause"), g
+    return pg.errs
+
+
+@test
 def you_tenraku_ch1(b):
     """転落の重心 第1章：港→甲板→食堂→客室と1つずつ開き、話題と調べる物を全部済ませると式典・灯りの催しへ進み、客室で全部済ませると曲のない夜の場面で終わる"""
     pg = page(b, TEN, cleared=["you-shomei"])

@@ -137,6 +137,7 @@
     "kondate": "その日の献立",
     "hint": "相談する"
   },
+  "talkPause": true,
   "assistant": "ao",
   "hintTopic": "hint",
   "assistantHint": "蒼「三島さん、{name}さん、まだ何か話してくれそうですよ」",
