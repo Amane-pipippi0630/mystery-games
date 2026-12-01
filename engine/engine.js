@@ -135,7 +135,7 @@ function say(t, meta) {
   const sp = t.match(/^([^「\n]{1,10})「([\s\S]*)」$/);
   const w = $('who');
   if (sp) { w.textContent = sp[1]; w.classList.add('on'); t = '「' + sp[2] + '」'; } else w.classList.remove('on');
-  full = t; const m = $('msg'); m.textContent = '';
+  full = t; const m = $('msg'); m.textContent = ''; $('msgbox').classList.remove('rest');
   clearInterval(typer); let i = 0;
   typer = setInterval(() => { i++; m.textContent = full.slice(0, i); if (i >= full.length) { clearInterval(typer); typer = null; } }, 28);
 }
@@ -587,6 +587,8 @@ function after() {
   if (p.puzzle) return gate(null, () => openPuzzle(p.puzzle));
   if (p.ending) return nextBtn(() => ending(p.ending));
   if (p.chapter) return nextBtn(() => startChapter(p.chapter));
+  // talkPause：聞く・調べる・見せるの返事のあとは、イベントと同じ「文＋つぎへ」で読ませてから元のボタンに戻す（長い台詞でボタンが押し出されないように）
+  if (said && D.talkPause) return nextBtn(() => { $('msgbox').classList.add('rest'); resumeMenu(rs); });   // 読み終えたら文の枠を閉じ、ボタンを元の位置に
   resumeMenu(rs);
 }
 const avail = id => cond(ch().locations[id].unlock);
