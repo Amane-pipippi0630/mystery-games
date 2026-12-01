@@ -986,7 +986,7 @@ def you_shomei_ch1_night(b):
 
 @test
 def you_tenraku_ch1(b):
-    """転落の重心 第1章：港→甲板→食堂→客室と1つずつ開き、式典と灯りの催しのあと、客室で蒼とまとめると曲のない夜の場面で終わる"""
+    """転落の重心 第1章：港→甲板→食堂→客室と1つずつ開き、話題と調べる物を全部済ませると式典・灯りの催しへ進み、客室で全部済ませると曲のない夜の場面で終わる"""
     pg = page(b, TEN, cleared=["you-shomei"])
     pg.click("text=はじめから"); pg.click("#bGo"); advance(pg); pg.click("#card")
     assert "現場ノート" in pg.locator("#cmd button.nb").inner_text()
@@ -1001,8 +1001,14 @@ def you_tenraku_ch1(b):
     click(pg, "移動", "甲板"); advance(pg)
     assert snd()["amb"] == "amb_you_sea", snd()
     click(pg, "聞く", "久保田", "いまのこと"); advance(pg)
-    assert not state(pg)["f"].get("shiki")
-    click(pg, "聞く", "磯貝", "いまのこと"); advance(pg)      # そろうと岸壁の式典、出港のあとは夜の甲板
+    click(pg, "聞く", "磯貝", "いまのこと"); advance(pg)
+    assert not state(pg)["f"].get("shiki")                   # いまのことだけでは進まない（話題と調べる物を全部済ませるまで）
+    rest = ("t_negishi_koro t_negishi_fune t_nishida_fune t_nishida_koro t_isogai_fune t_isogai_koro "
+            "t_kubota_fune t_ao_ima t_ao_koro l_keijiban l_shiranami l_kamome l_tesuri l_uki l_monoire l_umi").split()
+    pg.evaluate("fs => fs.forEach(f => window.__mg.state.f[f] = true)", rest)
+    click(pg, "調べる", "手すり"); advance(pg)
+    assert not state(pg)["f"].get("shiki")                   # 久保田の「航路の廃止」がまだ
+    click(pg, "聞く", "久保田", "航路の廃止"); advance(pg)    # そろうと岸壁の式典、出港のあとは夜の甲板
     S = state(pg)
     assert S["f"].get("shiki") and S["loc"] == "deck", S["f"]
     m = goes(); assert "食堂" in m and "ターミナル" not in m and "客室" not in m, m
@@ -1010,14 +1016,21 @@ def you_tenraku_ch1(b):
     assert "磯貝" in pg.inner_text("#here")
     click(pg, "聞く", "船長", "いまのこと"); advance(pg)
     click(pg, "聞く", "根岸", "記録のこと"); advance(pg)
+    click(pg, "聞く", "磯貝", "記録のこと"); advance(pg)
     assert not state(pg)["f"].get("moyooshi")
-    click(pg, "聞く", "磯貝", "記録のこと"); advance(pg)      # 灯りの催しのあと、客室が開く
+    pg.evaluate("fs => fs.forEach(f => window.__mg.state.f[f] = true)",
+                "t_negishi_yoru t_isogai_yoru t_sencho_fune t_sencho_koro t_sencho_yoru l_kondate l_kyusu".split())
+    click(pg, "調べる", "壁の写真"); advance(pg)              # 灯りの催しのあと、客室が開く
     S = state(pg)
     assert S["f"].get("moyooshi") and S["loc"] == "deck", S["f"]
     m = goes(); assert "客室" in m and "食堂" not in m, m
     click(pg, "移動", "客室"); advance(pg)
     assert snd()["amb"] == "amb_you_ship_night", snd()
-    click(pg, "聞く", "蒼", "今日のこと")
+    click(pg, "聞く", "蒼", "今日のこと"); advance(pg)
+    for o in ("窓", "小さな机", "救命胴衣"):
+        click(pg, "調べる", o); advance(pg)
+    assert not state(pg)["f"].get("night")                   # 鞄がまだ
+    click(pg, "調べる", "鞄")
     pg.wait_for_function("window.__mg.state.f.night")
     for _ in range(3):
         if pg.locator("#cmd button", has_text="つぎへ").count():
@@ -1028,6 +1041,30 @@ def you_tenraku_ch1(b):
     assert {"nishida_junkai", "isogai_rensai", "negishi_ikan", "isogai_kiroku", "sencho_nagi"} <= ids, ids
     assert any("右舷のいちばん後ろ" in c["t"] for c in state(pg)["cards"])
     return pg.errs
+
+
+@test
+def you_tenraku_hear_all(b):
+    """転落の重心：どの章も、話題（相談を除く）と調べる物のすべての返事に「済み」の印（t_人_話題／l_物）があり、場面を進める条件で使える"""
+    import json as J
+    src = ROOT / "games/you-tenraku/src"
+    game = J.loads((src / "game.json").read_text(encoding="utf-8"))
+    def rules(e):
+        if isinstance(e, str): return [None]
+        if isinstance(e, list): return e
+        if "seq" in e: return e["seq"]
+        return [e]
+    bad = []
+    for chid in game["chapters"]:
+        ch = J.loads((src / f"{chid}.json").read_text(encoding="utf-8"))
+        for p, t in ch.get("talk", {}).items():
+            for k, e in t.get("topics", {}).items():
+                if k == game.get("hintTopic"): continue
+                if any(r is None or f"flag:t_{p}_{k}" not in r.get("do", []) for r in rules(e)): bad.append(f"{chid}:talk:{p}:{k}")
+        for o, e in ch.get("look", {}).items():
+            if any(r is None or f"flag:l_{o}" not in r.get("do", []) for r in rules(e)): bad.append(f"{chid}:look:{o}")
+    assert not bad, bad
+    return []
 
 
 @test
