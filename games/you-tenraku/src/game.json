@@ -6,7 +6,8 @@
   "chapters": [
     "ch1",
     "ch2",
-    "ch3"
+    "ch3",
+    "ch4"
   ],
   "requires": [{"id": "you-shomei", "title": "署名のない記事"}],
   "nbLabel": "現場ノート",
@@ -39,16 +40,28 @@
   "showDefault": "{name}「それは…私には、よく分かりません」",
   "items": {
     "kirinuki2": "2通目の差出人のない記事のコピー",
-    "annai": "記念運航の案内"
+    "annai": "記念運航の案内",
+    "seibi": "2018年の整備記録の写し",
+    "log": "航行ログのコピー"
   },
   "itemInfo": {
     "kirinuki2": "3か月前、松葉館の閉館の日に「松葉館気付　三島陽様」で届いた2通目の封書の中身。2018年の嶺北新聞の地域面「フェリー転落死　本人の過失か」のコピーで、署名は篠原克己。「飲酒していた可能性がある」に赤い線と「飲酒？」の赤い字。一行のメモ「この記事は、間違っている」は、1通目と同じ青いボールペンの細い字。",
-    "annai": "湊浜港で根岸から受け取った、「しらなみ」記念運航の案内。16時乗船、17時に岸壁で記念式典、18時出港、19時から食堂で夕食会、20時半から甲板で灯りの催し（21時まで）、翌朝6時に湊浜港へ帰港。"
+    "annai": "湊浜港で根岸から受け取った、「しらなみ」記念運航の案内。16時乗船、17時に岸壁で記念式典、18時出港、19時から食堂で夕食会、20時半から甲板で灯りの催し（21時まで）、翌朝6時に湊浜港へ帰港。",
+    "seibi": "「しらなみ」の事務室の綴りから、蒼がスマホで撮った一頁。2018年11月10日付の定期点検の記録で、右舷後方スタンション「異常なし」、整備・久保田、決裁・磯貝の印。用紙の右下に「様式7-3（2019.4改）」。",
+    "log": "船長が印刷してくれた、事件の夜の航行ログ。22:52の傾斜0.6度、23:00は0.8度。その夜いちばん傾いたのは21:14の2.1度（針路変更のための転回）。"
   },
   "docs": {
     "ferry": {
       "title": "2通目の記事のコピー（嶺北新聞・地域面、2018年）",
       "text": "フェリー転落死　本人の過失か\n\nフェリーから船員の松浦弘さん（45）が海に転落し、死亡した。関係者によると、松浦さんのロッカーからは酒の空き缶が見つかっており、飲酒していた可能性がある〔赤い線。横に赤い字で「飲酒？」〕という。\n\n（篠原克己）\n\n――同封の一行のメモ：「この記事は、間違っている」（青いボールペンの細い字）"
+    },
+    "seibi": {
+      "title": "2018年の整備記録の写し（スマホの写真）",
+      "text": "定期点検記録\n\n点検日：2018年11月10日\n箇所：右舷後方スタンション\n結果：異常なし\n\n整備：久保田\n決裁：（磯貝の丸い印）\n\n――用紙の右下に、小さな字で「様式7-3（2019.4改）」"
+    },
+    "log": {
+      "title": "航行ログ（事件の夜・傾斜の抜き書き）",
+      "text": "21:14　傾斜2.1度（針路変更のための転回）\n…\n22:52　傾斜0.6度\n23:00　傾斜0.8度\n…\n\nその夜の最大は21:14の2.1度。ほかは1度に届かない。"
     },
     "annai": {
       "title": "「しらなみ」記念運航の案内",
@@ -77,13 +90,15 @@
     "jiko": "会社の見解",
     "basho": "落ちた場所",
     "yuube": "ゆうべのこと",
+    "yoshiki": "記録の用紙",
+    "ikan": "移管のこと",
     "hint": "相談する"
   },
   "talkPause": true,
   "assistant": "ao",
   "hintTopic": "hint",
   "assistantHint": "蒼「三島さん、{name}さん、まだ何か話してくれそうですよ」",
-  "audio": {"base": "../../audio/", "credit": "音楽：OpenTracks（旧DOVA-SYNDROME）。音源の抜き出し・転用・再配布は禁止です。", "title": "you_title", "bgm": "you_daily", "deduce": "common_deduce", "ending": "you_ending", "step": "wood", "amb": {"minato": "amb_harbor_winter", "deck": "amb_you_sea", "dining": "amb_you_sea", "cabin": "amb_you_ship_night", "engine": "amb_room", "bridge": "amb_harbor_winter"}},
+  "audio": {"base": "../../audio/", "credit": "音楽：OpenTracks（旧DOVA-SYNDROME）。音源の抜き出し・転用・再配布は禁止です。", "title": "you_title", "bgm": "you_daily", "deduce": "common_deduce", "ending": "you_ending", "step": "wood", "amb": {"minato": "amb_harbor_winter", "deck": "amb_you_sea", "dining": "amb_you_sea", "cabin": "amb_you_ship_night", "engine": "amb_room", "bridge": "amb_harbor_winter", "jimusho": "amb_room"}},
   "endings": {
     "wip": {
       "bg": "you-minato",
