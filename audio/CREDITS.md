@@ -26,7 +26,7 @@
 | `shiomi_ending` | [いつか街で偶然出会っても](https://opentracks.com/bgm/detail/14348) | ハモおた | 汐見港殺人事件：エンディング |
 | `you_title` | [Aromatum Chaos](https://opentracks.com/bgm/detail/8142) | Merry bad ending | 署名のない記事：タイトル |
 | `you_daily` | [Breath](https://opentracks.com/bgm/detail/16308) | Anonyment | 署名のない記事：取材 |
-| `you_incident` | [マーブルコーヒー](https://opentracks.com/bgm/detail/4757) | かずち | 署名のない記事：第1章の夜、第2章 |
+| `you_incident` | [マーブルコーヒー](https://opentracks.com/bgm/detail/4757) | かずち | 署名のない記事：第2章 |
 | `you_confront` | [FORBIDDEN](https://opentracks.com/bgm/detail/7096) | ma-kun | 署名のない記事：第7章 |
 | `you_memory` | [手紙のさよなら](https://opentracks.com/bgm/detail/1773) | もっぴーさうんど | 署名のない記事：克己の箱、大野の手記、タエが戸田のその後を話す場面 |
 | `you_ending` | [ワスレナグサ](https://opentracks.com/bgm/detail/9562) | まんぼう二等兵 | 署名のない記事：2通目の封書とエンディング（作曲者が示すループ区間 0:40〜4:45 を切り出し） |

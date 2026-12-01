@@ -1133,7 +1133,12 @@ def you_shomei_ch5(b):
         pg.evaluate("""() => { const S = window.__mg.state; S.cards.push({ id: 'shobo', c: 'ch4', l: 'kyaku', p: null, t: '消防の記録：覚知23時02分、出火推定22時45分ごろ、出火箇所は別棟・調理場付近', pin: false });
           window.__mg.startChapter('ch5'); }""")
         advance(pg); pg.click("#card"); pg.click("#modal >> text=つづける")
-        click(pg, "聞く", "梓", "いまのこと"); assert "四十二ページ" in msg(pg); advance(pg)   # 目録を見ずに即答する
+        click(pg, "聞く", "梓", "いまのこと"); m = msg(pg); assert "四十二ページ" in m, m   # 目録を見ずに即答する
+        assert m.rstrip().endswith("こちらへどうぞ」") and "窓のない部屋" not in m, m       # 梓の話は案内の言葉まで。部屋の描写は案内の場面で
+        assert pg.evaluate("window.__mg.state.loc") == "uketsuke"                       # 話を読んでいるあいだは、まだ受付
+        advance(pg)
+        log = pg.evaluate("window.__mg.state.log.map(e => e.t).join('\\n')")
+        assert log.count("窓のない部屋") == 1, log.count("窓のない部屋")   # 部屋の描写は1回だけ
         S = pg.evaluate("window.__mg.state")                               # 梓に案内されて、そのまま閲覧室へ
         assert S["loc"] == "etsuran" and not any("行けるようになった" in t for t in pg.evaluate("window.__mg.toastLog")), S["loc"]
         click(pg, "調べる", "綴じ込み"); assert "赤い字もない" in msg(pg); advance(pg)
