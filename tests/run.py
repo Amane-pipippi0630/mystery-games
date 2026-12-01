@@ -1167,17 +1167,51 @@ def you_tenraku_ch3(b):
 
 
 @test
+def you_tenraku_ch4(b):
+    """転落の重心 第4章（蒼視点）：船橋で航行ログ→事務室で2018年の整備記録（2019年改訂の用紙）とアルコール0.00→照合2つ→整備区画で久保田が「勘違いだったかも」と一歩引く（第1章の「素直なんです」を蒼が引く）"""
+    pg = page(b, TEN + "?debug", cleared=["you-shomei"])
+    pg.select_option(".dbg-jump select", "ch4"); pg.click(".dbg-jump button")
+    pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch4' && document.getElementById('title').classList.contains('hide')", timeout=60000)
+    advance(pg)
+    if pg.locator("#card").is_visible(): pg.click("#card")
+    if pg.locator("#modal .recap").count(): pg.click("#modal >> text=つづける")   # これまでのあらすじ
+    assert "蒼のメモ" in pg.locator("#cmd button.nb").inner_text()
+    def do_all(acts):
+        for x in acts:
+            click(pg, *x); advance(pg)
+    do_all([("聞く", "船長", "いまのこと"), ("聞く", "船長", "記録のこと"), ("聞く", "船長", "記録の用紙"), ("聞く", "船長", "移管のこと"),
+            ("調べる", "傾斜計"), ("調べる", "航跡の画面"), ("移動", "事務室")])
+    do_all([("調べる", "整備記録"), ("調べる", "勤務記録"), ("調べる", "移管の目録"), ("調べる", "壁の鍵")])
+    assert "seibi" in state(pg)["items"] and "log" in state(pg)["items"]
+    click(pg, "移動"); assert "整備区画" not in pg.inner_text("#cmd"); pg.locator("#cmd button", has_text="もどる").first.click()
+    contra(pg, "大きく揺れた", "航行ログ：22:52"); advance(pg)
+    contra(pg, "様式7-3", "全部新しい様式"); advance(pg)
+    S = state(pg); assert S["f"].get("contra_log") and S["f"].get("contra_yoshiki"), S["f"]
+    do_all([("移動", "整備区画"), ("聞く", "久保田", "いまのこと"), ("聞く", "久保田", "記録の用紙"), ("調べる", "作業台")])
+    assert not state(pg)["f"].get("c4_end")
+    click(pg, "聞く", "久保田", "ゆうべのこと")
+    assert "素直なんです" in msg(pg)
+    pg.wait_for_function("window.__mg.state.f.c4_end")
+    ids = {c.get("id") for c in state(pg)["cards"] if c.get("c") == "ch4"}
+    assert ids == {"log_0800", "sencho_yoshiki", "seibi_2018", "alcohol_000", "ao_log", "ao_yoshiki", "kubota_kanchigai"}, ids
+    return pg.errs
+
+
+@test
 def you_tenraku_show_all(b):
-    """転落の重心：各章で場所にいる人には、手に入るもちもの全部の「見せる」反応がある（既定の文に落ちない）"""
+    """転落の重心：各章で場所にいる人には、その章までに手に入るもちもの全部の「見せる」反応がある（既定の文に落ちない）"""
     import json as J
     src = ROOT / "games/you-tenraku/src"
     game = J.loads((src / "game.json").read_text(encoding="utf-8"))
     bad = []
+    import re
+    have = set()                                            # その章までに手に入るもちもの
     for chid in game["chapters"]:
         ch = J.loads((src / f"{chid}.json").read_text(encoding="utf-8"))
+        have |= set(re.findall(r'"give:([A-Za-z0-9_]+)"', (src / f"{chid}.json").read_text(encoding="utf-8")))
         people = {x if isinstance(x, str) else x["id"] for L in ch["locations"].values() for x in L.get("people", [])}
         for p in people:
-            for it in game["items"]:
+            for it in sorted(have):
                 if it not in ch.get("show", {}).get(p, {}):
                     bad.append(f"{chid}:{p}:{it}")
     assert not bad, bad
