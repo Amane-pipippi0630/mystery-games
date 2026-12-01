@@ -31,7 +31,7 @@ def main():
     for g in h["games"] + [h["epilogue"]]:
         if not re.match(r"^[a-z0-9-]+$", g["id"]):
             errs.append(f"{g['id']}: id は英小文字・数字・ハイフン")
-        if g.get("status") == "play" and not (ROOT / g["path"]).exists():
+        if g.get("status") in ("play", "debug") and not (ROOT / g["path"]).exists():
             errs.append(f"{g['id']}: {g['path']} がありません（tools/build.py で組み立ててください）")
         if g.get("thumb"):
             src = ROOT / g["thumb"]

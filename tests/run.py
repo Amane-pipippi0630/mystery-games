@@ -429,6 +429,12 @@ def hub_you(b):
     pg.evaluate("localStorage.setItem('mg:cleared', JSON.stringify(['you-shomei']))"); pg.goto(HUB + "?s=you")
     assert "locked" not in pg.locator(".game[data-id=you-tenraku]").get_attribute("class")
     assert "locked" in pg.locator(".game[data-id=you-teisei]").get_attribute("class")
+    # 第一作は status が debug：ふだんは準備中、?debug のときだけ開ける
+    assert "soon" in pg.locator(".game[data-id=you-shomei]").get_attribute("class")
+    pg.goto(HUB + "?s=you&debug")
+    assert "soon" not in pg.locator(".game[data-id=you-shomei]").get_attribute("class")
+    assert "soon" in pg.locator(".game[data-id=you-tenraku]").get_attribute("class")
+    pg.click(".game[data-id=you-shomei]"); pg.wait_for_url("**/you-shomei/index.html?debug")
     return pg.errs
 
 
