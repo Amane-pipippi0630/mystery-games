@@ -1070,8 +1070,8 @@ function contradict(ids) {
   const hit = list.find(x => x.pairs.some(same));
   if (hit && S.f['contra_' + hit.id]) return act({ text: hit.doneText || 'その食い違いは、もう明らかにした。' });
   if (hit && cond(hit.if)) {
-    // 崩した証言カードに印を付け、認めた内容を新しいカードにする
-    S.cards.forEach(c => { if (c.id && ids.includes(c.id) && hit.broken !== false && (hit.breaks || [ids[0], ids[1]]).includes(c.id)) c.broken = true; });
+    // 使ったカードに印を付け（このあと使う矛盾がなければ「済」になる）、認めた内容を新しいカードにする
+    S.cards.forEach(c => { if (c.id && ids.includes(c.id)) { c.used = true; if (hit.broken !== false && (hit.breaks || [ids[0], ids[1]]).includes(c.id)) c.broken = true; } });
     return act({ text: hit.text, do: [...(hit.do || []), 'flag:contra_' + hit.id], card: hit.card, cardId: hit.cardId }, { p: hit.p || null });
   }
   if (hit) return act({ text: hit.notYet || 'いまは、それをつきつける相手がいない。' });
@@ -1113,10 +1113,16 @@ function openNotebook(tab) {
   if (keep) body.scrollTop = keep;
 }
 const pinBtn = (on, fn) => { const b = document.createElement('button'); b.className = 'pin' + (on ? ' on' : ''); b.textContent = on ? '★' : '☆'; b.title = 'ピン留め'; b.onclick = e => { e.stopPropagation(); fn(); }; return b; };
+// 「済」のカード：矛盾に使ったカードで、まだ解いていない矛盾（全章）の組にもう出てこないもの
+function cardDone(e) {
+  if (!e.id || !(e.used || e.broken)) return false;
+  return !Object.values(D.chapters).some(C => (C.contradictions || []).some(x => !S.f['contra_' + x.id] && x.pairs.some(p => p.includes(e.id))));
+}
 function entryEl(e, onPin, isCard) {
-  const d = document.createElement('div'); d.className = 'nb-entry' + (e.pin ? ' pinned' : '') + (e.broken ? ' is-broken' : '');
+  const done = isCard && cardDone(e);
+  const d = document.createElement('div'); d.className = 'nb-entry' + (e.pin ? ' pinned' : '') + (done ? ' is-done' : '');
   const who = speaker(e), where = placeName(e.c, e.l);
-  d.innerHTML = `<div class="meta">${e.broken ? '<span class="broken">崩した</span>' : ''}${esc(who || (isCard ? '調べたこと' : '（地の文）'))}${where ? '・' + esc(where) : ''}${D.chapters[e.c] && D.chapters[e.c].label ? '・' + esc(D.chapters[e.c].label) : ''}</div><div class="txt">${esc(e.t)}</div>`;
+  d.innerHTML = `<div class="meta">${done ? '<span class="done">済</span>' : ''}${esc(who || (isCard ? '調べたこと' : '（地の文）'))}${where ? '・' + esc(where) : ''}${D.chapters[e.c] && D.chapters[e.c].label ? '・' + esc(D.chapters[e.c].label) : ''}</div><div class="txt">${esc(e.t)}</div>`;
   d.prepend(pinBtn(e.pin, onPin));
   return d;
 }
@@ -1145,9 +1151,17 @@ function nbCards(body) {
   bar.innerHTML = `<label><input type="checkbox" ${only ? 'checked' : ''}> ピン留めだけ</label><span class="cnt">${S.cards.length}枚</span>`;
   bar.querySelector('input').onchange = e => { nbQ.pinCards = e.target.checked; openNotebook(); };
   body.appendChild(bar);
-  const list = S.cards.filter(c => !only || c.pin);
+  // 章ごとに見出しを付けて並べる（章の順、同じ章の中は手に入れた順）
+  const order = Object.keys(D.chapters), rank = c => { const i = order.indexOf(c.c); return i < 0 ? order.length : i; };
+  const list = S.cards.filter(c => !only || c.pin).map((c, i) => [c, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
   if (!list.length) body.insertAdjacentHTML('beforeend', '<p class="nb-empty">まだ証言カードはありません。大事な証言を聞くと、ここに記録されます。</p>');
+  const many = new Set(list.map(c => c.c)).size > 1;
+  let lastCh;
   list.forEach(c => {
+    if (many && c.c !== lastCh) {
+      lastCh = c.c; const C = D.chapters[c.c] || {};
+      body.insertAdjacentHTML('beforeend', `<h4 class="nb-ch">${esc([C.label, C.title].filter(Boolean).join('　') || 'そのほか')}</h4>`);
+    }
     const el = entryEl(c, () => { c.pin = !c.pin; autosave(); openNotebook(); }, true);
     if (nbSel) {
       const i = S.cards.indexOf(c);
