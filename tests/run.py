@@ -935,16 +935,20 @@ def you_shomei_ch1(b):
     click(pg, "移動", "帳場"); advance(pg)
     click(pg, "聞く", "佳代子", "いまのこと"); advance(pg)
     click(pg, "聞く", "村瀬", "いまのこと"); advance(pg)
+    goes = lambda: (click(pg, "移動"), pg.inner_text("#cmd"), pg.locator("#cmd button", has_text="もどる").first.click())[1]
+    m = goes(); assert "客室" in m and "大浴場" not in m and "大野の部屋" not in m, m   # 場所は1つずつ開く
+    click(pg, "移動", "客室"); advance(pg)
+    click(pg, "聞く", "タエ", "いまのこと"); advance(pg)
+    m = goes(); assert "大浴場" in m and "大野の部屋" not in m, m
+    click(pg, "調べる", "スマホ"); advance(pg)
+    click(pg, "移動", "大浴場"); advance(pg)
+    click(pg, "調べる", "手すり"); assert "お待ちです" in msg(pg); advance(pg)
+    click(pg, "聞く", "宗一", "いまのこと"); advance(pg)
     click(pg, "移動", "大野の部屋"); advance(pg)
     click(pg, "聞く", "大野", "いまのこと"); advance(pg)
     click(pg, "聞く", "大野", "2008年の火災"); advance(pg)
     click(pg, "調べる", "封筒"); assert "三島様" in msg(pg); advance(pg)
-    click(pg, "移動", "大浴場"); advance(pg)
-    click(pg, "調べる", "手すり"); advance(pg)
-    click(pg, "聞く", "宗一", "いまのこと"); advance(pg)
     click(pg, "移動", "客室"); advance(pg)
-    click(pg, "聞く", "タエ", "いまのこと"); advance(pg)
-    click(pg, "調べる", "スマホ"); advance(pg)
     assert not pg.evaluate("window.__mg.state.f.night_ready")           # タエの晩酌の話を聞くまでは日が暮れない
     assert "タエ" in pg.inner_text("#here")
     click(pg, "聞く", "タエ", "大野さんのこと"); advance(pg)               # 客室にいれば、蒼に話しかけなくても夜の場面へ
@@ -960,7 +964,7 @@ def you_shomei_ch1_night(b):
     pg = page(b, YOU1)
     pg.click("text=はじめから"); pg.click("#bGo"); advance(pg); pg.click("#card")
     pg.evaluate("""() => { const S = window.__mg.state;
-      ['k_ima', 's_ima', 'o_hiza', 'promise', 'tesuri', 'call'].forEach(k => S.f[k] = true); }""")
+      ['k_ima', 't_ima', 's_ima', 'o_hiza', 'promise', 'tesuri', 'call'].forEach(k => S.f[k] = true); }""")
     click(pg, "移動", "帳場"); advance(pg)
     click(pg, "聞く", "村瀬", "いまのこと"); advance(pg)
     assert not pg.evaluate("window.__mg.state.f.night_ready")
