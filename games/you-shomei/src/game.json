@@ -142,6 +142,7 @@
   "assistantHint": "蒼「三島さん、{name}さん、まだ何か話してくれそうですよ」",
   "endings": {
       "end_a": {
+          "bg": "you-genkan",
           "place": "松葉館",
           "small": "閉館の日",
           "finalPlace": "～ 署名のない記事 完 ～",
@@ -171,6 +172,7 @@
           ]
       },
       "end_b": {
+          "bg": "you-genkan",
           "place": "松葉館",
           "small": "閉館の日",
           "finalPlace": "～ 署名のない記事 完 ～",
@@ -200,6 +202,7 @@
           ]
       },
       "end_c": {
+          "bg": "you-genkan",
           "place": "松葉館",
           "small": "閉館の日",
           "finalPlace": "～ 署名のない記事 完 ～",

@@ -10,6 +10,7 @@
   "locations": {
     "kyaku": {
       "name": "松葉館・客室",
+      "bg": "you-kyaku",
       "people": [
         "ao"
       ],
@@ -21,6 +22,7 @@
     },
     "onoroom": {
       "name": "松葉館・大野の部屋",
+      "bg": "you-onoroom",
       "people": [
         "ao",
         {
@@ -47,6 +49,7 @@
     },
     "choba": {
       "name": "松葉館・帳場",
+      "bg": "you-choba-empty",
       "unlock": "flag:kumagai_on",
       "people": [
         "ao",

@@ -14,6 +14,7 @@
   "locations": {
     "kyaku": {
       "name": "松葉館・客室",
+      "bg": [{"if": "flag:dusk4", "bg": "you-kyaku-night"}, {"bg": "you-kyaku"}],
       "people": [],
       "objs": {"shiryo_desk": "座卓の資料", "mado": "窓"},
       "arrive": [
@@ -23,12 +24,14 @@
     },
     "choba": {
       "name": "松葉館・帳場",
+      "bg": "you-choba",
       "people": ["kayoko", "tae"],
       "objs": {"danbo": "処分の段ボール箱", "shashin": "古い写真"},
       "arrive": "帳場。宗一は、通夜の支度で集会所に出かけているらしい。帳場の隅に、「処分」の段ボール箱が積まれている。"
     },
     "boiler": {
       "name": "松葉館・ボイラー室",
+      "bg": "you-boiler",
       "people": ["murase"],
       "objs": {"kabe": "奥の壁", "kama": "ボイラー"},
       "arrive": [
@@ -38,6 +41,7 @@
     },
     "shukaisho": {
       "name": "湯ノ原・町の集会所",
+      "bg": "you-shukaisho",
       "unlock": "flag:dusk4",
       "people": [],
       "objs": {},
@@ -154,6 +158,7 @@
     },
     "tsuya": {
       "place": "湯ノ原・町の集会所",
+      "bg": "you-shukaisho",
       "small": "通夜",
       "pages": [
         "集会所には、町の人たちが集まっていた。関口も、フミもいる。誰も、口をきかない。",

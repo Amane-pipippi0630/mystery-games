@@ -10,6 +10,7 @@
   "locations": {
     "kyaku": {
       "name": "松葉館・客室",
+      "bg": "you-kyaku",
       "people": [
         "ao"
       ],
@@ -29,6 +30,7 @@
     },
     "choba": {
       "name": "松葉館・帳場",
+      "bg": "you-choba-empty",
       "people": [
         "ao",
         "kayoko",
@@ -42,6 +44,7 @@
     },
     "genkan": {
       "name": "松葉館・玄関",
+      "bg": "you-genkan",
       "unlock": "flag:jiku_done",
       "people": [
         "ao"
@@ -354,6 +357,7 @@
     },
     "letter2": {
       "place": "松葉館・玄関",
+      "bg": "you-genkan",
       "pages": [
         "玄関に、佳代子と村瀬とタエが並んでいた。",
         "佳代子「三島さん。…これ、けさの郵便で」\n\n差し出されたのは、白い封書だった。宛名は「松葉館気付　三島陽様」。差出人の名前は、ない。消印は、また、隣の町の郵便局。",

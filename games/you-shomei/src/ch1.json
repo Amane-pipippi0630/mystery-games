@@ -9,6 +9,7 @@
   "locations": {
     "street": {
       "name": "湯ノ原・温泉街の通り",
+      "bg": "you-street",
       "people": ["ao"],
       "objs": {"harigami": "閉館の貼り紙", "mise": "閉まった土産物屋", "yukemuri": "湯けむり"},
       "arrive": [
@@ -18,6 +19,7 @@
     },
     "choba": {
       "name": "松葉館・帳場",
+      "bg": "you-choba",
       "people": ["ao", "kayoko", "murase"],
       "objs": {"tv": "小さなテレビ", "danbo": "段ボール箱", "shashin": "古い写真"},
       "arrive": [
@@ -27,6 +29,7 @@
     },
     "kyaku": {
       "name": "松葉館・客室",
+      "bg": "you-kyaku",
       "unlock": "flag:k_ima",
       "people": ["ao", {"id": "tae", "if": "!flag:night_ready"}],
       "objs": {"kaban": "鞄", "mado": "窓", "sumaho": "スマホ"},
@@ -34,6 +37,7 @@
     },
     "yokujo": {
       "name": "松葉館・大浴場と露天風呂",
+      "bg": "you-roten",
       "unlock": "flag:k_ima",
       "people": ["ao", {"id": "soichi", "if": "!flag:night_ready"}],
       "objs": {"tesuri": "露天風呂の手すり", "iwaba": "岩場", "boiler": "ボイラー室の扉"},
@@ -41,6 +45,7 @@
     },
     "onoroom": {
       "name": "松葉館・大野の部屋",
+      "bg": "you-onoroom",
       "unlock": "flag:k_ima",
       "people": ["ao", {"id": "ono", "if": "!flag:night_ready"}],
       "objs": {"tsukue": "机の上の封筒", "tokkuri": "徳利と湯のみ", "note": "棚のノート"},
@@ -208,6 +213,7 @@
     },
     "night": {
       "place": "松葉館・客室",
+      "bg": "you-kyaku-night",
       "small": "その夜",
       "pages": [
         "夕食のあと、陽は客室で、今日聞いたことを現場ノートにまとめた。",
