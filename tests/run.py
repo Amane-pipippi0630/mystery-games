@@ -1222,20 +1222,29 @@ def you_shomei_ch8(b):
         pg = page(b, YOU1)
         pg.evaluate("localStorage.removeItem('mg:cleared')")
         pg.click("text=はじめから"); pg.click("#bGo"); advance(pg); pg.click("#card")
-        pg.evaluate("() => window.__mg.startChapter('ch8')"); advance(pg); pg.click("#card"); pg.click("#modal >> text=つづける")
+        pg.evaluate("() => { window.__mg.state.items.push('shuki'); window.__mg.startChapter('ch8'); }"); advance(pg); pg.click("#card"); pg.click("#modal >> text=つづける")
         click(pg, "調べる", "スマホ"); advance(pg)
         click(pg, "移動", "帳場"); advance(pg)
         click(pg, "聞く", "村瀬", "いまのこと"); advance(pg)
+        click(pg, "見せる", "手記", "タエ"); assert "話しておきたいこと" in msg(pg); advance(pg)   # 戸田の話の前は、その話へつなぐだけ
         click(pg, "聞く", "タエ", "戸田さんのこと"); advance(pg)
+        click(pg, "見せる", "手記", "佳代子"); advance(pg)
         click(pg, "移動", "客室"); advance(pg)
-        click(pg, "調べる", "スマホ"); advance(pg)
+        assert not pg.evaluate("window.__mg.state.f.az8")                  # 3人に見せるまでは、梓の電話は来ない
+        click(pg, "移動", "帳場"); advance(pg)
+        click(pg, "見せる", "手記", "村瀬"); advance(pg)
+        click(pg, "見せる", "手記", "タエ"); assert "名前のところまで" in msg(pg); advance(pg)
+        click(pg, "移動", "客室"); advance(pg)                              # 客室に入ると、スマホを見なくても梓から着信
+        assert pg.evaluate("window.__mg.state.f.az8")
         click(pg, "調べる", "スマホ"); advance(pg)
         pg.locator("#cmd button", has_text=pick).first.click(); advance(pg)
         click(pg, "移動", "玄関"); advance(pg)
         pg.wait_for_function("window.__mg.state.done === true", timeout=10000)
         log = pg.evaluate("window.__mg.state.log.map(e => e.t).join('\\n')")
         assert lead in log and "飲酒？" in log and "目録に、私が起こし直します" in log, pick
-        assert "妻" not in log and "奥さん" not in log            # タエは戸田に妻がいたことに触れない（第3作の明かし）
+        tae = "\n".join(l for l in log.split("\n") if "タエ「" in l or "圭ちゃん" in l)
+        assert "妻" not in tae and "奥さん" not in tae            # タエは戸田に妻がいたことに触れない（第3作の明かし）
+        assert "女将としての、最後のお願い" in log and "今度は、おれが言う" in log  # 手記を見せた佳代子・村瀬の思い
         assert "you-shomei" in pg.evaluate("localStorage.getItem('mg:cleared') || ''")   # クリア扱い
         assert pg.evaluate(f"window.__mg.state.f.{flag}") and pg.evaluate("window.__mg.state.f.fin"), pick   # 選んだ軸の結末へ
         assert pg.errs == [], pg.errs
