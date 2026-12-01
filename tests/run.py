@@ -1060,14 +1060,14 @@ def you_tenraku_ch1(b):
     assert snd()["bgm"] is None, snd()                       # 夜の場面は曲なし（環境音だけ）
     assert snd()["amb"] == "amb_you_ship_night", snd()
     ids = {c.get("id") for c in state(pg)["cards"]}
-    assert {"nishida_junkai", "isogai_rensai", "negishi_ikan", "isogai_kiroku", "sencho_nagi"} <= ids, ids
+    assert {"nishida_junkai", "isogai_rensai", "negishi_ikan", "isogai_kiroku", "sencho_nami"} <= ids, ids
     assert any("右舷のいちばん後ろ" in c["t"] for c in state(pg)["cards"])
     return pg.errs
 
 
 @test
 def you_tenraku_hear_all(b):
-    """転落の重心：どの章も、話題（相談を除く）と調べる物のすべての返事に「済み」の印（t_人_話題／l_物）があり、場面を進める条件で使える"""
+    """転落の重心：どの章も、話題（相談を除く）と調べる物のすべての返事に、章ごとの「済み」の印（t_人_話題／l_物。第2章からは t2_／l2_ …）がある"""
     import json as J
     src = ROOT / "games/you-tenraku/src"
     game = J.loads((src / "game.json").read_text(encoding="utf-8"))
@@ -1079,14 +1079,61 @@ def you_tenraku_hear_all(b):
     bad = []
     for chid in game["chapters"]:
         ch = J.loads((src / f"{chid}.json").read_text(encoding="utf-8"))
+        n = "" if chid == "ch1" else chid[2:]               # 印は章ごとに分ける（第1章 t_／l_、第2章 t2_／l2_ …）。印は章をまたいで残るため
         for p, t in ch.get("talk", {}).items():
             for k, e in t.get("topics", {}).items():
                 if k == game.get("hintTopic"): continue
-                if any(r is None or f"flag:t_{p}_{k}" not in r.get("do", []) for r in rules(e)): bad.append(f"{chid}:talk:{p}:{k}")
+                if any(r is None or f"flag:t{n}_{p}_{k}" not in r.get("do", []) for r in rules(e)): bad.append(f"{chid}:talk:{p}:{k}")
         for o, e in ch.get("look", {}).items():
-            if any(r is None or f"flag:l_{o}" not in r.get("do", []) for r in rules(e)): bad.append(f"{chid}:look:{o}")
+            if any(r is None or f"flag:l{n}_{o}" not in r.get("do", []) for r in rules(e)): bad.append(f"{chid}:look:{o}")
     assert not bad, bad
     return []
+
+
+@test
+def you_tenraku_ch2(b):
+    """転落の重心 第2章：捜索の騒ぎから事件曲。客室→夜の甲板（話題と調べる物を全部で回収）→朝の港→朝の甲板と開き、手すりを確かめて堂島の「同じ場所」を聞くと終わる。カード5枚"""
+    pg = page(b, TEN + "?debug", cleared=["you-shomei"])
+    pg.select_option(".dbg-jump select", "ch2"); pg.click(".dbg-jump button")
+    pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch2' && document.getElementById('title').classList.contains('hide')", timeout=60000)
+    advance(pg)
+    if pg.locator("#card").is_visible(): pg.click("#card")
+    snd = lambda: pg.evaluate("window.__mg.sound")
+    assert snd()["bgm"] == "you_incident", snd()
+    goes = lambda: (click(pg, "移動"), pg.inner_text("#cmd"), pg.locator("#cmd button", has_text="もどる").first.click())[1]
+    assert state(pg)["loc"] == "cabin"
+    click(pg, "調べる", "扉の外"); advance(pg)
+    click(pg, "調べる", "窓"); advance(pg)
+    click(pg, "聞く", "蒼", "いまのこと"); advance(pg)
+    click(pg, "移動", "甲板"); advance(pg)
+    for who, tps in [("西田", ["いまのこと", "手袋のこと"]), ("船長", ["いまのこと", "記録のこと", "今夜のこと"]),
+                     ("久保田", ["いまのこと", "手すりのこと", "手袋のこと"])]:
+        for t in tps:
+            click(pg, "聞く", who, t); advance(pg)
+    for o in ("支柱の根元", "手すり"):
+        click(pg, "調べる", o); advance(pg)
+    assert not state(pg)["f"].get("c2_kaishu")              # 海がまだ
+    click(pg, "調べる", "海"); advance(pg)                   # 0時05分の回収
+    S = state(pg); assert S["f"].get("c2_kaishu") and S["loc"] == "deck", S["f"]
+    m = goes(); assert "ターミナル" in m and "客室" not in m, m
+    click(pg, "移動", "ターミナル"); advance(pg)
+    for who, tps in [("堂島", ["いまのこと", "会社の見解"]), ("根岸", ["いまのこと", "会社の見解"]), ("蒼", ["会社の見解"])]:
+        for t in tps:
+            click(pg, "聞く", who, t); advance(pg)
+    click(pg, "調べる", "掲示板"); advance(pg)
+    m = goes(); assert "甲板" not in m, m                    # 白い車がまだ
+    click(pg, "調べる", "白い車"); advance(pg)
+    click(pg, "移動", "甲板"); advance(pg)
+    for o in ("支柱の根元", "手すり", "海"):
+        click(pg, "調べる", o); advance(pg)
+    click(pg, "聞く", "堂島", "手袋のこと"); advance(pg)
+    assert not state(pg)["f"].get("c2_end")
+    click(pg, "聞く", "堂島", "落ちた場所")
+    pg.wait_for_function("window.__mg.state.f.c2_end")
+    ids = {c.get("id") for c in state(pg)["cards"] if c.get("c") == "ch2"}
+    assert ids == {"nishida_tebukuro", "kubota_tenken", "dojima_kaishu", "negishi_heya", "kaisha_kenkai"}, ids
+    assert any("風で飛ばされてきただけ" in c["t"] for c in state(pg)["cards"] if c.get("id") == "nishida_tebukuro")
+    return pg.errs
 
 
 @test

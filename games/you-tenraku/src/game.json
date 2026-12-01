@@ -4,7 +4,8 @@
   "hub": "../../index.html?s=you",
   "start": "ch1",
   "chapters": [
-    "ch1"
+    "ch1",
+    "ch2"
   ],
   "requires": [{"id": "you-shomei", "title": "署名のない記事"}],
   "nbLabel": "現場ノート",
@@ -59,7 +60,8 @@
     "negishi": {"name": "常務の根岸", "short": "根岸"},
     "kubota": {"name": "整備主任の久保田", "short": "久保田"},
     "nishida": {"name": "船員の西田", "short": "西田"},
-    "sencho": {"name": "船長", "short": "船長"}
+    "sencho": {"name": "船長", "short": "船長"},
+    "dojima": {"name": "海上保安部の堂島", "short": "堂島"}
   },
   "topics": {
     "ima": "いまのこと",
@@ -68,6 +70,10 @@
     "kiroku": "記録のこと",
     "yoru": "今夜のこと",
     "kyou": "今日のこと",
+    "tebukuro": "手袋のこと",
+    "tesuri": "手すりのこと",
+    "jiko": "会社の見解",
+    "basho": "落ちた場所",
     "hint": "相談する"
   },
   "talkPause": true,
@@ -77,15 +83,15 @@
   "audio": {"base": "../../audio/", "credit": "音楽：OpenTracks（旧DOVA-SYNDROME）。音源の抜き出し・転用・再配布は禁止です。", "title": "you_title", "bgm": "you_daily", "deduce": "common_deduce", "ending": "you_ending", "step": "wood", "amb": {"minato": "amb_harbor_winter", "deck": "amb_you_sea", "dining": "amb_you_sea", "cabin": "amb_you_ship_night"}},
   "endings": {
     "wip": {
-      "bg": "you-cabin-night",
-      "place": "「しらなみ」・客室",
-      "small": "その夜",
+      "bg": "you-deck",
+      "place": "「しらなみ」・甲板",
+      "small": "朝",
       "clear": false,
-      "finalPlace": "～ 第二章へつづく ～",
+      "finalPlace": "～ つづく ～",
       "finalSmall": "陽の名で　第二作",
-      "result": "第一章　おわり\n\nプレイ時間：{time}\n行動回数：{turns}\n\n第二章は、制作中です。",
+      "result": "ここまで遊んでくれて、ありがとう。\n\nプレイ時間：{time}\n行動回数：{turns}\n\nつづきは、制作中です。",
       "pages": [
-        "第二章は、制作中です。"
+        "つづきは、制作中です。"
       ]
     }
   }
