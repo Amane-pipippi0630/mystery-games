@@ -1137,6 +1137,36 @@ def you_tenraku_ch2(b):
 
 
 @test
+def you_tenraku_ch3(b):
+    """転落の重心 第3章：港→整備区画（久保田の偽証言と、ゆうべの口はさみへの引っかかり）→食堂（司厨長「そんなに揺れたかな」）→船橋（航行ログの存在）と開き、切り抜きの確信と梓への電話で終わる"""
+    pg = page(b, TEN + "?debug", cleared=["you-shomei"])
+    pg.select_option(".dbg-jump select", "ch3"); pg.click(".dbg-jump button")
+    pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch3' && document.getElementById('title').classList.contains('hide')", timeout=60000)
+    advance(pg)
+    if pg.locator("#card").is_visible(): pg.click("#card")
+    goes = lambda: (click(pg, "移動"), pg.inner_text("#cmd"), pg.locator("#cmd button", has_text="もどる").first.click())[1]
+    def do_all(acts):
+        for x in acts:
+            click(pg, *x); advance(pg)
+    do_all([("聞く", "堂島", "いまのこと"), ("聞く", "堂島", "会社の見解"), ("聞く", "堂島", "記録のこと"), ("聞く", "蒼", "いまのこと"), ("調べる", "「しらなみ」")])
+    assert "整備区画" not in goes()                           # 椅子がまだ
+    do_all([("調べる", "待合の椅子"), ("移動", "整備区画")])
+    do_all([("聞く", "久保田", "いまのこと"), ("聞く", "久保田", "ゆうべのこと")])
+    assert "手袋のこと" in (click(pg, "聞く", "久保田"), pg.inner_text("#cmd"))[1]   # 偽証言のあとで、ゆうべの口はさみを問える
+    pg.locator("#cmd button", has_text="手袋のこと").first.click(); advance(pg)
+    do_all([("聞く", "久保田", "手すりのこと"), ("調べる", "作業台"), ("調べる", "丸い窓"), ("移動", "食堂")])
+    do_all([("聞く", "司厨長", "いまのこと"), ("聞く", "司厨長", "ゆうべのこと"), ("聞く", "司厨長", "船のこと"), ("聞く", "蒼", "ゆうべのこと"),
+            ("調べる", "厨房の棚"), ("調べる", "テーブル"), ("移動", "船橋")])
+    do_all([("聞く", "船長", "いまのこと"), ("聞く", "船長", "記録のこと"), ("聞く", "船長", "ゆうべのこと"), ("調べる", "計器盤")])
+    assert not state(pg)["f"].get("c3_end")
+    click(pg, "調べる", "海図")
+    pg.wait_for_function("window.__mg.state.f.c3_end")
+    ids = {c.get("id") for c in state(pg)["cards"] if c.get("c") == "ch3"}
+    assert ids == {"dojima_matome", "kubota_shogen", "shichu_yure", "log_sonzai"}, ids
+    return pg.errs
+
+
+@test
 def you_tenraku_show_all(b):
     """転落の重心：各章で場所にいる人には、手に入るもちもの全部の「見せる」反応がある（既定の文に落ちない）"""
     import json as J

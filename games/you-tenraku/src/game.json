@@ -5,7 +5,8 @@
   "start": "ch1",
   "chapters": [
     "ch1",
-    "ch2"
+    "ch2",
+    "ch3"
   ],
   "requires": [{"id": "you-shomei", "title": "署名のない記事"}],
   "nbLabel": "現場ノート",
@@ -61,7 +62,8 @@
     "kubota": {"name": "整備主任の久保田", "short": "久保田"},
     "nishida": {"name": "船員の西田", "short": "西田"},
     "sencho": {"name": "船長", "short": "船長"},
-    "dojima": {"name": "海上保安部の堂島", "short": "堂島"}
+    "dojima": {"name": "海上保安部の堂島", "short": "堂島"},
+    "shichu": {"name": "司厨長", "short": "司厨長"}
   },
   "topics": {
     "ima": "いまのこと",
@@ -74,18 +76,19 @@
     "tesuri": "手すりのこと",
     "jiko": "会社の見解",
     "basho": "落ちた場所",
+    "yuube": "ゆうべのこと",
     "hint": "相談する"
   },
   "talkPause": true,
   "assistant": "ao",
   "hintTopic": "hint",
   "assistantHint": "蒼「三島さん、{name}さん、まだ何か話してくれそうですよ」",
-  "audio": {"base": "../../audio/", "credit": "音楽：OpenTracks（旧DOVA-SYNDROME）。音源の抜き出し・転用・再配布は禁止です。", "title": "you_title", "bgm": "you_daily", "deduce": "common_deduce", "ending": "you_ending", "step": "wood", "amb": {"minato": "amb_harbor_winter", "deck": "amb_you_sea", "dining": "amb_you_sea", "cabin": "amb_you_ship_night"}},
+  "audio": {"base": "../../audio/", "credit": "音楽：OpenTracks（旧DOVA-SYNDROME）。音源の抜き出し・転用・再配布は禁止です。", "title": "you_title", "bgm": "you_daily", "deduce": "common_deduce", "ending": "you_ending", "step": "wood", "amb": {"minato": "amb_harbor_winter", "deck": "amb_you_sea", "dining": "amb_you_sea", "cabin": "amb_you_ship_night", "engine": "amb_room", "bridge": "amb_harbor_winter"}},
   "endings": {
     "wip": {
-      "bg": "you-deck",
-      "place": "「しらなみ」・甲板",
-      "small": "朝",
+      "bg": "you-minato",
+      "place": "湊浜港・ターミナル",
+      "small": "夕方",
       "clear": false,
       "finalPlace": "～ つづく ～",
       "finalSmall": "陽の名で　第二作",
