@@ -133,6 +133,11 @@ def shiomi_clear(b):
     st = state(pg)
     assert any("認めた" in c["t"] for c in st["cards"]), st["cards"]          # 新しい証言カード
     assert [c for c in st["cards"] if c.get("id") == "katagiri_lie"][0].get("broken")  # 崩したカード
+    pg.evaluate("window.__mg.openNotebook('cards')")                                 # 使い終わったカードは「済」で沈む。線は引かない
+    done = pg.locator("#nbook .nb-entry.is-done")
+    assert done.count() >= 1 and "済" in done.first.inner_text() and "何も関わっていない" in " ".join(done.all_inner_texts()), done.all_inner_texts()
+    assert pg.locator("#nbook .nb-ch").count() == 0                                   # 1章だけの作品は見出しなし
+    pg.click("#nbook .nb-x")
     click(pg, "推理", "片桐")
     for _ in range(7):
         click(pg, "つぎへ")
@@ -1011,6 +1016,22 @@ def you_shomei_ch2(b):
 
 
 @test
+def nb_card_groups(b):
+    """証言カードは章ごとの見出しで分けて並ぶ。矛盾に使い、あとの矛盾に出てこないカードだけ「済」"""
+    pg = page(b, YOU1)
+    pg.click("text=はじめから"); pg.click("#bGo"); advance(pg); pg.click("#card")
+    pg.evaluate("""() => { const S = window.__mg.state; const c = (id, ch, t, used) => ({ id, c: ch, l: 'kyaku', p: null, t, pin: false, used });
+      S.cards.push(c('shobo', 'ch4', '消防の記録', true), c('ono_hiza', 'ch1', '大野の膝', true), c('kumagai_slip', 'ch2', '熊谷の見立て', true), c('soichi_21', 'ch2', '宗一の21時', false));
+      S.f.contra_hiza = true; S.f.contra_35 = true; window.__mg.openNotebook('cards'); }""")
+    heads = pg.locator("#nbook .nb-ch").all_inner_texts()
+    assert [h.split()[0] for h in heads] == ["第一章", "第二章", "第四章"], heads   # 手に入れた順ではなく章の順
+    done = pg.locator("#nbook .nb-entry.is-done").all_inner_texts()
+    assert len(done) == 2 and any("大野の膝" in t for t in done) and any("熊谷の見立て" in t for t in done), done
+    assert "消防の記録" not in " ".join(done)                                        # 第5章の矛盾でまた使うので「済」にしない
+    return pg.errs
+
+
+@test
 def bg_fade(b):
     """背景が変わるときは暗転をはさむ。同じ背景のままなら暗転しない"""
     pg = page(b, YOU1)
@@ -1113,7 +1134,8 @@ def you_shomei_ch5(b):
           window.__mg.startChapter('ch5'); }""")
         advance(pg); pg.click("#card"); pg.click("#modal >> text=つづける")
         click(pg, "聞く", "梓", "いまのこと"); assert "四十二ページ" in msg(pg); advance(pg)   # 目録を見ずに即答する
-        click(pg, "移動", "閲覧室"); advance(pg)
+        S = pg.evaluate("window.__mg.state")                               # 梓に案内されて、そのまま閲覧室へ
+        assert S["loc"] == "etsuran" and not any("行けるようになった" in t for t in pg.evaluate("window.__mg.toastLog")), S["loc"]
         click(pg, "調べる", "綴じ込み"); assert "赤い字もない" in msg(pg); advance(pg)
         contra(pg, "覚知", "炎上する"); assert "言い切れない" in msg(pg) and "22時50分" not in msg(pg); advance(pg)
         click(pg, "聞く", "梓", "署名の記者のこと"); assert "父です" in msg(pg); advance(pg)
