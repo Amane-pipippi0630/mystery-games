@@ -1091,7 +1091,38 @@ def you_shomei_ch6(b):
     S = pg.evaluate("window.__mg.state")
     assert {"kokuban", "kisho", "shiraishi_k", "shito", "gap", "murase_k", "y_age"} <= {c.get("id") for c in S["cards"]}, S["f"]
     click(pg, "移動", "客室"); advance(pg)
+    pg.wait_for_function("window.__mg.state.chapter === 'ch7'", timeout=10000)   # 夜の整理のあと、第7章へ
+    return pg.errs
+
+
+@test
+def you_shomei_ch7(b):
+    """署名のない記事 第7章：業者の控え、手記の下書き、熊谷を呼んで帳場で対峙、矛盾つき3つがそろうまで指名できず、まちがいはやり直し、宗一は認めないまま連れていかれる"""
+    pg = page(b, YOU1)
+    pg.click("text=はじめから"); pg.click("#bGo"); advance(pg); pg.click("#card")
+    pg.evaluate("""() => { const S = window.__mg.state;
+      for (const [id, p, t] of [['soichi_21', 'soichi', '風呂の見回りは21時前に済ませ、21時には帳場に戻っていた'], ['ao_neji', 'ao', '手すりのネジ頭の傷だけが新しく光り、取り付けの跡と今の位置が数ミリずれていた'], ['kumagai_fuutou', 'kumagai', '警察は、大野の部屋から何も持ち出していない']])
+        S.cards.push({ id, c: 'ch2', l: 'choba', p, t, pin: false });
+      window.__mg.startChapter('ch7'); }""")
+    advance(pg); pg.click("#card"); pg.click("#modal >> text=つづける")
+    click(pg, "調べる", "スマホ"); advance(pg)
+    click(pg, "調べる", "控え"); assert "21:23" in msg(pg); advance(pg)
+    click(pg, "調べる", "控え"); advance(pg)
+    click(pg, "移動", "大野の部屋"); advance(pg)
+    click(pg, "調べる", "ノート"); advance(pg)
+    click(pg, "移動", "客室"); advance(pg)
+    click(pg, "調べる", "スマホ"); advance(pg)
+    click(pg, "移動", "帳場"); advance(pg)
+    for p in ["宗一", "佳代子", "村瀬", "タエ"]:
+        click(pg, "聞く", p, "いまのこと"); advance(pg)
+    contra(pg, "21時には帳場に戻っていた", "21時23分"); advance(pg)
+    contra(pg, "ネジ頭の傷", "日々の点検"); advance(pg)
+    contra(pg, "何も持ち出していない", "倉庫の近くで宗一を見た"); advance(pg)
+    click(pg, "推理"); click(pg, "佳代子"); assert "台所" in msg(pg); advance(pg)          # まちがいはやり直せる
+    click(pg, "推理"); click(pg, "宗一"); advance(pg)
     pg.wait_for_function("window.__mg.state.done === true", timeout=10000)
+    log = pg.evaluate("window.__mg.state.log.map(e => e.t).join('\\n')")
+    assert "あいつにも落ち度はあった" in log and "あなたの名前を、書きます" in log and "まだ、間に合う" in log
     return pg.errs
 
 
