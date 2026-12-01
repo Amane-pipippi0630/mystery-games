@@ -60,14 +60,14 @@
 
 ## 環境音（転落の重心）
 
-Muse から mp3 で受け取った2つ。m4a（AAC 80k）に変換し、ループ用に終わりと頭を3秒重ねる・音量をそろえる（-30 LUFS 前後）、だけの編集です。
+OpenTracks の効果音を、同じライセンスで使っています。m4a（AAC 80k）に変換し、ループ用に終わりと頭を3秒重ねる・音量をそろえる（-30 LUFS 前後）、だけの編集です。
 
 | ファイル | 素材 | 制作 | 使う場所 |
 |---|---|---|---|
-| `amb_you_sea` | you-amb-sea.mp3（26秒）　**出典：確認中** | | 転落の重心：甲板・食堂 |
-| `amb_you_ship_night` | you-amb-ship-wind.mp3（38秒）　**出典：確認中** | | 転落の重心：客室 |
+| `amb_you_sea` | [岩場の波](https://opentracks.com/se/detail/1449) | えすにっく・かわひろ | 転落の重心：甲板・食堂 |
+| `amb_you_ship_night` | [暴風・風の音](https://opentracks.com/se/detail/814)（トラック1） | Causality Sound | 転落の重心：客室 |
 
-湊浜港・ターミナルは、冬の汐見の `amb_harbor_winter` を流用。
+湊浜港・ターミナルは、冬の汐見の `amb_harbor_winter` を流用（かもめの音は OpenTracks に合う素材がないため、流用で確定）。
 
 ## 環境音・効果音（そのほかの `amb_*`・`se_*`）
 

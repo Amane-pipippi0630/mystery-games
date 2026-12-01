@@ -32,7 +32,7 @@
     },
     "dining": {
       "name": "「しらなみ」・食堂",
-      "bg": "you-dining",
+      "bg": "you-dining-night",
       "unlock": "flag:shiki && !flag:moyooshi",
       "people": ["ao", "negishi", "isogai", "sencho"],
       "objs": {"kondate": "献立のカード", "shashin": "壁の写真", "kyusu": "テーブルの急須"},
