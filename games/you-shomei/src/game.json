@@ -140,6 +140,7 @@
   "assistant": "ao",
   "hintTopic": "hint",
   "assistantHint": "蒼「三島さん、{name}さん、まだ何か話してくれそうですよ」",
+  "audio": {"base": "../../audio/", "credit": "音楽：OpenTracks（旧DOVA-SYNDROME）。音源の抜き出し・転用・再配布は禁止です。", "title": "you_title", "bgm": "you_daily", "deduce": "common_deduce", "ending": "you_ending", "step": "wood", "amb": {"street": "amb_you_street", "miyage": "amb_you_street", "genkan": "amb_you_street", "yokujo": "amb_you_bath", "kyodoyu": "amb_you_bath", "kyaku": "amb_you_night", "choba": "amb_room", "onoroom": "amb_room", "boiler": "amb_room", "uketsuke": "amb_room", "etsuran": "amb_room", "shoko": "amb_room", "shiryo": "amb_room", "kissa": "amb_room", "kenkyu": "amb_room", "shukaisho": null}},
   "endings": {
       "end_a": {
           "bg": "you-genkan",

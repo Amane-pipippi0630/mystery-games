@@ -24,6 +24,12 @@
 | `epilogue_ending` | [懐かしい物語](https://opentracks.com/bgm/detail/3954) | t.tam | 最後のページ：第5章とエンディング |
 | `shiomi_daily` | [情報屋](https://opentracks.com/bgm/detail/22801) | Heitaro Ashibe | 汐見港殺人事件：捜査 |
 | `shiomi_ending` | [いつか街で偶然出会っても](https://opentracks.com/bgm/detail/14348) | ハモおた | 汐見港殺人事件：エンディング |
+| `you_title` | [Aromatum Chaos](https://opentracks.com/bgm/detail/8142) | Merry bad ending | 署名のない記事：タイトル |
+| `you_daily` | [Breath](https://opentracks.com/bgm/detail/16308) | Anonyment | 署名のない記事：取材 |
+| `you_incident` | [マーブルコーヒー](https://opentracks.com/bgm/detail/4757) | かずち | 署名のない記事：第1章の夜、第2章 |
+| `you_confront` | [FORBIDDEN](https://opentracks.com/bgm/detail/7096) | ma-kun | 署名のない記事：第7章 |
+| `you_memory` | [手紙のさよなら](https://opentracks.com/bgm/detail/1773) | もっぴーさうんど | 署名のない記事：克己の箱、大野の手記、タエが戸田のその後を話す場面 |
+| `you_ending` | [ワスレナグサ](https://opentracks.com/bgm/detail/9562) | まんぼう二等兵 | 署名のない記事：2通目の封書とエンディング（作曲者が示すループ区間 0:40〜4:45 を切り出し） |
 
 蒲鉾さちこさん・ハモおたさんは独自の利用条件（AI学習・再配布・大幅な改変の禁止）があり、この使い方はその範囲内です。
 
@@ -40,8 +46,22 @@
 
 冬の汐見の屋内（署・新聞社・役所・会社・宿・下宿など）は、環境音なし。
 
+## 環境音（署名のない記事・OpenTracks の効果音）
+
+同じライセンスで使っています。m4a に変換し、ループ用に終わりと頭を重ねる・音量をそろえる・いくつかを重ねる、だけの編集です。
+
+| ファイル | 素材 | 制作 | 使う場所 |
+|---|---|---|---|
+| `amb_you_street` | [清流・川の流れる音](https://opentracks.com/se/detail/870) | Causality Sound | 署名のない記事：温泉街の通り・土産店・玄関 |
+| `amb_you_bath` | [水が滴る音](https://opentracks.com/se/detail/832)（Causality Sound）＋[水滴](https://opentracks.com/se/detail/1099)（稿屋 隆） | | 署名のない記事：大浴場・共同湯 |
+| `amb_you_night` | [外気](https://opentracks.com/se/detail/432)＋[軋む床](https://opentracks.com/se/detail/613)（薄く一度） | 稿屋 隆 | 署名のない記事：客室 |
+
+署名のない記事の帳場・大野の部屋・ボイラー室・新聞社・喫茶店・研究室は `amb_room`、町の集会所（通夜）は環境音なし。
+
 ## 環境音・効果音（そのほかの `amb_*`・`se_*`）
 
 プログラムで合成したもの（雑音・正弦波の組み合わせ）。選択音と手帳の更新音のピアノは、[midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) の FluidR3_GM（MIT）の単音を使っています。
 
 `se_note`（証言カード・手帳・もちもの・資料が増えるときの音）は、音程が高く音量が大きいという指摘（Issue #99）を受けて、2026-11-30 に音程を4半音下げ、音量を -9dB に加工しました。
+
+2026-12-01：効果音が全体に大きいという指摘を受けて、エンジンの効果音の基準の音量を 0.7 から 0.45 に下げました（約 -4dB。全作品）。

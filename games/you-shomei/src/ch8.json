@@ -340,6 +340,7 @@
       ]
     },
     "tae8": {
+      "bgm": "you_memory",
       "place": "松葉館・帳場",
       "pages": [
         "タエ「圭ちゃんはね、あの火事のあと、この町を出ていったんです。新聞に名前が出て、誰も、口をきいてくれなくなって」",
@@ -416,6 +417,8 @@
       ]
     },
     "letter2": {
+      "bgm": "you_ending",
+      "bgmKeep": true,
       "place": "松葉館・玄関",
       "bg": "you-genkan",
       "pages": [

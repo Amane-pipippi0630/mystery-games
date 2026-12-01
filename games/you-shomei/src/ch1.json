@@ -227,6 +227,7 @@
       "do": ["flag:call"]
     },
     "night": {
+      "bgm": "you_incident",
       "place": "松葉館・客室",
       "bg": "you-kyaku-night",
       "small": "その夜",
