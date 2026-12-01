@@ -19,6 +19,7 @@ FURI = (ROOT / "games/furiko/index.html").as_uri()
 FUYU = (ROOT / "games/fuyu-shiomi/index.html").as_uri()
 EPI = (ROOT / "games/epilogue/index.html").as_uri()
 YOU1 = (ROOT / "games/you-shomei/index.html").as_uri()
+TEN = (ROOT / "games/you-tenraku/index.html").as_uri()
 results = []
 
 
@@ -980,6 +981,70 @@ def you_shomei_ch1_night(b):
     click(pg, "移動", "客室"); advance(pg)
     pg.wait_for_function("window.__mg.state.chapter === 'ch2'", timeout=10000)
     return pg.errs
+
+
+@test
+def you_tenraku_ch1(b):
+    """転落の重心 第1章：港→甲板→食堂→客室と1つずつ開き、式典と灯りの催しのあと、客室で蒼とまとめると曲のない夜の場面で終わる"""
+    pg = page(b, TEN, cleared=["you-shomei"])
+    pg.click("text=はじめから"); pg.click("#bGo"); advance(pg); pg.click("#card")
+    assert "現場ノート" in pg.locator("#cmd button.nb").inner_text()
+    snd = lambda: pg.evaluate("window.__mg.sound")
+    assert snd()["amb"] == "amb_harbor_winter", snd()
+    goes = lambda: (click(pg, "移動"), pg.inner_text("#cmd"), pg.locator("#cmd button", has_text="もどる").first.click())[1]
+    click(pg, "聞く", "根岸", "いまのこと"); advance(pg)
+    assert "annai" in state(pg)["items"]
+    m = goes(); assert "甲板" in m and "食堂" not in m and "客室" not in m, m
+    click(pg, "聞く", "西田", "いまのこと"); advance(pg)
+    click(pg, "調べる", "鞄"); advance(pg)
+    click(pg, "移動", "甲板"); advance(pg)
+    assert snd()["amb"] == "amb_you_sea", snd()
+    click(pg, "聞く", "久保田", "いまのこと"); advance(pg)
+    assert not state(pg)["f"].get("shiki")
+    click(pg, "聞く", "磯貝", "いまのこと"); advance(pg)      # そろうと岸壁の式典、出港のあとは夜の甲板
+    S = state(pg)
+    assert S["f"].get("shiki") and S["loc"] == "deck", S["f"]
+    m = goes(); assert "食堂" in m and "ターミナル" not in m and "客室" not in m, m
+    click(pg, "移動", "食堂"); advance(pg)
+    assert "磯貝" in pg.inner_text("#here")
+    click(pg, "聞く", "船長", "いまのこと"); advance(pg)
+    click(pg, "聞く", "根岸", "記録のこと"); advance(pg)
+    assert not state(pg)["f"].get("moyooshi")
+    click(pg, "聞く", "磯貝", "記録のこと"); advance(pg)      # 灯りの催しのあと、客室が開く
+    S = state(pg)
+    assert S["f"].get("moyooshi") and S["loc"] == "deck", S["f"]
+    m = goes(); assert "客室" in m and "食堂" not in m, m
+    click(pg, "移動", "客室"); advance(pg)
+    assert snd()["amb"] == "amb_you_ship_night", snd()
+    click(pg, "聞く", "蒼", "今日のこと")
+    pg.wait_for_function("window.__mg.state.f.night")
+    for _ in range(3):
+        if pg.locator("#cmd button", has_text="つぎへ").count():
+            pg.locator("#cmd button", has_text="つぎへ").first.click()
+    assert snd()["bgm"] is None, snd()                       # 夜の場面は曲なし（環境音だけ）
+    assert snd()["amb"] == "amb_you_ship_night", snd()
+    ids = {c.get("id") for c in state(pg)["cards"]}
+    assert {"nishida_junkai", "isogai_rensai", "negishi_ikan", "isogai_kiroku", "sencho_nagi"} <= ids, ids
+    assert any("右舷のいちばん後ろ" in c["t"] for c in state(pg)["cards"])
+    return pg.errs
+
+
+@test
+def you_tenraku_show_all(b):
+    """転落の重心：各章で場所にいる人には、手に入るもちもの全部の「見せる」反応がある（既定の文に落ちない）"""
+    import json as J
+    src = ROOT / "games/you-tenraku/src"
+    game = J.loads((src / "game.json").read_text(encoding="utf-8"))
+    bad = []
+    for chid in game["chapters"]:
+        ch = J.loads((src / f"{chid}.json").read_text(encoding="utf-8"))
+        people = {x if isinstance(x, str) else x["id"] for L in ch["locations"].values() for x in L.get("people", [])}
+        for p in people:
+            for it in game["items"]:
+                if it not in ch.get("show", {}).get(p, {}):
+                    bad.append(f"{chid}:{p}:{it}")
+    assert not bad, bad
+    return []
 
 
 @test
