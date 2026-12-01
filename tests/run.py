@@ -1120,10 +1120,38 @@ def you_shomei_ch7(b):
     contra(pg, "何も持ち出していない", "倉庫の近くで宗一を見た"); advance(pg)
     click(pg, "推理"); click(pg, "佳代子"); assert "台所" in msg(pg); advance(pg)          # まちがいはやり直せる
     click(pg, "推理"); click(pg, "宗一"); advance(pg)
-    pg.wait_for_function("window.__mg.state.done === true", timeout=10000)
+    pg.wait_for_function("window.__mg.state.chapter === 'ch8'", timeout=10000)   # 連行のあと、第8章へ
     log = pg.evaluate("window.__mg.state.log.map(e => e.t).join('\\n')")
     assert "あいつにも落ち度はあった" in log and "あなたの名前を、書きます" in log and "まだ、間に合う" in log
     return pg.errs
+
+
+@test
+def you_shomei_ch8(b):
+    """署名のない記事 第8章：熊谷の電話、最後の朝飯、タエが戸田のその後を話す（妻には触れない）、梓の電話、訂正記事の軸の選択で記事と結末の一文が変わる、2通目の封書、クリアで第2作の鍵が開く"""
+    for pick, lead, flag in (("名誉の回復", "火を出した人だった", "j1"), ("記者の責任", "署名があった", "j2")):
+        pg = page(b, YOU1)
+        pg.evaluate("localStorage.removeItem('mg:cleared')")
+        pg.click("text=はじめから"); pg.click("#bGo"); advance(pg); pg.click("#card")
+        pg.evaluate("() => window.__mg.startChapter('ch8')"); advance(pg); pg.click("#card"); pg.click("#modal >> text=つづける")
+        click(pg, "調べる", "スマホ"); advance(pg)
+        click(pg, "移動", "帳場"); advance(pg)
+        click(pg, "聞く", "村瀬", "いまのこと"); advance(pg)
+        click(pg, "聞く", "タエ", "戸田さんのこと"); advance(pg)
+        click(pg, "移動", "客室"); advance(pg)
+        click(pg, "調べる", "スマホ"); advance(pg)
+        click(pg, "調べる", "スマホ"); advance(pg)
+        pg.locator("#cmd button", has_text=pick).first.click(); advance(pg)
+        click(pg, "移動", "玄関"); advance(pg)
+        pg.wait_for_function("window.__mg.state.done === true", timeout=10000)
+        log = pg.evaluate("window.__mg.state.log.map(e => e.t).join('\\n')")
+        assert lead in log and "飲酒？" in log and "目録に、私が起こし直します" in log, pick
+        assert "妻" not in log and "奥さん" not in log            # タエは戸田に妻がいたことに触れない（第3作の明かし）
+        assert "you-shomei" in pg.evaluate("localStorage.getItem('mg:cleared') || ''")   # クリア扱い
+        assert pg.evaluate(f"window.__mg.state.f.{flag}") and pg.evaluate("window.__mg.state.f.fin"), pick   # 選んだ軸の結末へ
+        assert pg.errs == [], pg.errs
+        pg.close()
+    return []
 
 
 @test
