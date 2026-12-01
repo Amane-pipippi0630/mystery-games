@@ -1011,11 +1011,30 @@ def you_shomei_ch2(b):
 
 
 @test
+def bg_fade(b):
+    """背景が変わるときは暗転をはさむ。同じ背景のままなら暗転しない"""
+    pg = page(b, YOU1)
+    pg.click("text=はじめから"); pg.click("#bGo"); advance(pg); pg.click("#card")
+    src = lambda: pg.evaluate("(document.querySelector('#bg img') || {}).src || ''").rsplit('/', 1)[-1]
+    assert src() == "you-street.webp", src()
+    pg.evaluate("""() => { window.__dark = 0; new MutationObserver(() => { if (document.getElementById('bg').classList.contains('dark')) window.__dark++; })
+      .observe(document.getElementById('bg'), { attributes: true }); }""")
+    click(pg, "移動", "帳場"); advance(pg)
+    pg.wait_for_timeout(500)
+    assert src() == "you-choba.webp" and pg.evaluate("window.__dark") == 1, (src(), pg.evaluate("window.__dark"))
+    assert "dark" not in (pg.get_attribute("#bg", "class") or "")
+    click(pg, "聞く", "佳代子", "いまのこと"); advance(pg)
+    pg.wait_for_timeout(400)
+    assert pg.evaluate("window.__dark") == 1                    # 場所が同じなら暗転しない
+    return pg.errs
+
+
+@test
 def you_shomei_bg(b):
     """署名のない記事 背景：客室は夕方から夜の絵、露天風呂は発見のあと立入禁止の絵、帳場は第6章から閉館後の絵"""
     pg = page(b, YOU1)
     pg.click("text=はじめから"); pg.click("#bGo"); advance(pg); pg.click("#card")
-    bg = lambda: pg.evaluate("(document.querySelector('#bg img') || {}).src || ''").rsplit('/', 1)[-1]
+    bg = lambda: (pg.wait_for_timeout(400), pg.evaluate("(document.querySelector('#bg img') || {}).src || ''").rsplit('/', 1)[-1])[1]   # 暗転のぶん待つ
     pg.evaluate("window.__mg.startChapter('ch2')"); advance(pg); pg.click("#card"); pg.click("#modal >> text=つづける")
     assert bg() == "you-kyaku.webp", bg()
     pg.evaluate("() => { const f = window.__mg.state.f; f.found = true; f.dusk = true; f.night2 = true; }")

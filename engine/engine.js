@@ -141,11 +141,21 @@ function say(t, meta) {
 }
 $('msgbox').onclick = () => { if (typer) { clearInterval(typer); typer = null; $('msg').textContent = full; } };
 
+// 背景が変わるときは暗転をはさむ（0.25秒で黒へ → 差し替え → 0.25秒で戻す）。同じ背景なら何もしない
+let bgNow = null, bgTimer = null;
+const BG_FADE = 250;
 function setScene(bgKey, place, small) {
   if (SIM) return;
-  const src = bgKey && D.assets && D.assets.bg && D.assets.bg[bgKey];
-  $('bg').innerHTML = src ? `<img src="${src}" alt="">` : '';
+  const src = (bgKey && D.assets && D.assets.bg && D.assets.bg[bgKey]) || '';
   $('locname').innerHTML = `<small>${small || ''}</small>${place || ''}`;
+  if (src === bgNow) return;
+  const el = $('bg'), first = bgNow === null;
+  bgNow = src;
+  const swap = () => { el.innerHTML = src ? `<img src="${src}" alt="">` : ''; el.classList.remove('dark'); bgTimer = null; };
+  clearTimeout(bgTimer);
+  if (first || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
+  el.classList.add('dark');
+  bgTimer = setTimeout(swap, BG_FADE);
 }
 // 場所の bg は名前か、条件つきのリスト [{if, bg}]（最初に合うもの）
 const bgOf = b => Array.isArray(b) ? ((b.find(r => cond(r.if)) || {}).bg) : b;
