@@ -4,6 +4,8 @@
 'use strict';
 (() => {
 const D = JSON.parse(document.getElementById('game-data').textContent);
+// fixedLayout：文の枠の高さとボタンの位置を固定する（長い文は4行ずつに区切り、「つぎへ」で続きを出す）。陽の名でシリーズで使う
+if (D.fixedLayout) document.body.classList.add('fixed');
 const KEY = 'mg:' + D.id;
 const $ = id => document.getElementById(id);
 const SLOTS = 3;
@@ -107,7 +109,7 @@ function run(list) {
       case 'board': pending.board = a; break;
       case 'choice': pending.choice = a; break;
       case 'search': pending.search = a; break;
-      case 'doc': if (!S.docs) S.docs = []; if (!S.docs.includes(a)) { S.docs.push(a); toast('資料に追加：' + D.docs[a].title); snd.se('note'); } break;
+      case 'doc': if (!S.docs) S.docs = []; if (!S.docs.includes(a)) { S.docs.push(a); toast('資料に追加：' + D.docs[a].title); snd.se('note'); if (D.docView && !SIM) docQueue.push(a); } break;
       case 'card': { const k = a.indexOf(':'); addCard({ card: a.slice(k + 1) }, { p: a.slice(0, k) || null }); break; }
       default: throw new Error('不明な効果: ' + e);
     }
@@ -135,11 +137,58 @@ function say(t, meta) {
   const sp = t.match(/^([^「\n]{1,10})「([\s\S]*)」$/);
   const w = $('who');
   if (sp) { w.textContent = sp[1]; w.classList.add('on'); t = '「' + sp[2] + '」'; } else w.classList.remove('on');
-  full = t; const m = $('msg'); m.textContent = ''; $('msgbox').classList.remove('rest');
+  $('msgbox').classList.remove('rest');
+  said = t; pages = paginate(t); pageI = 0;
+  typeOut(pages[0]);
+}
+// 文を1ページずつ打ち出す。続きのページがあるあいだは、枠の右下に印を出す
+let pages = [], pageI = 0, said = null;   // said：いま出している文の全体（ページに分ける前）
+function typeOut(t) {
+  full = t; const m = $('msg'); m.textContent = '';
+  $('msgbox').classList.toggle('more', pageI < pages.length - 1);
   clearInterval(typer); let i = 0;
   typer = setInterval(() => { i++; m.textContent = full.slice(0, i); if (i >= full.length) { clearInterval(typer); typer = null; } }, 28);
 }
-$('msgbox').onclick = () => { if (typer) { clearInterval(typer); typer = null; $('msg').textContent = full; } };
+// 続きのページがあれば出して true を返す
+function nextPage() {
+  if (pageI >= pages.length - 1) return false;
+  pageI++; typeOut(pages[pageI]); return true;
+}
+// fixedLayout のとき、枠（4行）に入りきらない文を、改行・句点のところで区切ってページに分ける
+// 話す人がちがう台詞は、同じページに入れない（地の文はどちらにも付けてよい）
+function paginate(t) {
+  if (!D.fixedLayout) return [t];
+  const m = $('msg'), maxH = m.clientHeight;
+  if (!maxH) return [t];
+  const fits = x => { m.textContent = x; return m.scrollHeight <= maxH + 1; };
+  const who = p => { const x = p.match(/^([^「\n]{1,10})「/); return x ? x[1] : null; };
+  const chunks = []; let cur = [], spk = null;
+  t.split(/\n\n/).forEach(p => {
+    const w = who(p);
+    if (w && spk && w !== spk && cur.length) { chunks.push(cur.join('\n\n')); cur = []; spk = null; }
+    if (w) spk = w;
+    cur.push(p);
+  });
+  if (cur.length) chunks.push(cur.join('\n\n'));
+  const out = [];
+  chunks.forEach(c => {
+    let rest = c;
+    for (let guard = 0; rest && guard < 50; guard++) {
+      if (fits(rest)) { out.push(rest); break; }
+      let lo = 1, hi = rest.length - 1;
+      while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (fits(rest.slice(0, mid))) lo = mid; else hi = mid - 1; }
+      // 切れ目は、段落 → 文の終わり（。」）→ 読点 の順で探す。文の途中では切らない
+      const head = rest.slice(0, lo);
+      const at = [head.lastIndexOf('\n'), Math.max(head.lastIndexOf('。'), head.lastIndexOf('」'), head.lastIndexOf('？'), head.lastIndexOf('！')) + 1, head.lastIndexOf('、') + 1];
+      const cut = at.find(x => x > lo / 3) || lo;
+      out.push(rest.slice(0, cut).replace(/\n+$/, ''));
+      rest = rest.slice(cut).replace(/^\n+/, '');
+    }
+  });
+  m.textContent = '';
+  return out.length ? out : [t];
+}
+$('msgbox').onclick = () => { if (typer) { clearInterval(typer); typer = null; $('msg').textContent = full; } else nextPage(); };
 
 // 背景が変わるときは暗転をはさむ（0.25秒で黒へ → 差し替え → 0.25秒で戻す）。同じ背景なら何もしない
 let bgNow = null, bgTimer = null;
@@ -192,16 +241,36 @@ function btn(t, fn, cls, icon) {
 function btns(list, label, mode) {
   if (SIM) return;
   const c = $('cmd'); c.innerHTML = ''; c.className = mode || (label ? 'list' : '');
-  if (label) { const d = document.createElement('div'); d.className = 'label'; d.textContent = label; c.appendChild(d); }
-  const foot = label || mode === 'pad' ? list.filter(x => SYS(x[2])) : [];
-  list.filter(x => !foot.includes(x)).forEach(([t, fn, cls]) => c.appendChild(btn(t, fn, cls, !label && IC[t])));
+  const fx = D.fixedLayout;   // 固定の並び：見出しの行をいつも置き、ボタンは同じ位置から、記録ともどるはいちばん下に
+  if (label || fx) { const d = document.createElement('div'); d.className = 'label'; d.textContent = label || ''; c.appendChild(d); }
+  const foot = label || fx || mode === 'pad' ? list.filter(x => SYS(x[2])) : [];
+  const g = fx ? c.appendChild(Object.assign(document.createElement('div'), { className: 'grid' })) : c;
+  list.filter(x => !foot.includes(x)).forEach(([t, fn, cls]) => g.appendChild(btn(t, fn, cls, !label && IC[t])));
   if (foot.length) { const f = document.createElement('div'); f.className = 'foot'; foot.forEach(([t, fn, cls]) => f.appendChild(btn(t, fn, cls))); c.appendChild(f); }
 }
 // 記録（証言カード・もちもの・会話ログ）を開くボタン。名前は章ごと（nbLabel）。物語の「手帳」と混ざらないように、ことばに「手帳」は使わない
 const nbLabel = () => (S && ch().nbLabel) || D.nbLabel || 'メモ';
 const nbB = () => [nbLabel(), () => openNotebook(), 'nb'];
 const back = ['もどる', () => main(), 'back'];
-const nextBtn = fn => btns([['つぎへ', fn, 'primary']], null, 'one');
+const nextBtn = fn => btns([['つぎへ', () => { if (!nextPage()) flushDocs(fn); }, 'primary']], null, 'one');
+// docView（game.json）：記録（docs）を手に入れたら、会話の文を読み終えたところで、文書を読む専用の画面を開く
+let docQueue = [];
+function flushDocs(cb) {
+  const d = docQueue.shift();
+  if (!d) return cb();
+  openDoc(d, () => flushDocs(cb));
+}
+function openDoc(id, onClose) {
+  const d = D.docs && D.docs[id];
+  if (!d) return onClose && onClose();
+  const v = document.createElement('div'); v.id = 'docview';
+  v.innerHTML = `<div class="paper"><div class="eyebrow">記録</div><h3>${esc(d.title)}</h3><div class="body">${esc(d.text)}</div></div>`;
+  const b = document.createElement('button'); b.className = 'big primary'; b.textContent = '閉じる';
+  b.onclick = () => { v.remove(); if (onClose) onClose(); };
+  v.appendChild(b);
+  document.body.appendChild(v);
+  snd.se('select');
+}   // 文の続きのページがあれば、先にそれを出す
 
 // ---------- 音 ----------
 // game.json の audio: {base, title, bgm, deduce, ending, step, amb: {場所id: 環境音}}。章は audio: {bgm, amb, hush, deduce}（deduce はその章の推理の曲）
@@ -505,6 +574,7 @@ function openFlow(cid = S.chapter) {
 // ---------- 行動 ----------
 function main() {
   if (S.done || SIM) return;
+  if (docQueue.length) return flushDocs(main);
   snd.deduce(false);
   const cmds = [['移動', moveMenu], ['聞く', askMenu], ['調べる', lookMenu], ['見せる', showMenu]];
   if (ch().think) cmds.push(['考える', think]);
@@ -602,7 +672,7 @@ function moveTo(id) {
   runAll(ch().onMove);
   renderScene();
   const r = resolve(loc().arrive, 'arrive:' + id);
-  if (r) { run(r.do); say(r.text); }
+  if (r) { run(r.do); say(r.text); if (r.card) addCard(r); }   // 着いたときの文でも証言カードを残せる
   after();
 }
 // 話した回数：talk:人物 は全章の合計（推理で選べる人に使う）、talkc:章:人物 はその章の回数（talked: 条件に使う）
@@ -634,9 +704,22 @@ function assistantHint(tmpl) {
   const heard = heardSet();
   // 同じ人の聞き残しを教えるのは、その章で1回だけ（2回目からはふだんのヒントに進む）
   const q = here().find(p => p !== AS() && hasNewTalk(p, heard) && !S.seq['ahint:' + S.chapter + ':' + p]);
-  if (!q) return null;
+  if (!q) return lookHint(heard);
   S.seq['ahint:' + S.chapter + ':' + q] = 1;
   return { text: fmt(tmpl || ch().assistantHint || D.assistantHint || '{name}さん、まだ何か知っていそうですよ。', { name: short(q) }) };
+}
+// lookHint（game.json）：この場所で、まだ読んでいない「調べる」の文がある物を教える（"optional": true の物は除く）。同じ物は章で1回だけ
+function lookHint(heard) {
+  const tmpl = ch().lookHint || D.lookHint;
+  if (!tmpl) return null;
+  const peek = v => Array.isArray(v) ? v.find(r => cond(r.if)) : (v && v.seq ? v.seq[0] : v);
+  const hit = objsHere().find(([o]) => {
+    const v = (ch().look || {})[o], r = peek(v);
+    return r && r.text && !(v.optional || r.optional) && !heard.has(r.text) && !S.seq['lhint:' + S.chapter + ':' + o];
+  });
+  if (!hit) return null;
+  S.seq['lhint:' + S.chapter + ':' + hit[0]] = 1;
+  return { text: fmt(tmpl, { name: objName(hit[1]) }) };
 }
 function talk(p) {
   const e = (ch().talk || {})[p], key = 'talk:' + p;
@@ -723,7 +806,7 @@ function accuse(p) {
 function playEvent(id) {
   const E = ch().events[id];
   if (SIM) { E.pages.forEach(t => say(t)); pending = {}; openBefore = openLocs(); run(E.do); return after(); }
-  if (E.bg || E.place) setScene(E.bg || bgOf(loc().bg), E.place || loc().name, ch().label || '現在地');
+  if (E.bg || E.place) setScene('bg' in E ? E.bg : bgOf(loc().bg), E.place || loc().name, ch().label || '現在地');   // "bg": null で絵なし（暗い画面）
   if (E.hush) snd.hush(typeof E.hush === 'number' ? E.hush : undefined);
   if ('bgm' in E) snd.bgm(E.bgm);   // null なら、そのイベントのあいだ曲を止める
   if ('amb' in E) snd.amb(E.amb);
@@ -1219,7 +1302,8 @@ function nbNotes(body) {
 // 資料：doc:id で増える。表や数字を見ながら推理するためのもの（game.json の docs: {id: {title, text}}）
 function nbDocs(body) {
   const ds = S.docs || [];
-  body.innerHTML = ds.length ? ds.map(k => `<div class="nb-entry doc"><div class="meta">${esc(D.docs[k].title)}</div><div class="txt">${esc(D.docs[k].text)}</div></div>`).join('') : '<p class="nb-empty">まだ資料はありません。</p>';
+  body.innerHTML = ds.length ? ds.map(k => `<div class="nb-entry doc" data-doc="${k}"><div class="meta">${esc(D.docs[k].title)}</div><div class="txt">${esc(D.docs[k].text)}</div></div>`).join('') : '<p class="nb-empty">まだ資料はありません。</p>';
+  if (D.docView) body.querySelectorAll('[data-doc]').forEach(e => e.onclick = () => openDoc(e.dataset.doc));
 }
 // もちものの説明：game.json の itemInfo: {id: "説明" | [{"if": "条件", "text": "説明"}, …]}（上から最初に合うもの。調べが進むと説明を変えられる）
 function itemInfo(i) {
@@ -1364,7 +1448,7 @@ const sim = {
 };
 
 document.title = D.title;
-window.__mg = { get state() { return S; }, get sound() { return snd.state; }, flow: cid => flowGraph(cid), openFlow, openBoard, openPuzzle, cond, D, openNotebook, toastLog, sim, startChapter: id => { $('wrap').classList.remove('hide'); startChapter(id); } };
+window.__mg = { get state() { return S; }, get said() { return said; }, get sound() { return snd.state; }, flow: cid => flowGraph(cid), openFlow, openBoard, openPuzzle, cond, D, openNotebook, toastLog, sim, startChapter: id => { $('wrap').classList.remove('hide'); startChapter(id); } };
 preload().then(failed => {
   $('loading').classList.add('hide');
   toTitle();
