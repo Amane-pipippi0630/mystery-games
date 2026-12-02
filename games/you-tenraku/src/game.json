@@ -9,7 +9,8 @@
     "ch3",
     "ch4",
     "ch5",
-    "ch6"
+    "ch6",
+    "ch7"
   ],
   "requires": [{"id": "you-shomei", "title": "署名のない記事"}],
   "nbLabel": "現場ノート",
@@ -107,13 +108,14 @@
     "shashin": "写真のこと",
     "kaisha": "会社のこと",
     "kensa": "検査の記録",
+    "kaishu": "回収のこと",
     "hint": "相談する"
   },
   "talkPause": true,
   "assistant": "ao",
   "hintTopic": "hint",
   "assistantHint": "蒼「三島さん、{name}さん、まだ何か話してくれそうですよ」",
-  "audio": {"base": "../../audio/", "credit": "音楽：OpenTracks（旧DOVA-SYNDROME）。音源の抜き出し・転用・再配布は禁止です。", "title": "you_title", "bgm": "you_daily", "deduce": "common_deduce", "ending": "you_ending", "step": "wood", "amb": {"minato": "amb_harbor_winter", "deck": "amb_you_sea", "dining": "amb_you_sea", "cabin": "amb_you_ship_night", "engine": "amb_room", "bridge": "amb_harbor_winter", "jimusho": "amb_room", "matsura": "amb_room"}},
+  "audio": {"base": "../../audio/", "credit": "音楽：OpenTracks（旧DOVA-SYNDROME）。音源の抜き出し・転用・再配布は禁止です。", "title": "you_title", "bgm": "you_daily", "deduce": "common_deduce", "ending": "you_ending", "step": "wood", "amb": {"minato": "amb_harbor_winter", "deck": "amb_you_sea", "dining": "amb_you_sea", "cabin": "amb_you_ship_night", "engine": "amb_room", "bridge": "amb_harbor_winter", "jimusho": "amb_room", "matsura": "amb_room", "office": "amb_room"}},
   "endings": {
     "wip": {
       "bg": "you-minato",
