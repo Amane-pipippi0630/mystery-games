@@ -195,3 +195,29 @@ body.leaving::after{content:'開いています…';position:fixed;inset:0;z-ind
 #title .dbg-jump .big{width:100%}
 #title .dbg-jump .st{font-size:11.5px;color:var(--sub);min-height:1em}
 
+
+/* fixedLayout（陽の名で）：文の枠は4行で高さ固定、ボタンは見出しの行の下から並べ、記録ともどるは下にそろえる */
+body.fixed #msgbox{min-height:0;padding:18px 18px 14px}
+body.fixed #msg{height:calc(16px * 1.85 * 4);overflow:hidden}
+body.fixed #msgbox.rest{display:block}
+body.fixed #msgbox.rest #msg,body.fixed #msgbox.rest #who,body.fixed #msgbox.rest::after{visibility:hidden}
+body.fixed #cmd{display:flex;flex-direction:column;gap:8px;min-height:250px}
+body.fixed #cmd .label{height:20px;line-height:20px;padding:0 2px}
+body.fixed #cmd .grid{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
+body.fixed #cmd.list .grid{grid-template-columns:1fr 1fr}
+body.fixed #cmd.one .grid{grid-template-columns:1fr}
+body.fixed #cmd.pad .grid{grid-template-columns:repeat(5,1fr)}
+body.fixed #cmd button{min-height:60px}
+body.fixed #cmd.pad .grid button{min-height:52px}
+body.fixed #cmd .foot{margin-top:auto}
+body.fixed #cmd .foot button{min-height:46px}
+
+/* docView：記録を読む画面（紙の文書として出す） */
+#docview{position:fixed;inset:0;z-index:9;background:#05070bee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px 14px;animation:fadein .2s}
+#docview .paper{width:100%;max-width:520px;max-height:75vh;overflow:auto;background:#efe9dc;color:#24211b;border-radius:6px;padding:22px 22px 26px;box-shadow:0 12px 40px #000c}
+#docview .eyebrow{font-size:11px;letter-spacing:.2em;color:#8a6d2f;margin-bottom:4px}
+#docview h3{font-family:'Shippori Mincho',serif;font-size:18px;line-height:1.5;border-bottom:1px solid #b9ad94;padding-bottom:10px;margin-bottom:14px}
+#docview .body{font-family:'Shippori Mincho',serif;font-size:16px;line-height:1.9;white-space:pre-wrap}
+#docview button{width:100%;max-width:520px}
+#nbook .nb-entry.doc[data-doc]{cursor:pointer}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
