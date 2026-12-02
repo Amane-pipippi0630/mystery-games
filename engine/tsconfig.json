@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "preserve",
+    "lib": [
+      "es2022",
+      "dom",
+      "dom.iterable"
+    ],
+    "outDir": ".out",
+    "rootDir": "src",
+    "strict": false,
+    "noImplicitAny": false,
+    "removeComments": false,
+    "newLine": "lf",
+    "noEmitOnError": true,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "files": [
+    "src/types.d.ts",
+    "src/01-core.ts",
+    "src/02-view.ts",
+    "src/03-sound.ts",
+    "src/04-flow.ts",
+    "src/05-actions.ts",
+    "src/06-chapter.ts",
+    "src/07-title.ts",
+    "src/08-notebook.ts",
+    "src/09-boot.ts"
+  ]
+}

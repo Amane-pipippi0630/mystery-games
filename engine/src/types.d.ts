@@ -1,0 +1,114 @@
+// シナリオ（game.json・章の JSON）と、遊びの状態の型。
+// エンジンの動きを変えないための型なので、書ける項目は今のシナリオに合わせて広めにしてある（細かい検証は第2段で足す）
+// このファイルは型だけで、JavaScript には何も出力されない
+
+/** 条件式（例 "flag:a && !here:deck"）。空や省略は「いつでも」 */
+type Cond = string | null | undefined;
+/** 効果（例 "flag:a"・"give:item"・"event:x"） */
+type Effect = string;
+
+/** 返事や調べる・着いたときの文の1つ分 */
+interface Rule {
+  if?: Cond;
+  text?: string;
+  do?: Effect[];
+  card?: string | boolean;
+  cardId?: string;
+  note?: string;
+  hints?: string[];
+  optional?: boolean;
+  seq?: Rule[];
+  [k: string]: any;
+}
+/** ルールは1つ、条件つきの並び、順番に出す seq、のどれか */
+type RuleSet = string | Rule | Rule[];
+
+interface PersonDef { name: string; short?: string; [k: string]: any }
+interface PlaceRef { id: string; if?: Cond }
+interface ObjDef { name: string; if?: Cond }
+
+interface LocationDef {
+  name: string;
+  bg?: string | { if?: Cond; bg: string }[];
+  unlock?: Cond;
+  people?: (string | PlaceRef)[];
+  objs?: Record<string, string | ObjDef>;
+  arrive?: RuleSet;
+  [k: string]: any;
+}
+interface TalkDef { topics?: Record<string, RuleSet>; [k: string]: any }
+interface EventDef {
+  place?: string;
+  bg?: string | null;
+  small?: string;
+  pages: string[];
+  do?: Effect[];
+  bgm?: string | null;
+  bgmKeep?: boolean;
+  hush?: boolean | number;
+  amb?: string | null;
+  [k: string]: any;
+}
+interface ChapterDef {
+  id?: string;
+  label?: string;
+  title?: string;
+  start: { loc: string; text?: string; do?: Effect[] };
+  locations: Record<string, LocationDef>;
+  look?: Record<string, any>;
+  talk?: Record<string, any>;
+  show?: Record<string, Record<string, RuleSet>>;
+  events?: Record<string, EventDef>;
+  triggers?: Rule[];
+  onMove?: Rule[];
+  contradictions?: any[];
+  accuse?: any;
+  choices?: Record<string, any>;
+  think?: any;
+  [k: string]: any;
+}
+interface GameData {
+  id: string;
+  title?: string;
+  start: string;
+  chapters: Record<string, ChapterDef>;
+  people: Record<string, PersonDef>;
+  items?: Record<string, string>;
+  docs?: Record<string, { title: string; text: string }>;
+  topics?: Record<string, string>;
+  endings?: Record<string, any>;
+  audio?: any;
+  assets?: { bg?: Record<string, string>; [k: string]: any };
+  fixedLayout?: boolean;
+  talkPause?: boolean;
+  docView?: boolean;
+  lookHint?: string;
+  [k: string]: any;
+}
+
+/** 遊びの状態（そのまま localStorage に保存される。形を変えるとセーブの互換が切れる） */
+interface GameState {
+  chapter: string;
+  loc: string | null;
+  f: Record<string, any>;
+  v: Record<string, any>;
+  items: string[];
+  seq: Record<string, any>;
+  done: boolean;
+  log: { c?: string; l?: string | null; p?: string | null; t: string; pin?: boolean }[];
+  cards: any[];
+  memo: string;
+  seenCards: number;
+  docs?: string[];
+  notes?: any[];
+  [k: string]: any;
+}
+
+/** 効果を実行したあとに、まとめて進める行き先 */
+interface Pending {
+  goto?: string; puzzle?: string; ending?: string; chapter?: string; event?: string;
+  board?: string; choice?: string; search?: string;
+  [k: string]: any;
+}
+
+interface Window { webkitAudioContext?: typeof AudioContext; __mg?: any }
