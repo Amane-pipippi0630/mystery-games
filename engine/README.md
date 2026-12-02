@@ -5,7 +5,11 @@
 ## フォルダ構成
 
 ```
-engine/            エンジン本体（engine.js・engine.css・template.html）
+engine/src/        エンジン本体（TypeScript。番号の順に1つにつながる）
+                   01-core 状態・条件・効果／02-view 表示／03-sound 音／04-flow デバッグの進み具合／05-actions 行動・イベント・謎
+                   06-chapter 章・エンディング・セーブ／07-title タイトル・矛盾／08-notebook 手帳／09-boot 起動・検証用
+engine/src/types.d.ts  シナリオ（game.json・章）と遊びの状態の型
+engine/            engine.css・template.html・tsconfig.json（.out/ は tsc の出力。git に入れない）
 games/<id>/src/    シナリオ（game.json・章ごとの <章id>.json・bg/ の背景画像）
 games/<id>/index.html   組み立てたゲーム（tools/build.py が作る。直接編集しない）
 tools/build.py     組み立てと点検
@@ -13,6 +17,10 @@ tests/run.py       動作テスト
 ```
 
 ## 組み立てとテスト
+
+エンジンは TypeScript で書いてある。組み立て（tools/build.py）が tsc で JavaScript に直し、番号の順につないで、1つの即時関数に包んで HTML に埋め込む。
+tsc が要る（`npm install -g typescript`）。型の点検だけなら `tsc -p engine/tsconfig.json --noEmit`。
+ファイルはモジュール（import/export）ではなく、ふつうのスクリプトとして書く（すべてのファイルが同じ即時関数の中に入るので、名前は互いに見える）。
 
 ```sh
 python3 tools/build.py shiomi-port          # 組み立て（点検も行う）

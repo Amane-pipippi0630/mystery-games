@@ -1,0 +1,146 @@
+// ---------- 表示 ----------
+let typer = null, full = '', toastT;
+const toastLog = [];
+function toast(t) { toastLog.push(t); if (SIM) return; const e = $('toast'); e.textContent = t; e.classList.remove('multi'); e.classList.add('on'); if (e.offsetHeight > 48) e.classList.add('multi'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2200); }
+function say(t, meta?) {
+  if (t == null) return;
+  if (S && !(meta && meta.nolog)) S.log.push({ c: S.chapter, l: S.loc, p: (meta && meta.p) || null, t });
+  if (SIM) { simSeen.add(t); return; }
+  const sp = t.match(/^([^「\n]{1,10})「([\s\S]*)」$/);
+  const w = $('who');
+  if (sp) { w.textContent = sp[1]; w.classList.add('on'); t = '「' + sp[2] + '」'; } else w.classList.remove('on');
+  $('msgbox').classList.remove('rest');
+  said = t; pages = paginate(t); pageI = 0;
+  typeOut(pages[0]);
+}
+// 文を1ページずつ打ち出す。続きのページがあるあいだは、枠の右下に印を出す
+let pages = [], pageI = 0, said = null;   // said：いま出している文の全体（ページに分ける前）
+function typeOut(t) {
+  full = t; const m = $('msg'); m.textContent = '';
+  $('msgbox').classList.toggle('more', pageI < pages.length - 1);
+  clearInterval(typer); let i = 0;
+  typer = setInterval(() => { i++; m.textContent = full.slice(0, i); if (i >= full.length) { clearInterval(typer); typer = null; } }, 28);
+}
+// 続きのページがあれば出して true を返す
+function nextPage() {
+  if (pageI >= pages.length - 1) return false;
+  pageI++; typeOut(pages[pageI]); return true;
+}
+// fixedLayout のとき、枠（4行）に入りきらない文を、改行・句点のところで区切ってページに分ける
+// 話す人がちがう台詞は、同じページに入れない（地の文はどちらにも付けてよい）
+function paginate(t) {
+  if (!D.fixedLayout) return [t];
+  const m = $('msg'), maxH = m.clientHeight;
+  if (!maxH) return [t];
+  const fits = x => { m.textContent = x; return m.scrollHeight <= maxH + 1; };
+  const who = p => { const x = p.match(/^([^「\n]{1,10})「/); return x ? x[1] : null; };
+  const chunks = []; let cur = [], spk = null;
+  t.split(/\n\n/).forEach(p => {
+    const w = who(p);
+    if (w && spk && w !== spk && cur.length) { chunks.push(cur.join('\n\n')); cur = []; spk = null; }
+    if (w) spk = w;
+    cur.push(p);
+  });
+  if (cur.length) chunks.push(cur.join('\n\n'));
+  const out = [];
+  chunks.forEach(c => {
+    let rest = c;
+    for (let guard = 0; rest && guard < 50; guard++) {
+      if (fits(rest)) { out.push(rest); break; }
+      let lo = 1, hi = rest.length - 1;
+      while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (fits(rest.slice(0, mid))) lo = mid; else hi = mid - 1; }
+      // 切れ目は、段落 → 文の終わり（。」）→ 読点 の順で探す。文の途中では切らない
+      const head = rest.slice(0, lo);
+      const at = [head.lastIndexOf('\n'), Math.max(head.lastIndexOf('。'), head.lastIndexOf('」'), head.lastIndexOf('？'), head.lastIndexOf('！')) + 1, head.lastIndexOf('、') + 1];
+      const cut = at.find(x => x > lo / 3) || lo;
+      out.push(rest.slice(0, cut).replace(/\n+$/, ''));
+      rest = rest.slice(cut).replace(/^\n+/, '');
+    }
+  });
+  m.textContent = '';
+  return out.length ? out : [t];
+}
+$('msgbox').onclick = () => { if (typer) { clearInterval(typer); typer = null; $('msg').textContent = full; } else nextPage(); };
+
+// 背景が変わるときは暗転をはさむ（0.25秒で黒へ → 差し替え → 0.25秒で戻す）。同じ背景なら何もしない
+let bgNow = null, bgTimer = null;
+const BG_FADE = 250;
+function setScene(bgKey, place, small) {
+  if (SIM) return;
+  const src = (bgKey && D.assets && D.assets.bg && D.assets.bg[bgKey]) || '';
+  $('locname').innerHTML = `<small>${small || ''}</small>${place || ''}`;
+  if (src === bgNow) return;
+  const el = $('bg'), first = bgNow === null;
+  bgNow = src;
+  const swap = () => { el.innerHTML = src ? `<img src="${src}" alt="">` : ''; el.classList.remove('dark'); bgTimer = null; };
+  clearTimeout(bgTimer);
+  if (first || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
+  el.classList.add('dark');
+  bgTimer = setTimeout(swap, BG_FADE);
+}
+// 場所の bg は名前か、条件つきのリスト [{if, bg}]（最初に合うもの）
+const bgOf = b => Array.isArray(b) ? ((b.find(r => cond(r.if)) || {}).bg) : b;
+function renderScene() {
+  if (SIM) return;
+  const L = loc();
+  updateNbBadge();
+  snd.amb(locAmb());
+  setScene(bgOf(L.bg), L.name, ch().label || '現在地');
+  $('here').innerHTML = here(L).map(p => `<span>${person(p).name}</span>`).join('');
+}
+
+const IC = {
+  '移動': '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  '聞く': '<path d="M4 5h16v11H9l-5 4z"/>',
+  '調べる': '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+  '見せる': '<rect x="3" y="8" width="11" height="13" rx="2"/><path d="M13 3h8v8M21 3l-9 9"/>',
+  '推理': '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',
+  '考える': '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',
+  '手帳': '<path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18M10 8h5M10 12h5"/>',
+};
+// ボタンは2種類：中身が変わるもの（人・物・話題・場所・選択肢）と、いつも同じもの（記録・もどる）。
+// 一覧では、いつも同じもの（cls が nb / back）を線の下にまとめて、別の形で出す
+const SYS = cls => /\b(nb|back)\b/.test(cls || '');
+function btn(t, fn, cls, icon?) {
+  const b = document.createElement('button');
+  const nb = /\bnb\b/.test(cls || '');
+  const ic = icon ? IC[t] : nb ? IC['手帳'] : null;
+  b.innerHTML = (ic ? `<svg viewBox="0 0 24 24">${ic}</svg>` : '') + `<span>${t}</span>` + (nb ? '<b id="nbn" class="badge"></b>' : '');
+  if (cls) b.className = cls;
+  b.onclick = t === 'つぎへ' ? fn : e => { snd.se('select'); fn(e); };
+  return b;
+}
+function btns(list, label?, mode?) {
+  if (SIM) return;
+  const c = $('cmd'); c.innerHTML = ''; c.className = mode || (label ? 'list' : '');
+  const fx = D.fixedLayout;   // 固定の並び：見出しの行をいつも置き、ボタンは同じ位置から、記録ともどるはいちばん下に
+  if (label || fx) { const d = document.createElement('div'); d.className = 'label'; d.textContent = label || ''; c.appendChild(d); }
+  const foot = label || fx || mode === 'pad' ? list.filter(x => SYS(x[2])) : [];
+  const g = fx ? c.appendChild(Object.assign(document.createElement('div'), { className: 'grid' })) : c;
+  list.filter(x => !foot.includes(x)).forEach(([t, fn, cls]) => g.appendChild(btn(t, fn, cls, !label && IC[t])));
+  if (foot.length) { const f = document.createElement('div'); f.className = 'foot'; foot.forEach(([t, fn, cls]) => f.appendChild(btn(t, fn, cls))); c.appendChild(f); }
+}
+// 記録（証言カード・もちもの・会話ログ）を開くボタン。名前は章ごと（nbLabel）。物語の「手帳」と混ざらないように、ことばに「手帳」は使わない
+const nbLabel = () => (S && ch().nbLabel) || D.nbLabel || 'メモ';
+const nbB = () => [nbLabel(), () => openNotebook(), 'nb'];
+const back = ['もどる', () => main(), 'back'];
+const nextBtn = fn => btns([['つぎへ', () => { if (!nextPage()) flushDocs(fn); }, 'primary']], null, 'one');
+// docView（game.json）：記録（docs）を手に入れたら、会話の文を読み終えたところで、文書を読む専用の画面を開く
+let docQueue = [];
+function flushDocs(cb) {
+  const d = docQueue.shift();
+  if (!d) return cb();
+  openDoc(d, () => flushDocs(cb));
+}
+function openDoc(id, onClose?) {
+  const d = D.docs && D.docs[id];
+  if (!d) return onClose && onClose();
+  const v = document.createElement('div'); v.id = 'docview';
+  v.innerHTML = `<div class="paper"><div class="eyebrow">記録</div><h3>${esc(d.title)}</h3><div class="body">${esc(d.text)}</div></div>`;
+  const b = document.createElement('button'); b.className = 'big primary'; b.textContent = '閉じる';
+  b.onclick = () => { v.remove(); if (onClose) onClose(); };
+  v.appendChild(b);
+  document.body.appendChild(v);
+  snd.se('select');
+}   // 文の続きのページがあれば、先にそれを出す
+

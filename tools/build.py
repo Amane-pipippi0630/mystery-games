@@ -13,11 +13,50 @@ games/<id>/bg/ に書き出す。背景は起動時にまとめて読み込む�
 もちものの画像は src/item/<名前>.jpg に置き、game.json の itemImg: {アイテムid: "名前"} で
 結びつける。幅480pxのWebPにして games/<id>/item/ に書き出す（任意。無い物は文字だけ）。
 """
-import base64, hashlib, io, json, re, shutil, sys
+import base64, hashlib, io, json, re, shutil, subprocess, sys
 from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+# ---------- エンジン（TypeScript → JavaScript） ----------
+# engine/src/NN-*.ts を tsc で JavaScript にし、番号の順につないで、ひとつの即時関数に包む。
+# 動きは TypeScript にする前の engine.js と同じ（型を消すだけ）。tsc が要る（npm install -g typescript）
+ENGINE_HEAD = """// mystery-games 共通エンジン（engine/src/*.ts から組み立てたもの。直すときは engine/src を直す）
+// シナリオは <script id="game-data"> の JSON から読む（tools/build.py が埋め込む）。
+// 書き方は engine/README.md を参照。
+'use strict';
+(() => {
+"""
+_engine_cache = None
+
+
+def engine_js():
+    global _engine_cache
+    if _engine_cache is not None:
+        return _engine_cache
+    eng = ROOT / "engine"
+    srcs = sorted((eng / "src").glob("[0-9][0-9]-*.ts"))
+    out = eng / ".out"
+    outs = [out / (p.stem + ".js") for p in srcs]
+    newest = max([p.stat().st_mtime for p in srcs] + [(eng / "tsconfig.json").stat().st_mtime, (eng / "src" / "types.d.ts").stat().st_mtime])
+    if not all(o.exists() and o.stat().st_mtime >= newest for o in outs):
+        tsc = shutil.which("tsc")
+        if not tsc:
+            sys.exit("エラー: tsc（TypeScript）が見つかりません。npm install -g typescript で入れてください")
+        r = subprocess.run([tsc, "-p", str(eng / "tsconfig.json")], capture_output=True, text=True)
+        if r.returncode != 0:
+            sys.exit("エラー: エンジンの型の点検で止まりました\n" + (r.stdout + r.stderr))
+        for o in outs:
+            o.touch()
+    parts = []
+    for o in outs:
+        t = o.read_text(encoding="utf-8")
+        t = re.sub(r'^"use strict";\n', "", t)
+        parts.append(t)
+    _engine_cache = ENGINE_HEAD + "".join(parts) + "})();\n"
+    return _engine_cache
 BG_WIDTH = 1280      # 背景の最大幅（px）
 ITEM_WIDTH = 480     # もちもの画像の最大幅（px）
 BG_QUALITY = 80      # WebPの画質
@@ -402,7 +441,7 @@ def build(gid, only_check=False):
     html = (eng / "template.html").read_text(encoding="utf-8")
     html = (html.replace("{{TITLE}}", g["title"])
                 .replace("{{CSS}}", (eng / "engine.css").read_text(encoding="utf-8"))
-                .replace("{{JS}}", (eng / "engine.js").read_text(encoding="utf-8"))
+                .replace("{{JS}}", engine_js())
                 .replace("{{DATA}}", data))
     out = out_dir / "index.html"
     out.write_text(html, encoding="utf-8")
