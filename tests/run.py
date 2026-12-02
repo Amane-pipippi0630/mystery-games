@@ -1198,6 +1198,32 @@ def you_tenraku_ch4(b):
 
 
 @test
+def you_tenraku_ch5(b):
+    """転落の重心 第5章：澄子の「また事故で終わらせるんですか」から入り、ビールを飲まない証言・家族写真・検査0.00を伝える→ターミナルで梓の写真（空き缶は缶ビール）→照合→梓の電話（克己の取材メモの「飲酒？」）。曲は回想"""
+    pg = page(b, TEN + "?debug", cleared=["you-shomei"])
+    pg.select_option(".dbg-jump select", "ch5"); pg.click(".dbg-jump button")
+    pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch5' && document.getElementById('title').classList.contains('hide')", timeout=60000)
+    advance(pg)
+    if pg.locator("#card").is_visible(): pg.click("#card")
+    if pg.locator("#modal .recap").count(): pg.click("#modal >> text=つづける")
+    assert "また事故で終わらせるんですか" in pg.evaluate("JSON.stringify(window.__mg.state)")   # 澄子の反発から入る
+    assert pg.evaluate("window.__mg.sound")["bgm"] == "you_memory"
+    def do_all(acts):
+        for x in acts:
+            click(pg, *x); advance(pg)
+    do_all([("聞く", "澄子", "いまのこと"), ("聞く", "澄子", "お酒のこと"), ("聞く", "澄子", "写真のこと"), ("聞く", "澄子", "会社のこと"),
+            ("聞く", "澄子", "検査の記録"), ("聞く", "蒼", "いまのこと"), ("調べる", "仏壇"), ("調べる", "壁の写真"), ("調べる", "陶器の瓶"), ("調べる", "こたつ")])
+    assert "kazoku" in state(pg)["items"]
+    do_all([("移動", "ターミナル"), ("調べる", "梓からのメール"), ("聞く", "蒼", "いまのこと")])
+    assert not state(pg)["f"].get("c5_end")
+    contra(pg, "缶ビールが三本", "一口も飲まない"); advance(pg)
+    pg.wait_for_function("window.__mg.state.f.c5_end")
+    ids = {c.get("id") for c in state(pg)["cards"] if c.get("c") == "ch5"}
+    assert {"sumiko_shogen", "kazoku_shashin", "kan_photo", "yo_kan"} <= ids, ids
+    return pg.errs
+
+
+@test
 def you_tenraku_show_all(b):
     """転落の重心：各章で場所にいる人には、その章までに手に入るもちもの全部の「見せる」反応がある（既定の文に落ちない）"""
     import json as J
