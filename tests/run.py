@@ -87,7 +87,8 @@ def advance(pg):
 
 def msg(pg):
     pg.locator("#msgbox").click()  # 文字送りを終わらせる
-    return pg.locator("#msg").inner_text()
+    s = pg.evaluate("window.__mg.said")   # 4行ずつに区切る作品（fixedLayout）でも、文の全体を返す
+    return s if s is not None else pg.locator("#msg").inner_text()
 
 
 def contra(pg, a, b):
@@ -992,17 +993,45 @@ def talk_pause(b):
     click(pg, "聞く", "根岸", "いまのこと"); msg(pg)
     labels = [x.strip() for x in pg.locator("#cmd button").all_inner_texts()]
     assert labels == ["つぎへ"], labels
-    pg.locator("#cmd button", has_text="つぎへ").click()
+    advance(pg)                                             # 長い文は4行ずつ。「つぎへ」で続きを読み終える
     assert "いまのこと" in pg.inner_text("#cmd")             # 同じ人の話題に戻る
-    assert not pg.locator("#msgbox").is_visible()           # 文の枠を閉じて、ボタンを元の位置に
+    assert pg.locator("#msgbox").is_visible() and not pg.locator("#msg").is_visible()   # 枠は残したまま文を消す（ボタンの位置が動かない）
     click(pg, "もどる"); click(pg, "調べる", "かもめ"); msg(pg)
-    assert pg.locator("#msgbox").is_visible()               # 次の文で開く
+    assert pg.locator("#msg").is_visible()                  # 次の文で出る
     assert [x.strip() for x in pg.locator("#cmd button").all_inner_texts()] == ["つぎへ"]
-    pg.locator("#cmd button", has_text="つぎへ").click()
+    advance(pg)
     assert "何を調べる" in pg.inner_text("#cmd") or "かもめ" in pg.inner_text("#cmd")
     import json as J
     for g in ("shiomi-port", "kamomejima", "furiko", "fuyu-shiomi", "epilogue"):   # 汐見シリーズは入れない
         assert not J.loads((ROOT / f"games/{g}/src/game.json").read_text(encoding="utf-8")).get("talkPause"), g
+    return pg.errs
+
+
+@test
+def fixed_layout(b):
+    """fixedLayout（陽の名で）：文の枠は高さが変わらず、長い文は4行ずつ「つぎへ」で続きが出る。メニューと「だれに聞く？」でボタンの並びはじめと記録の位置が同じ"""
+    pg = page(b, TEN + "?debug", cleared=["you-shomei"])
+    pg.select_option(".dbg-jump select", "ch2"); pg.click(".dbg-jump button")
+    pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch2' && document.getElementById('title').classList.contains('hide')", timeout=60000)
+    advance(pg)
+    if pg.locator("#card").is_visible(): pg.click("#card")
+    tops = lambda: pg.evaluate("[...document.querySelectorAll('#cmd .grid button')].map(b => Math.round(b.getBoundingClientRect().top))")
+    nb = lambda: round(pg.locator("#cmd button.nb").bounding_box()["y"])
+    box = lambda: round(pg.locator("#msgbox").bounding_box()["height"])
+    t0, n0, h0 = tops()[0], nb(), box()
+    click(pg, "聞く")
+    assert tops()[0] == t0 and nb() == n0, (t0, tops(), n0, nb())
+    pg.locator("#cmd button", has_text="もどる").first.click()
+    click(pg, "調べる", "扉の外")                            # 長い文
+    full = pg.evaluate("window.__mg.said")
+    pg.locator("#msgbox").click()
+    first = pg.locator("#msg").inner_text()
+    assert len(first) < len(full) and box() == h0, (first, box(), h0)
+    assert tops()[0] == t0                                  # 「つぎへ」も同じ位置
+    pg.locator("#cmd button", has_text="つぎへ").click(); pg.locator("#msgbox").click()
+    assert pg.locator("#msg").inner_text() != first and box() == h0
+    advance(pg)
+    assert tops()[0] == t0 and box() == h0
     return pg.errs
 
 
@@ -1092,7 +1121,7 @@ def you_tenraku_hear_all(b):
 
 @test
 def you_tenraku_ch2(b):
-    """転落の重心 第2章：捜索の騒ぎから事件曲。客室→夜の甲板（話題と調べる物を全部で回収）→朝の港→朝の甲板と開き、手すりを確かめて堂島の「同じ場所」を聞くと終わる。カード5枚"""
+    """転落の重心 第2章：捜索の騒ぎから事件曲。客室→夜の甲板（話題と調べる物を全部で放送）→食堂で待つ（全部で回収の放送）→朝の港→朝の甲板と開き、手すりを確かめて堂島の「同じ場所」を聞くと終わる。カード5枚"""
     pg = page(b, TEN + "?debug", cleared=["you-shomei"])
     pg.select_option(".dbg-jump select", "ch2"); pg.click(".dbg-jump button")
     pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch2' && document.getElementById('title').classList.contains('hide')", timeout=60000)
@@ -1112,12 +1141,18 @@ def you_tenraku_ch2(b):
             click(pg, "聞く", who, t); advance(pg)
     for o in ("支柱の根元", "手すり"):
         click(pg, "調べる", o); advance(pg)
-    assert not state(pg)["f"].get("c2_kaishu")              # 海がまだ
-    click(pg, "調べる", "海"); advance(pg)                   # 0時05分の回収
-    S = state(pg); assert S["f"].get("c2_kaishu") and S["loc"] == "deck", S["f"]
-    m = goes(); assert "ターミナル" in m and "客室" not in m, m
+    assert not state(pg)["f"].get("c2_taiki")               # 海がまだ
+    click(pg, "調べる", "海"); advance(pg)                   # 放送で食堂へ
+    S = state(pg); assert S["f"].get("c2_taiki") and S["loc"] == "dining", S["f"]
+    for o in ("壁の時計", "スピーカー"):
+        click(pg, "調べる", o); advance(pg)
+    click(pg, "聞く", "蒼", "今夜のこと"); advance(pg)
+    assert not state(pg)["f"].get("c2_kaishu")
+    click(pg, "調べる", "窓"); advance(pg)                   # 0時05分の放送
+    S = state(pg); assert S["f"].get("c2_kaishu") and S["loc"] == "dining", S["f"]
+    m = goes(); assert "ターミナル" in m and "客室" not in m and "甲板" not in m, m
     click(pg, "移動", "ターミナル"); advance(pg)
-    for who, tps in [("堂島", ["いまのこと", "会社の見解"]), ("根岸", ["いまのこと", "会社の見解"]), ("蒼", ["会社の見解"])]:
+    for who, tps in [("堂島", ["いまのこと", "会社の見解"]), ("根岸", ["いまのこと", "会社の見解"]), ("蒼", ["根岸について"])]:
         for t in tps:
             click(pg, "聞く", who, t); advance(pg)
     click(pg, "調べる", "掲示板"); advance(pg)

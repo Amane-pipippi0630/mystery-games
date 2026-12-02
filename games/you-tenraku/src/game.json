@@ -101,6 +101,7 @@
     "tebukuro": "手袋のこと",
     "tesuri": "手すりのこと",
     "jiko": "会社の見解",
+    "jomu": "根岸について",
     "basho": "落ちた場所",
     "yuube": "ゆうべのこと",
     "yoshiki": "記録の用紙",
@@ -113,6 +114,7 @@
     "hint": "相談する"
   },
   "talkPause": true,
+  "fixedLayout": true,
   "assistant": "ao",
   "hintTopic": "hint",
   "assistantHint": "蒼「三島さん、{name}さん、まだ何か話してくれそうですよ」",

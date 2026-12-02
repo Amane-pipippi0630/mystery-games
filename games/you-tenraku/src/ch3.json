@@ -62,20 +62,35 @@
   "talk": {
     "ao": {"topics": {
       "hint": [
-        {"if": "!flag:c3_at_engine", "hints": [
+        {"if": "!(flag:t3_dojima_ima && flag:t3_dojima_jiko && flag:t3_dojima_kiroku && flag:t3_ao_ima && flag:l3_shiranami && flag:l3_isu)", "hints": [
           "蒼「堂島さん、何か話したそうですね」",
           "蒼「ターミナルで、堂島さんの話をひととおり聞いておきませんか。船も、椅子のほうも」",
           "蒼「堂島さんの話を全部聞いて、ターミナルの中も見ておきましょう。それから、整備の久保田さんに会いに行けます」"
         ]},
-        {"if": "!flag:c3_at_dining", "hints": [
+        {"if": "!flag:c3_at_engine", "hints": [
+          "蒼「整備区画へ行きましょう。久保田さんが、いるはずです」",
+          "蒼「堂島さんの話は、ひととおり聞けました。次は、整備区画です」",
+          "蒼「整備区画へ行って、久保田さんに話を聞きましょう」"
+        ]},
+        {"if": "!(flag:t3_kubota_ima && flag:t3_kubota_yuube && flag:t3_kubota_tebukuro && flag:t3_kubota_tesuri && flag:l3_dai && flag:l3_maruado)", "hints": [
           "蒼「久保田さん、ゆうべのことを話してくれるでしょうか」",
           "蒼「久保田さんの話、全部聞いておきたいです。整備区画の中も」",
           "蒼「久保田さんにゆうべのこと、手袋のこと、手すりのことを聞いて、作業台と窓も見ておきませんか」"
         ]},
-        {"if": "!flag:c3_at_bridge", "hints": [
+        {"if": "!flag:c3_at_dining", "hints": [
           "蒼「ほかに、ゆうべ起きてた人はいないでしょうか」",
           "蒼「食堂の人なら、夜中も厨房にいたかもしれません」",
+          "蒼「食堂へ行ってみましょう」"
+        ]},
+        {"if": "!(flag:t3_shichu_ima && flag:t3_shichu_yuube && flag:t3_shichu_fune && flag:t3_ao_yuube && flag:l3_tana && flag:l3_teburu)", "hints": [
+          "蒼「司厨長さん、何か覚えてるかもしれません」",
+          "蒼「司厨長さんに、ゆうべのことと、船のことを聞いてみませんか」",
           "蒼「司厨長さんの話を全部聞いて、食堂の中も見ておきませんか。…それから、おれの考えも聞いてください」"
+        ]},
+        {"if": "!flag:c3_at_bridge", "hints": [
+          "蒼「揺れたのか、揺れなかったのか。…船橋なら分かるかもしれません」",
+          "蒼「船長さんに会いに、船橋へ行きませんか」",
+          "蒼「船橋へ行きましょう」"
         ]},
         {"hints": [
           "蒼「船の傾き、記録で確かめられるはずです」",

@@ -4,6 +4,8 @@
 'use strict';
 (() => {
 const D = JSON.parse(document.getElementById('game-data').textContent);
+// fixedLayout：文の枠の高さとボタンの位置を固定する（長い文は4行ずつに区切り、「つぎへ」で続きを出す）。陽の名でシリーズで使う
+if (D.fixedLayout) document.body.classList.add('fixed');
 const KEY = 'mg:' + D.id;
 const $ = id => document.getElementById(id);
 const SLOTS = 3;
@@ -135,11 +137,45 @@ function say(t, meta) {
   const sp = t.match(/^([^「\n]{1,10})「([\s\S]*)」$/);
   const w = $('who');
   if (sp) { w.textContent = sp[1]; w.classList.add('on'); t = '「' + sp[2] + '」'; } else w.classList.remove('on');
-  full = t; const m = $('msg'); m.textContent = ''; $('msgbox').classList.remove('rest');
+  $('msgbox').classList.remove('rest');
+  said = t; pages = paginate(t); pageI = 0;
+  typeOut(pages[0]);
+}
+// 文を1ページずつ打ち出す。続きのページがあるあいだは、枠の右下に印を出す
+let pages = [], pageI = 0, said = null;   // said：いま出している文の全体（ページに分ける前）
+function typeOut(t) {
+  full = t; const m = $('msg'); m.textContent = '';
+  $('msgbox').classList.toggle('more', pageI < pages.length - 1);
   clearInterval(typer); let i = 0;
   typer = setInterval(() => { i++; m.textContent = full.slice(0, i); if (i >= full.length) { clearInterval(typer); typer = null; } }, 28);
 }
-$('msgbox').onclick = () => { if (typer) { clearInterval(typer); typer = null; $('msg').textContent = full; } };
+// 続きのページがあれば出して true を返す
+function nextPage() {
+  if (pageI >= pages.length - 1) return false;
+  pageI++; typeOut(pages[pageI]); return true;
+}
+// fixedLayout のとき、枠（4行）に入りきらない文を、改行・句点のところで区切ってページに分ける
+function paginate(t) {
+  if (!D.fixedLayout) return [t];
+  const m = $('msg'), maxH = m.clientHeight;
+  if (!maxH) return [t];
+  const fits = x => { m.textContent = x; return m.scrollHeight <= maxH + 1; };
+  const out = []; let rest = t;
+  for (let guard = 0; rest && guard < 50; guard++) {
+    if (fits(rest)) { out.push(rest); break; }
+    let lo = 1, hi = rest.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (fits(rest.slice(0, mid))) lo = mid; else hi = mid - 1; }
+    let cut = lo;
+    const head = rest.slice(0, lo);
+    const br = Math.max(head.lastIndexOf('\n'), head.lastIndexOf('。') + 1, head.lastIndexOf('」') + 1);
+    if (br > lo / 3) cut = br;
+    out.push(rest.slice(0, cut).replace(/\n+$/, ''));
+    rest = rest.slice(cut).replace(/^\n+/, '');
+  }
+  m.textContent = '';
+  return out.length ? out : [t];
+}
+$('msgbox').onclick = () => { if (typer) { clearInterval(typer); typer = null; $('msg').textContent = full; } else nextPage(); };
 
 // 背景が変わるときは暗転をはさむ（0.25秒で黒へ → 差し替え → 0.25秒で戻す）。同じ背景なら何もしない
 let bgNow = null, bgTimer = null;
@@ -192,16 +228,18 @@ function btn(t, fn, cls, icon) {
 function btns(list, label, mode) {
   if (SIM) return;
   const c = $('cmd'); c.innerHTML = ''; c.className = mode || (label ? 'list' : '');
-  if (label) { const d = document.createElement('div'); d.className = 'label'; d.textContent = label; c.appendChild(d); }
-  const foot = label || mode === 'pad' ? list.filter(x => SYS(x[2])) : [];
-  list.filter(x => !foot.includes(x)).forEach(([t, fn, cls]) => c.appendChild(btn(t, fn, cls, !label && IC[t])));
+  const fx = D.fixedLayout;   // 固定の並び：見出しの行をいつも置き、ボタンは同じ位置から、記録ともどるはいちばん下に
+  if (label || fx) { const d = document.createElement('div'); d.className = 'label'; d.textContent = label || ''; c.appendChild(d); }
+  const foot = label || fx || mode === 'pad' ? list.filter(x => SYS(x[2])) : [];
+  const g = fx ? c.appendChild(Object.assign(document.createElement('div'), { className: 'grid' })) : c;
+  list.filter(x => !foot.includes(x)).forEach(([t, fn, cls]) => g.appendChild(btn(t, fn, cls, !label && IC[t])));
   if (foot.length) { const f = document.createElement('div'); f.className = 'foot'; foot.forEach(([t, fn, cls]) => f.appendChild(btn(t, fn, cls))); c.appendChild(f); }
 }
 // 記録（証言カード・もちもの・会話ログ）を開くボタン。名前は章ごと（nbLabel）。物語の「手帳」と混ざらないように、ことばに「手帳」は使わない
 const nbLabel = () => (S && ch().nbLabel) || D.nbLabel || 'メモ';
 const nbB = () => [nbLabel(), () => openNotebook(), 'nb'];
 const back = ['もどる', () => main(), 'back'];
-const nextBtn = fn => btns([['つぎへ', fn, 'primary']], null, 'one');
+const nextBtn = fn => btns([['つぎへ', () => { if (!nextPage()) fn(); }, 'primary']], null, 'one');   // 文の続きのページがあれば、先にそれを出す
 
 // ---------- 音 ----------
 // game.json の audio: {base, title, bgm, deduce, ending, step, amb: {場所id: 環境音}}。章は audio: {bgm, amb, hush, deduce}（deduce はその章の推理の曲）
@@ -1364,7 +1402,7 @@ const sim = {
 };
 
 document.title = D.title;
-window.__mg = { get state() { return S; }, get sound() { return snd.state; }, flow: cid => flowGraph(cid), openFlow, openBoard, openPuzzle, cond, D, openNotebook, toastLog, sim, startChapter: id => { $('wrap').classList.remove('hide'); startChapter(id); } };
+window.__mg = { get state() { return S; }, get said() { return said; }, get sound() { return snd.state; }, flow: cid => flowGraph(cid), openFlow, openBoard, openPuzzle, cond, D, openNotebook, toastLog, sim, startChapter: id => { $('wrap').classList.remove('hide'); startChapter(id); } };
 preload().then(failed => {
   $('loading').classList.add('hide');
   toTitle();

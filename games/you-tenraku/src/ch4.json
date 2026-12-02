@@ -57,10 +57,15 @@
       "（船長さんに、記録のことを聞かないと）",
       "（船長さんに、記録のことを聞こう。傾斜計と、航跡の画面も見ておきたい）"
     ]},
-    {"if": "!flag:c4_at_jimusho", "hints": [
+    {"if": "!(flag:t4_sencho_ima && flag:t4_sencho_kiroku && flag:t4_sencho_yoshiki && flag:t4_sencho_ikan && flag:l4_keiki && flag:l4_gamen)", "hints": [
       "（船長さんの話、まだ聞けることがある気がする）",
       "（記録の用紙のこと、移管のこと…）",
       "（船長さんに、記録の様式と、移管のことも聞いておこう。それから事務室だ）"
+    ]},
+    {"if": "!flag:c4_at_jimusho", "hints": [
+      "（記録の綴りは、事務室にあるはずだ）",
+      "（船長さんが、事務室の鍵を開けてくれるって言ってた）",
+      "（事務室へ行こう）"
     ]},
     {"if": "!flag:l4_tsuzuri || !flag:l4_kinmu || !flag:l4_mokuroku || !flag:l4_kagi", "hints": [
       "（2018年の綴りが、ここにあるはずだ）",

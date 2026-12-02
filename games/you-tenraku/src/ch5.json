@@ -38,11 +38,11 @@
   "talk": {
     "ao": {"topics": {
       "hint": [
-        {"if": "!flag:c5_at_minato", "hints": [
+        {"if": "!(flag:t5_sumiko_ima && flag:t5_sumiko_osake && flag:t5_sumiko_shashin && flag:t5_sumiko_kaisha && flag:t5_sumiko_kensa && flag:t5_ao_ima && flag:l5_butsudan && flag:l5_kabe && flag:l5_bin && flag:l5_kotatsu)", "hints": [
           "蒼「…澄子さん、話してくれるでしょうか」",
           "蒼「松浦さんのこと、お酒のこと、写真のこと。会社のことも、聞いてみたいです。茶の間の中も」",
           "蒼「澄子さんの話を全部聞いて、仏壇や壁の写真、陶器の瓶、こたつも見ておきませんか」"
-        ]},
+        ]}, {"if": "!flag:c5_at_minato", "hints": ["蒼「…ターミナルに戻りましょう。梓さんから、何か届いてるかもしれません」", "蒼「梓さん、写真を送るって言ってましたよね」", "蒼「ターミナルへ行きましょう」"]},
         {"if": "!flag:contra_kan", "hints": [
           "蒼「梓さんから、メールが来てるんですよね」",
           "蒼「写真の空き缶と、澄子さんの話。…何か、引っかかりませんか」",
