@@ -16,6 +16,13 @@ tools/build.py     組み立てと点検
 tests/run.py       動作テスト
 ```
 
+## シナリオの点検（組み立てのときに毎回）
+
+- **形**：game.json・章の JSON・hub/hub.json が、schemas/*.schema.json の形に合うか（jsonschema があれば）。形の元は engine/src/types.d.ts の型で、型を変えたら `tools/make_schemas.sh` で作り直す（要 `npm install -g ts-json-schema-generator`）。VS Code では .vscode/settings.json により、シナリオの JSON に補完とエラー表示が出る
+- **参照**：場所・人物・もちもの・話題・資料・イベント・章・エンディング・矛盾の組の証言カードが実在するか
+- **フラグと変数**：条件式（if・unlock）で使っているのに、どこでも立てていない（do の flag:・set:・inc:、矛盾の contra_<id>）ものはエラー。立てたのに使われないフラグは注意
+- **注意（止めない）**：どの場所の objs にもない調べ物、章のどこにもいない人の会話、矛盾の組に使われない cardId
+
 ## 組み立てとテスト
 
 エンジンは TypeScript で書いてある。組み立て（tools/build.py）が tsc で JavaScript に直し、番号の順につないで、1つの即時関数に包んで HTML に埋め込む。

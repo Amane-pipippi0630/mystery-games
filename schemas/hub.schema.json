@@ -1,0 +1,156 @@
+{
+  "$ref": "#/definitions/Hub",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Hub": {
+      "properties": {
+        "epilogue": {
+          "properties": {
+            "era": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "lead": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "requires": {
+              "description": "この作品をクリアすると開く（作品の id）",
+              "type": "string"
+            },
+            "series": {
+              "type": "string"
+            },
+            "status": {
+              "description": "play：公開 / debug：?debug のときだけ / soon：近日",
+              "enum": [
+                "play",
+                "debug",
+                "soon"
+              ],
+              "type": "string"
+            },
+            "tag": {
+              "type": "string"
+            },
+            "thumb": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "trilogy": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "series",
+            "title",
+            "path",
+            "status"
+          ],
+          "type": "object"
+        },
+        "eyebrow": {
+          "type": "string"
+        },
+        "games": {
+          "items": {
+            "properties": {
+              "era": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "lead": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "requires": {
+                "description": "この作品をクリアすると開く（作品の id）",
+                "type": "string"
+              },
+              "series": {
+                "type": "string"
+              },
+              "status": {
+                "description": "play：公開 / debug：?debug のときだけ / soon：近日",
+                "enum": [
+                  "play",
+                  "debug",
+                  "soon"
+                ],
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              },
+              "thumb": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "trilogy": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "series",
+              "title",
+              "path",
+              "status"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "lead": {
+          "type": "string"
+        },
+        "order": {
+          "type": "string"
+        },
+        "series": {
+          "items": {
+            "description": "作品選択（hub/hub.json）",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "lead": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "series",
+        "games"
+      ],
+      "type": "object"
+    }
+  }
+}

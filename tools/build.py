@@ -163,16 +163,98 @@ def gamedir(arg):
     return p.resolve() if (p / "src").exists() else ROOT / "games" / arg
 
 
+# ---------- 形の点検（schemas/*.schema.json。型の元は engine/src/types.d.ts、作り直しは tools/make_schemas.sh） ----------
+_schemas = {}
+
+
+def schema_errors(kind, data, where):
+    """JSON の形が schemas/<kind>.schema.json に合うか。jsonschema がなければ点検を飛ばす"""
+    try:
+        import jsonschema
+    except ImportError:
+        return []
+    if kind not in _schemas:
+        _schemas[kind] = json.loads((ROOT / "schemas" / f"{kind}.schema.json").read_text(encoding="utf-8"))
+    v = jsonschema.Draft7Validator(_schemas[kind])
+    return [f"{where} {'.'.join(str(x) for x in e.path) or '(全体)'}: 形が合いません（{e.message}）" for e in v.iter_errors(data)]
+
+
+def walk(o, fn, key=None):
+    """JSON の中を全部たどって、(キー, 値) ごとに fn を呼ぶ"""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            fn(k, v)
+            walk(v, fn, k)
+    elif isinstance(o, list):
+        for v in o:
+            walk(v, fn, key)
+
+
+# エンジンが自分で数える変数（シナリオで set/inc しなくても条件に使える）
+ENGINE_VARS = {"hints", "miss", "notes", "playSec", "searches", "turns"}
+
+
+def check_refs(c, g):
+    """フラグと変数：立てる側（do の flag:・set:・inc:、矛盾をついたときの contra_<id>）と、使う側（条件式の flag:・var:）を突き合わせる。
+    一度も立てられないフラグ・変数を条件で使っていたらエラー。立てたのに使われないフラグは注意"""
+    sets_f, sets_v = set(), set(ENGINE_VARS)
+    uses_f, uses_v = {}, {}
+
+    def on(k, v):
+        if k == "do" and isinstance(v, list):
+            for e in v:
+                if not isinstance(e, str):
+                    continue
+                kind, _, a = e.partition(":")
+                if kind == "flag":
+                    sets_f.add(a)
+                elif kind == "set":
+                    sets_v.add(a.split("=")[0])
+                elif kind == "inc":
+                    sets_v.add(a)
+        elif k in ("if", "unlock") and isinstance(v, str):
+            for t in TOK.findall(v):
+                m = TERM.match(t)
+                if not m:
+                    continue
+                if m.group(1) == "flag":
+                    uses_f.setdefault(m.group(2), v)
+                elif m.group(1) == "var":
+                    uses_v.setdefault(m.group(2), v)
+    plain = {k: v for k, v in g.items() if not k.startswith("_") and k != "assets"}
+    walk(plain, on)
+    for C in g["chapters"].values():
+        for x in C.get("contradictions", []):
+            sets_f.add("contra_" + x.get("id", ""))
+    for n, src in sorted(uses_f.items()):
+        if n not in sets_f:
+            c.err("フラグ", f"{n} はどこでも立てていないのに、条件で使われています（{src}）")
+    for n, src in sorted(uses_v.items()):
+        if n not in sets_v:
+            c.err("変数", f"{n} はどこでも set/inc していないのに、条件で使われています（{src}）")
+    defined = set(re.findall(r'"cardId":\s*"([^"]+)"', json.dumps(plain, ensure_ascii=False)))
+    paired = {x for C in g["chapters"].values() for xx in C.get("contradictions", []) for pr in xx.get("pairs", []) for x in pr}
+    lonely = sorted(defined - paired)
+    if lonely:
+        c.warn("証言カード", f"cardId があるのに、どの矛盾の組にも使われていないカード {len(lonely)} 枚：" + "、".join(lonely))
+    unused = sorted(f for f in sets_f - set(uses_f) if not f.startswith("contra_"))
+    if unused:
+        c.warn("フラグ", f"立てたのに条件で使われていないフラグ {len(unused)} 個：" + "、".join(unused))
+
+
 def load(gid):
     src = gamedir(gid) / "src"
     g = json.loads((src / "game.json").read_text(encoding="utf-8"))
+    serr = schema_errors("game", g, "game.json")
     order = g["chapters"]
     g["chapters"] = {}
     for cid in order:
         c = json.loads((src / f"{cid}.json").read_text(encoding="utf-8"))
         if c.get("id") != cid:
             raise SystemExit(f"{cid}.json の id が {c.get('id')} になっています")
+        serr += schema_errors("chapter", c, f"{cid}.json")
         g["chapters"][cid] = c
+    g["_schema_errors"] = serr
     g["assets"] = {"bg": {}, "item": {}}
     g["_bgsrc"] = {}
     bgdir = src / "bg"
@@ -251,6 +333,11 @@ def check(g):
             c.err("game.itemImg", f"アイテム {iid} は items にありません")
         elif name not in g["_itemsrc"]:
             c.err("game.itemImg", f"もちもの画像 {name} が src/item にありません")
+    for x in g.get("_schema_errors", []):
+        c.err("形", x)
+    if c.errors:   # 形が合わないと、ほかの点検が読み違えるので、ここで止める
+        return c
+    check_refs(c, g)
     if g["start"] not in g["chapters"]:
         c.err("game", f"start の章 {g['start']} がありません")
     check_audio(c, g)
@@ -319,8 +406,15 @@ def check(g):
                 if it not in g["items"]:
                     c.err(f"{w}.show.{p}", f"アイテム {it} は items にありません")
                 c.entry(f"{w}.show.{p}.{it}", e, ch)
+        all_objs = {o for L in ch["locations"].values() for o in (L.get("objs") or {})}
         for o, e in looks.items():
             c.entry(f"{w}.look.{o}", e, ch)
+            if o not in all_objs:
+                c.warn(f"{w}.look.{o}", "どの場所の objs にもないので、調べられません")
+        present = {(p["id"] if isinstance(p, dict) else p) for L in ch["locations"].values() for p in L.get("people", [])}
+        for p in ch.get("talk", {}):
+            if p not in present:
+                c.warn(f"{w}.talk.{p}", "この章のどの場所にもいないので、話を聞けません")
         for pid, P in ch.get("puzzles", {}).items():
             if len(P["answer"]) != P["length"]:
                 c.err(f"{w}.puzzles.{pid}", "answer の長さが length と合いません")

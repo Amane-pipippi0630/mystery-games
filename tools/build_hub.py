@@ -18,6 +18,19 @@ HUB = ROOT / "hub"
 def main():
     h = json.loads((HUB / "hub.json").read_text(encoding="utf-8"))
     errs = []
+    # 形の点検（schemas/hub.schema.json。型の元は engine/src/types.d.ts の HubData）
+    try:
+        import jsonschema
+        sch = json.loads((ROOT / "schemas" / "hub.schema.json").read_text(encoding="utf-8"))
+        errs += [f"hub.json {'.'.join(str(x) for x in e.path) or '(全体)'}: 形が合いません（{e.message}）" for e in jsonschema.Draft7Validator(sch).iter_errors(h)]
+    except ImportError:
+        pass
+    ids = [g["id"] for g in h["games"]] + ([h["epilogue"]["id"]] if h.get("epilogue") else [])
+    if len(set(ids)) != len(ids):
+        errs.append("hub.json：作品の id が重なっています")
+    for g in h["games"]:
+        if g.get("requires") and g["requires"] not in ids:
+            errs.append(f"{g['id']}: requires の {g['requires']} は作品一覧にありません")
     series_ids = [s["id"] for s in h.get("series", [])]
     if not series_ids:
         errs.append("hub.json に series がありません")

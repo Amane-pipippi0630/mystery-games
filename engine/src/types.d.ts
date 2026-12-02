@@ -112,3 +112,37 @@ interface Pending {
 }
 
 interface Window { webkitAudioContext?: typeof AudioContext; __mg?: any }
+
+/** 作品選択（hub/hub.json） */
+interface HubSeries { id: string; name: string; lead?: string; note?: string; [k: string]: any }
+interface HubGame {
+  id: string;
+  series: string;
+  title: string;
+  path: string;
+  /** play：公開 / debug：?debug のときだけ / soon：近日 */
+  status: "play" | "debug" | "soon";
+  tag?: string;
+  era?: string;
+  lead?: string;
+  thumb?: string;
+  trilogy?: boolean;
+  /** この作品をクリアすると開く（作品の id） */
+  requires?: string;
+  [k: string]: any;
+}
+interface HubData {
+  eyebrow?: string;
+  lead?: string;
+  order?: string;
+  series: HubSeries[];
+  games: HubGame[];
+  epilogue?: HubGame;
+  [k: string]: any;
+}
+
+/** games/<id>/src/game.json（組み立て前）。chapters は章の id の並び（中身は ch*.json）。assets は組み立てで足される */
+interface GameSource extends Omit<GameData, "chapters" | "assets"> {
+  /** 章の id を遊ぶ順に（games/<id>/src/<章id>.json） */
+  chapters: string[];
+}
