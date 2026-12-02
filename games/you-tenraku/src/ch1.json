@@ -58,7 +58,7 @@
       {"if": "!has:kirinuki2", "text": "鞄から、クリアファイルを出した。3か月前、松葉館の閉館の日に届いた、2通目の封書の中身。\n\n嶺北新聞の地域面、2018年。見出しは「フェリー転落死　本人の過失か」。署名は、篠原克己。\n\n「飲酒していた可能性がある」に赤い線。横に、赤い字で「飲酒？」。同封の紙には、青いボールペンの細い字で、一行だけ。\n\n「この記事は、間違っている」", "do": ["flag:l_kaban", "give:kirinuki2", "doc:ferry"]},
       {"text": "鞄の中には、着替えと、録音機と、現場ノート。それに、記事のコピーを入れたクリアファイル。", "do": ["flag:l_kaban"]}
     ],
-    "nimotsu": {"text": "西田が運んでおいてくれた鞄が、ベッドの足もとにある。着替えと、録音機と、現場ノート。それに、記事のコピーを入れたクリアファイル。", "do": ["flag:l_nimotsu"]},
+    "nimotsu": {"text": "西田が運んでおいてくれた鞄が、ベッドの足もとにある。着替えと、録音機と、現場ノート。それに、記事のコピーを入れたクリアファイル。", "do": ["flag:l_nimotsu"], "optional": true},
     "tesuri": {"text": "濡れた甲板に沿って、白い手すりが船尾まで続いている。高さは、陽の腰より少し上。\n\n手を置くと、塗装の下の鉄が冷たかった。", "do": ["flag:l_tesuri"]},
     "uki": {"text": "壁の金具に、オレンジ色の浮きが掛けてある。白い帯が二本。その下に、巻いたロープ。", "do": ["flag:l_uki"]},
     "monoire": {"text": "壁ぎわの、緑色の鉄の物入れ。扉に鍵がかかっている。", "do": ["flag:l_monoire"]},
@@ -229,7 +229,7 @@
   "triggers": [
     {"if": "flag:t_negishi_ima && flag:t_negishi_koro && flag:t_negishi_fune && flag:t_nishida_ima && flag:t_nishida_fune && flag:t_nishida_koro && flag:t_isogai_ima && flag:t_isogai_fune && flag:t_isogai_koro && flag:t_kubota_ima && flag:t_kubota_fune && flag:t_kubota_koro && flag:t_ao_ima && flag:t_ao_koro && flag:l_keijiban && flag:l_shiranami && flag:l_kamome && flag:l_kaban && flag:l_tesuri && flag:l_uki && flag:l_monoire && flag:l_umi && !flag:shiki", "do": ["flag:shiki", "event:shikiten"]},
     {"if": "flag:shiki && flag:t_negishi_kiroku && flag:t_negishi_yoru && flag:t_isogai_kiroku && flag:t_isogai_yoru && flag:t_sencho_ima && flag:t_sencho_fune && flag:t_sencho_koro && flag:t_sencho_yoru && flag:l_kondate && flag:l_shashin && flag:l_kyusu && !flag:moyooshi", "do": ["flag:moyooshi", "event:moyooshi"]},
-    {"if": "flag:moyooshi && here:cabin && flag:t_ao_kyou && flag:l_mado && flag:l_tsukue && flag:l_dogi && flag:l_nimotsu && !flag:night", "do": ["flag:night", "event:night"]}
+    {"if": "flag:moyooshi && here:cabin && flag:t_ao_kyou && flag:l_mado && flag:l_tsukue && flag:l_dogi && !flag:night", "do": ["flag:night", "event:night"]}
   ],
   "events": {
     "shikiten": {

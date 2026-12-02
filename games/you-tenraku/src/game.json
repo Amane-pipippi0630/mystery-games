@@ -115,6 +115,7 @@
   },
   "talkPause": true,
   "fixedLayout": true,
+  "lookHint": "蒼「{name}、まだ見てないですよね」",
   "assistant": "ao",
   "hintTopic": "hint",
   "assistantHint": "蒼「三島さん、{name}さん、まだ何か話してくれそうですよ」",

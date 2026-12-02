@@ -155,23 +155,36 @@ function nextPage() {
   pageI++; typeOut(pages[pageI]); return true;
 }
 // fixedLayout のとき、枠（4行）に入りきらない文を、改行・句点のところで区切ってページに分ける
+// 話す人がちがう台詞は、同じページに入れない（地の文はどちらにも付けてよい）
 function paginate(t) {
   if (!D.fixedLayout) return [t];
   const m = $('msg'), maxH = m.clientHeight;
   if (!maxH) return [t];
   const fits = x => { m.textContent = x; return m.scrollHeight <= maxH + 1; };
-  const out = []; let rest = t;
-  for (let guard = 0; rest && guard < 50; guard++) {
-    if (fits(rest)) { out.push(rest); break; }
-    let lo = 1, hi = rest.length - 1;
-    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (fits(rest.slice(0, mid))) lo = mid; else hi = mid - 1; }
-    let cut = lo;
-    const head = rest.slice(0, lo);
-    const br = Math.max(head.lastIndexOf('\n'), head.lastIndexOf('。') + 1, head.lastIndexOf('」') + 1);
-    if (br > lo / 3) cut = br;
-    out.push(rest.slice(0, cut).replace(/\n+$/, ''));
-    rest = rest.slice(cut).replace(/^\n+/, '');
-  }
+  const who = p => { const x = p.match(/^([^「\n]{1,10})「/); return x ? x[1] : null; };
+  const chunks = []; let cur = [], spk = null;
+  t.split(/\n\n/).forEach(p => {
+    const w = who(p);
+    if (w && spk && w !== spk && cur.length) { chunks.push(cur.join('\n\n')); cur = []; spk = null; }
+    if (w) spk = w;
+    cur.push(p);
+  });
+  if (cur.length) chunks.push(cur.join('\n\n'));
+  const out = [];
+  chunks.forEach(c => {
+    let rest = c;
+    for (let guard = 0; rest && guard < 50; guard++) {
+      if (fits(rest)) { out.push(rest); break; }
+      let lo = 1, hi = rest.length - 1;
+      while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (fits(rest.slice(0, mid))) lo = mid; else hi = mid - 1; }
+      // 切れ目は、段落 → 文の終わり（。」）→ 読点 の順で探す。文の途中では切らない
+      const head = rest.slice(0, lo);
+      const at = [head.lastIndexOf('\n'), Math.max(head.lastIndexOf('。'), head.lastIndexOf('」'), head.lastIndexOf('？'), head.lastIndexOf('！')) + 1, head.lastIndexOf('、') + 1];
+      const cut = at.find(x => x > lo / 3) || lo;
+      out.push(rest.slice(0, cut).replace(/\n+$/, ''));
+      rest = rest.slice(cut).replace(/^\n+/, '');
+    }
+  });
   m.textContent = '';
   return out.length ? out : [t];
 }
@@ -640,7 +653,7 @@ function moveTo(id) {
   runAll(ch().onMove);
   renderScene();
   const r = resolve(loc().arrive, 'arrive:' + id);
-  if (r) { run(r.do); say(r.text); }
+  if (r) { run(r.do); say(r.text); if (r.card) addCard(r); }   // 着いたときの文でも証言カードを残せる
   after();
 }
 // 話した回数：talk:人物 は全章の合計（推理で選べる人に使う）、talkc:章:人物 はその章の回数（talked: 条件に使う）
@@ -672,9 +685,22 @@ function assistantHint(tmpl) {
   const heard = heardSet();
   // 同じ人の聞き残しを教えるのは、その章で1回だけ（2回目からはふだんのヒントに進む）
   const q = here().find(p => p !== AS() && hasNewTalk(p, heard) && !S.seq['ahint:' + S.chapter + ':' + p]);
-  if (!q) return null;
+  if (!q) return lookHint(heard);
   S.seq['ahint:' + S.chapter + ':' + q] = 1;
   return { text: fmt(tmpl || ch().assistantHint || D.assistantHint || '{name}さん、まだ何か知っていそうですよ。', { name: short(q) }) };
+}
+// lookHint（game.json）：この場所で、まだ読んでいない「調べる」の文がある物を教える（"optional": true の物は除く）。同じ物は章で1回だけ
+function lookHint(heard) {
+  const tmpl = ch().lookHint || D.lookHint;
+  if (!tmpl) return null;
+  const peek = v => Array.isArray(v) ? v.find(r => cond(r.if)) : (v && v.seq ? v.seq[0] : v);
+  const hit = objsHere().find(([o]) => {
+    const v = (ch().look || {})[o], r = peek(v);
+    return r && r.text && !(v.optional || r.optional) && !heard.has(r.text) && !S.seq['lhint:' + S.chapter + ':' + o];
+  });
+  if (!hit) return null;
+  S.seq['lhint:' + S.chapter + ':' + hit[0]] = 1;
+  return { text: fmt(tmpl, { name: objName(hit[1]) }) };
 }
 function talk(p) {
   const e = (ch().talk || {})[p], key = 'talk:' + p;
@@ -761,7 +787,7 @@ function accuse(p) {
 function playEvent(id) {
   const E = ch().events[id];
   if (SIM) { E.pages.forEach(t => say(t)); pending = {}; openBefore = openLocs(); run(E.do); return after(); }
-  if (E.bg || E.place) setScene(E.bg || bgOf(loc().bg), E.place || loc().name, ch().label || '現在地');
+  if (E.bg || E.place) setScene('bg' in E ? E.bg : bgOf(loc().bg), E.place || loc().name, ch().label || '現在地');   // "bg": null で絵なし（暗い画面）
   if (E.hush) snd.hush(typeof E.hush === 'number' ? E.hush : undefined);
   if ('bgm' in E) snd.bgm(E.bgm);   // null なら、そのイベントのあいだ曲を止める
   if ('amb' in E) snd.amb(E.amb);

@@ -1078,10 +1078,10 @@ def you_tenraku_ch1(b):
     click(pg, "移動", "客室"); advance(pg)
     assert snd()["amb"] == "amb_you_ship_night", snd()
     click(pg, "聞く", "蒼", "今日のこと"); advance(pg)
-    for o in ("窓", "小さな机", "救命胴衣"):
+    for o in ("窓", "小さな机"):
         click(pg, "調べる", o); advance(pg)
-    assert not state(pg)["f"].get("night")                   # 鞄がまだ
-    click(pg, "調べる", "鞄")
+    assert not state(pg)["f"].get("night")                   # 救命胴衣がまだ（鞄は港で見た中身と同じなので、見なくてよい）
+    click(pg, "調べる", "救命胴衣")
     pg.wait_for_function("window.__mg.state.f.night")
     for _ in range(3):
         if pg.locator("#cmd button", has_text="つぎへ").count():
@@ -1241,7 +1241,9 @@ def you_tenraku_ch5(b):
     advance(pg)
     if pg.locator("#card").is_visible(): pg.click("#card")
     if pg.locator("#modal .recap").count(): pg.click("#modal >> text=つづける")
-    assert "また事故で終わらせるんですか" in pg.evaluate("JSON.stringify(window.__mg.state)")   # 澄子の反発から入る
+    advance(pg)                                             # 玄関の場面
+    assert "また事故で終わらせるんですか" in pg.evaluate("JSON.stringify(window.__mg.state)")   # 玄関で澄子の反発から入り、茶の間へ
+    assert state(pg)["loc"] == "matsura"
     assert pg.evaluate("window.__mg.sound")["bgm"] == "you_memory"
     def do_all(acts):
         for x in acts:
@@ -1249,7 +1251,12 @@ def you_tenraku_ch5(b):
     do_all([("聞く", "澄子", "いまのこと"), ("聞く", "澄子", "お酒のこと"), ("聞く", "澄子", "写真のこと"), ("聞く", "澄子", "会社のこと"),
             ("聞く", "澄子", "検査の記録"), ("聞く", "蒼", "いまのこと"), ("調べる", "仏壇"), ("調べる", "壁の写真"), ("調べる", "陶器の瓶"), ("調べる", "こたつ")])
     assert "kazoku" in state(pg)["items"]
-    do_all([("移動", "ターミナル"), ("調べる", "梓からのメール"), ("聞く", "蒼", "いまのこと")])
+    do_all([("移動", "ターミナル")])                          # 着いたらメールが届く（調べなくても写真のカードが出る）
+    assert state(pg)["f"].get("l5_mail") and any(c.get("id") == "kan_photo" for c in state(pg)["cards"])
+    click(pg, "移動"); assert "松浦家" not in pg.inner_text("#cmd"); pg.locator("#cmd button", has_text="もどる").first.click()   # 一度出たら戻らない
+    do_all([("聞く", "蒼", "相談する")])
+    assert "待合の窓" in msg(pg) or "窓" in msg(pg)               # 調べ残しを教える
+    do_all([("調べる", "待合の窓"), ("聞く", "蒼", "いまのこと")])
     assert not state(pg)["f"].get("c5_end")
     contra(pg, "缶ビールが三本", "一口も飲まない"); advance(pg)
     pg.wait_for_function("window.__mg.state.f.c5_end")

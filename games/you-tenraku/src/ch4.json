@@ -5,6 +5,7 @@
   "nbLabel": "蒼のメモ",
   "nbTitle": "宮下蒼のメモ（三島さんのノートを借りて）",
   "assistant": null,
+  "lookHint": "（{name}を、まだ調べていない）",
   "thinkHint": "（{name}さんに、まだ聞いていないことがある）",
   "recap": "記念運航の夜、元運航部長の磯貝が「しらなみ」の甲板から落ちて死んだ。2018年に船員の松浦弘が落ちたのと、同じ右舷のいちばん後ろだった。会社は事故だと言い、整備主任の久保田は「23時ごろ、船が大きく揺れた。磯貝さんが手すりに寄りかかっていた」と話した。けれど司厨長は「皿ひとつ鳴らなかった」と言う。船の傾きは、航行ログに残っている。",
   "start": {
@@ -49,7 +50,7 @@
     "kinmu": {"text": "勤務記録の綴り。2018年11月24日の頁。当直前の健康チェックの欄に、手書きの数字が並んでいる。\n\n17:40　松浦弘　アルコール　0.00\n\n（…0.00）\n\n記事のコピーを、鞄から出した。「飲酒していた可能性がある」。赤い線と、「飲酒？」の赤い字。", "card": "勤務記録（2018年11月24日）：当直前17:40の検査で、松浦弘のアルコールは0.00", "cardId": "alcohol_000", "do": ["flag:l4_kinmu"]},
     "mokuroku": {"text": "机の上に、移管の目録がある。来月の移管・点検で引き継ぐ記録の一覧だ。\n\n「整備記録（2016〜2028）」「勤務記録（2016〜2028）」…。2018年の綴りも、ちゃんと入っている。", "do": ["flag:l4_mokuroku"]},
     "kagi": {"text": "壁のフックに、鍵が二本。札には何も書かれていない。\n\n（船長さんが預かってる、と言ってた鍵だ）", "do": ["flag:l4_kagi"]},
-    "dai": {"text": "作業台の上は、きのうと同じように片づいている。工具は、大きさの順に並んだままだ。", "do": ["flag:l4_dai"]}
+    "dai": {"text": "作業台の上は、きのうと同じように片づいている。工具は、大きさの順に並んだままだ。", "do": ["flag:l4_dai"], "optional": true}
   },
   "think": [
     {"if": "!flag:t4_sencho_kiroku", "hints": [
@@ -127,7 +128,7 @@
   ],
   "contradictWrong": "（…この二つは、ぶつかっていない）",
   "triggers": [
-    {"if": "here:engine && flag:t4_kubota_ima && flag:t4_kubota_yuube && flag:t4_kubota_yoshiki && flag:l4_dai && !flag:c4_end", "do": ["flag:c4_end", "event:denwa"]}
+    {"if": "here:engine && flag:t4_kubota_ima && flag:t4_kubota_yuube && flag:t4_kubota_yoshiki && !flag:c4_end", "do": ["flag:c4_end", "event:denwa"]}
   ],
   "events": {
     "denwa": {
