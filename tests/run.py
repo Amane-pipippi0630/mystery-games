@@ -1261,6 +1261,54 @@ def you_tenraku_ch6(b):
 
 
 @test
+def you_tenraku_ch7(b):
+    """転落の重心 第7章：船橋で漂流の逆算（落下時刻の問い。23時はミス）→整備区画で久保田の嘘を崩す→会議室で根岸の前の三つの矛盾→推理（ちがう人はミス）→対決の場面"""
+    pg = page(b, TEN + "?debug", cleared=["you-shomei"])
+    pg.select_option(".dbg-jump select", "ch7"); pg.click(".dbg-jump button")
+    pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch7' && document.getElementById('title').classList.contains('hide')", timeout=60000)
+    advance(pg)
+    if pg.locator("#card").is_visible(): pg.click("#card")
+    if pg.locator("#modal .recap").count(): pg.click("#modal >> text=つづける")
+    def do_all(acts):
+        for x in acts:
+            click(pg, *x); advance(pg)
+    do_all([("聞く", "白石", "いまのこと"), ("聞く", "白石", "記録のこと"), ("聞く", "堂島", "いまのこと"), ("聞く", "船長", "いまのこと"),
+            ("聞く", "船長", "記録のこと"), ("聞く", "蒼", "いまのこと"), ("調べる", "海図")])
+    assert not state(pg)["f"].get("c7_kensho_start")
+    click(pg, "聞く", "堂島", "回収のこと"); advance(pg)
+    assert not state(pg)["f"].get("c7_kensho_start")
+    click(pg, "調べる", "航跡の画面")                        # 検証の場面→問い
+    for _ in range(12):
+        if pg.locator("#cmd button", has_text="23時ごろ").count(): break
+        if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+        else: msg(pg)
+    miss0 = state(pg)["v"]["miss"]
+    pg.locator("#cmd button", has_text="23時ごろ").click(); advance(pg)
+    assert state(pg)["v"]["miss"] == miss0 + 1
+    pg.wait_for_selector("#cmd button:has-text('22時52分ごろ')", timeout=30000)
+    pg.locator("#cmd button", has_text="22時52分ごろ").click(); advance(pg)
+    assert state(pg)["f"].get("c7_hyoryu")
+    do_all([("移動", "整備区画"), ("聞く", "久保田", "いまのこと")])
+    contra(pg, "勘違い、だったかもしれません", "漂流の逆算"); advance(pg)
+    assert state(pg)["f"].get("contra_hyoryu7")
+    do_all([("移動", "会議室"), ("聞く", "根岸", "いまのこと"), ("聞く", "根岸", "ゆうべのこと")])
+    click(pg, "推理"); click(pg, "根岸"); assert "確かめなければ" in msg(pg); advance(pg)    # 三つそろうまでは名指しできない
+    contra(pg, "22時半に自室に戻って", "根岸常務が通路から"); advance(pg)
+    contra(pg, "根岸常務に頼まれて", "甲板に出たことを認めた"); advance(pg)
+    contra(pg, "手すりの上端は110センチ", "甲板に出たことを認めた"); advance(pg)
+    f = state(pg)["f"]
+    assert f.get("contra_taiji_heya") and f.get("contra_taiji_kubota") and f.get("contra_taiji_juushin"), f
+    miss0 = state(pg)["v"]["miss"]
+    click(pg, "推理"); click(pg, "久保田"); advance(pg)
+    assert state(pg)["v"]["miss"] == miss0 + 1
+    click(pg, "推理"); click(pg, "根岸"); advance(pg)
+    assert state(pg)["f"].get("accused")
+    ids = {c.get("id") for c in state(pg)["cards"] if c.get("c") == "ch7"}
+    assert ids == {"shiraishi_hyoryu", "kubota_jihaku", "negishi_kanpan"}, ids
+    return pg.errs
+
+
+@test
 def you_tenraku_show_all(b):
     """転落の重心：各章で場所にいる人には、その章までに手に入るもちもの全部の「見せる」反応がある（既定の文に落ちない）"""
     import json as J
