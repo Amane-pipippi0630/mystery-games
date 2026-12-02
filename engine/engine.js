@@ -109,7 +109,7 @@ function run(list) {
       case 'board': pending.board = a; break;
       case 'choice': pending.choice = a; break;
       case 'search': pending.search = a; break;
-      case 'doc': if (!S.docs) S.docs = []; if (!S.docs.includes(a)) { S.docs.push(a); toast('資料に追加：' + D.docs[a].title); snd.se('note'); } break;
+      case 'doc': if (!S.docs) S.docs = []; if (!S.docs.includes(a)) { S.docs.push(a); toast('資料に追加：' + D.docs[a].title); snd.se('note'); if (D.docView && !SIM) docQueue.push(a); } break;
       case 'card': { const k = a.indexOf(':'); addCard({ card: a.slice(k + 1) }, { p: a.slice(0, k) || null }); break; }
       default: throw new Error('不明な効果: ' + e);
     }
@@ -252,7 +252,25 @@ function btns(list, label, mode) {
 const nbLabel = () => (S && ch().nbLabel) || D.nbLabel || 'メモ';
 const nbB = () => [nbLabel(), () => openNotebook(), 'nb'];
 const back = ['もどる', () => main(), 'back'];
-const nextBtn = fn => btns([['つぎへ', () => { if (!nextPage()) fn(); }, 'primary']], null, 'one');   // 文の続きのページがあれば、先にそれを出す
+const nextBtn = fn => btns([['つぎへ', () => { if (!nextPage()) flushDocs(fn); }, 'primary']], null, 'one');
+// docView（game.json）：記録（docs）を手に入れたら、会話の文を読み終えたところで、文書を読む専用の画面を開く
+let docQueue = [];
+function flushDocs(cb) {
+  const d = docQueue.shift();
+  if (!d) return cb();
+  openDoc(d, () => flushDocs(cb));
+}
+function openDoc(id, onClose) {
+  const d = D.docs && D.docs[id];
+  if (!d) return onClose && onClose();
+  const v = document.createElement('div'); v.id = 'docview';
+  v.innerHTML = `<div class="paper"><div class="eyebrow">記録</div><h3>${esc(d.title)}</h3><div class="body">${esc(d.text)}</div></div>`;
+  const b = document.createElement('button'); b.className = 'big primary'; b.textContent = '閉じる';
+  b.onclick = () => { v.remove(); if (onClose) onClose(); };
+  v.appendChild(b);
+  document.body.appendChild(v);
+  snd.se('select');
+}   // 文の続きのページがあれば、先にそれを出す
 
 // ---------- 音 ----------
 // game.json の audio: {base, title, bgm, deduce, ending, step, amb: {場所id: 環境音}}。章は audio: {bgm, amb, hush, deduce}（deduce はその章の推理の曲）
@@ -556,6 +574,7 @@ function openFlow(cid = S.chapter) {
 // ---------- 行動 ----------
 function main() {
   if (S.done || SIM) return;
+  if (docQueue.length) return flushDocs(main);
   snd.deduce(false);
   const cmds = [['移動', moveMenu], ['聞く', askMenu], ['調べる', lookMenu], ['見せる', showMenu]];
   if (ch().think) cmds.push(['考える', think]);
@@ -1283,7 +1302,8 @@ function nbNotes(body) {
 // 資料：doc:id で増える。表や数字を見ながら推理するためのもの（game.json の docs: {id: {title, text}}）
 function nbDocs(body) {
   const ds = S.docs || [];
-  body.innerHTML = ds.length ? ds.map(k => `<div class="nb-entry doc"><div class="meta">${esc(D.docs[k].title)}</div><div class="txt">${esc(D.docs[k].text)}</div></div>`).join('') : '<p class="nb-empty">まだ資料はありません。</p>';
+  body.innerHTML = ds.length ? ds.map(k => `<div class="nb-entry doc" data-doc="${k}"><div class="meta">${esc(D.docs[k].title)}</div><div class="txt">${esc(D.docs[k].text)}</div></div>`).join('') : '<p class="nb-empty">まだ資料はありません。</p>';
+  if (D.docView) body.querySelectorAll('[data-doc]').forEach(e => e.onclick = () => openDoc(e.dataset.doc));
 }
 // もちものの説明：game.json の itemInfo: {id: "説明" | [{"if": "条件", "text": "説明"}, …]}（上から最初に合うもの。調べが進むと説明を変えられる）
 function itemInfo(i) {

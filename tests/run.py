@@ -54,6 +54,7 @@ def dismiss(pg):
 
 
 def click(pg, *names):
+    if pg.locator("#docview").count(): pg.click("#docview button")   # 記録の画面が開いていたら閉じる
     # 「手帳」「手帳を見る」は、記録を開くボタン（名前は章ごとに変わる）
     pick = lambda n: pg.locator("#cmd button.nb") if n in ("手帳", "手帳を見る") else pg.locator("#cmd button", has_text=n)
     for n in names:
@@ -80,6 +81,8 @@ def overlay(pg):
 def advance(pg):
     """「つぎへ」が出ているあいだ進める"""
     for _ in range(30):
+        if pg.locator("#docview").count():                   # 記録の画面（docView）は閉じて進む
+            pg.click("#docview button"); continue
         if overlay(pg) or not pg.locator("#cmd button", has_text="つぎへ").count():
             return
         pg.locator("#cmd button", has_text="つぎへ").first.click()
@@ -1032,6 +1035,31 @@ def fixed_layout(b):
     assert pg.locator("#msg").inner_text() != first and box() == h0
     advance(pg)
     assert tops()[0] == t0 and box() == h0
+    return pg.errs
+
+
+@test
+def doc_view(b):
+    """docView（転落の重心）：記録を手に入れると、会話の文を読み終えたところで記録を読む画面が開き、閉じると元に戻る。資料のタブからも開ける"""
+    pg = page(b, TEN + "?debug", cleared=["you-shomei"])
+    pg.select_option(".dbg-jump select", "ch4"); pg.click(".dbg-jump button")
+    pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch4' && document.getElementById('title').classList.contains('hide')", timeout=60000)
+    advance(pg)
+    if pg.locator("#card").is_visible(): pg.click("#card")
+    if pg.locator("#modal .recap").count(): pg.click("#modal >> text=つづける")
+    advance(pg)
+    pg.locator("#cmd button", has_text="聞く").click(); pg.locator("#cmd button", has_text="船長").click()
+    pg.locator("#cmd button", has_text="記録のこと").click()
+    assert "22:52" not in pg.evaluate("window.__mg.said")   # 数字は会話の枠ではなく記録の画面に
+    for _ in range(6):
+        if pg.locator("#docview").count(): break
+        pg.locator("#cmd button", has_text="つぎへ").click()
+    assert "22:52" in pg.inner_text("#docview") and "航行ログ" in pg.inner_text("#docview")
+    pg.click("#docview button")
+    assert not pg.locator("#docview").count() and "記録のこと" in pg.inner_text("#cmd")
+    pg.locator("#cmd button.nb").click(); pg.click("#nbook .nb-tabs >> text=資料")
+    pg.locator("#nbook [data-doc=log]").click()
+    assert "22:52" in pg.inner_text("#docview")
     return pg.errs
 
 
