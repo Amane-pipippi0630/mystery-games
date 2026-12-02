@@ -8,7 +8,8 @@
     "ch2",
     "ch3",
     "ch4",
-    "ch5"
+    "ch5",
+    "ch6"
   ],
   "requires": [{"id": "you-shomei", "title": "署名のない記事"}],
   "nbLabel": "現場ノート",
@@ -85,7 +86,8 @@
     "dojima": {"name": "海上保安部の堂島", "short": "堂島"},
     "shichu": {"name": "司厨長", "short": "司厨長"},
     "sumiko": {"name": "松浦澄子", "short": "澄子"},
-    "azusa": {"name": "篠原梓", "short": "梓"}
+    "azusa": {"name": "篠原梓", "short": "梓"},
+    "shiraishi": {"name": "白石澪", "short": "白石"}
   },
   "topics": {
     "ima": "いまのこと",

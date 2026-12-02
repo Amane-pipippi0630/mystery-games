@@ -1224,6 +1224,43 @@ def you_tenraku_ch5(b):
 
 
 @test
+def you_tenraku_ch6(b):
+    """転落の重心 第6章：白石が下山→甲板で手すり110cm・背丈168cm・波0.5mを集める→重心の検証（問いに答える。揺れで落ちる、はミス）→西田が22:45の目撃を話す→根岸の「部屋にいた」と照合"""
+    pg = page(b, TEN + "?debug", cleared=["you-shomei"])
+    pg.select_option(".dbg-jump select", "ch6"); pg.click(".dbg-jump button")
+    pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch6' && document.getElementById('title').classList.contains('hide')", timeout=60000)
+    advance(pg)
+    if pg.locator("#card").is_visible(): pg.click("#card")
+    if pg.locator("#modal .recap").count(): pg.click("#modal >> text=つづける")
+    def do_all(acts):
+        for x in acts:
+            click(pg, *x); advance(pg)
+    do_all([("聞く", "白石", "いまのこと"), ("聞く", "白石", "記録のこと"), ("聞く", "蒼", "いまのこと"), ("調べる", "ザック"), ("移動", "甲板")])
+    do_all([("聞く", "堂島", "いまのこと"), ("聞く", "堂島", "記録のこと"), ("聞く", "堂島", "会社の見解"), ("聞く", "白石", "手すりのこと"),
+            ("調べる", "手すり"), ("調べる", "支柱の根元")])
+    assert not state(pg)["f"].get("c6_kensho_start")
+    click(pg, "調べる", "海")                                 # 検証の場面→問い
+    for _ in range(12):
+        if pg.locator("#cmd button", has_text="揺れた拍子なら").count(): break
+        if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+        else: msg(pg)
+    pg.wait_for_selector("#cmd button:has-text('揺れた拍子なら')", timeout=30000)
+    miss0 = state(pg)["v"]["miss"]
+    pg.locator("#cmd button", has_text="揺れた拍子なら").click(); advance(pg)
+    assert state(pg)["v"]["miss"] == miss0 + 1
+    pg.wait_for_selector("#cmd button:has-text('持ち上げられないかぎり')", timeout=30000)
+    pg.locator("#cmd button", has_text="持ち上げられないかぎり").click(); advance(pg)
+    assert state(pg)["f"].get("c6_kensho")
+    do_all([("聞く", "西田", "いまのこと"), ("聞く", "西田", "ゆうべのこと")])
+    assert not state(pg)["f"].get("c6_end")
+    contra(pg, "22時半に自室に戻って", "根岸常務が通路から"); advance(pg)
+    pg.wait_for_function("window.__mg.state.f.c6_end")
+    ids = {c.get("id") for c in state(pg)["cards"] if c.get("c") == "ch6"}
+    assert ids == {"dojima_kenshi", "shiraishi_kensho", "nishida_mokugeki", "yo_heya"}, ids
+    return pg.errs
+
+
+@test
 def you_tenraku_show_all(b):
     """転落の重心：各章で場所にいる人には、その章までに手に入るもちもの全部の「見せる」反応がある（既定の文に落ちない）"""
     import json as J
