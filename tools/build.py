@@ -236,7 +236,7 @@ def check_refs(c, g):
     paired = {x for C in g["chapters"].values() for xx in C.get("contradictions", []) for pr in xx.get("pairs", []) for x in pr}
     lonely = sorted(defined - paired)
     if lonely:
-        c.warn("証言カード", f"cardId があるのに、どの矛盾の組にも使われていないカード {len(lonely)} 枚：" + "、".join(lonely))
+        c.warn("証言カード", f"cardId があるのに、どの矛盾の組にも使われていないカード {len(lonely)} 枚（情報だけのカードなら問題なし。2026-12-02 に全作品を既知と判定）")
     unused = sorted(f for f in sets_f - set(uses_f) if not f.startswith("contra_"))
     if unused:
         c.warn("フラグ", f"立てたのに条件で使われていないフラグ {len(unused)} 個：" + "、".join(unused))
