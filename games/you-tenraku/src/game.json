@@ -10,7 +10,8 @@
     "ch4",
     "ch5",
     "ch6",
-    "ch7"
+    "ch7",
+    "ch8"
   ],
   "requires": [{"id": "you-shomei", "title": "署名のない記事"}],
   "nbLabel": "現場ノート",
@@ -115,18 +116,96 @@
   "assistant": "ao",
   "hintTopic": "hint",
   "assistantHint": "蒼「三島さん、{name}さん、まだ何か話してくれそうですよ」",
-  "audio": {"base": "../../audio/", "credit": "音楽：OpenTracks（旧DOVA-SYNDROME）。音源の抜き出し・転用・再配布は禁止です。", "title": "you_title", "bgm": "you_daily", "deduce": "common_deduce", "ending": "you_ending", "step": "wood", "amb": {"minato": "amb_harbor_winter", "deck": "amb_you_sea", "dining": "amb_you_sea", "cabin": "amb_you_ship_night", "engine": "amb_room", "bridge": "amb_harbor_winter", "jimusho": "amb_room", "matsura": "amb_room", "office": "amb_room"}},
+  "audio": {"base": "../../audio/", "credit": "音楽：OpenTracks（旧DOVA-SYNDROME）。音源の抜き出し・転用・再配布は禁止です。", "title": "you_title", "bgm": "you_daily", "deduce": "common_deduce", "ending": "you_ending", "step": "wood", "amb": {"minato": "amb_harbor_winter", "deck": "amb_you_sea", "dining": "amb_you_sea", "cabin": "amb_you_ship_night", "engine": "amb_room", "bridge": "amb_harbor_winter", "jimusho": "amb_room", "matsura": "amb_room", "office": "amb_room", "kishi": "amb_harbor_winter"}},
   "endings": {
-    "wip": {
+    "end_a": {
       "bg": "you-minato",
-      "place": "湊浜港・ターミナル",
-      "small": "夕方",
-      "clear": false,
-      "finalPlace": "～ つづく ～",
+      "place": "湊浜港",
+      "small": "最後の航海の朝",
+      "finalPlace": "～ 転落の重心 完 ～",
       "finalSmall": "陽の名で　第二作",
-      "result": "ここまで遊んでくれて、ありがとう。\n\nプレイ時間：{time}\n行動回数：{turns}\n\nつづきは、制作中です。",
+      "clear": true,
+      "ranks": [
+        {
+          "if": "var:miss==0 && var:hints<=10",
+          "label": "敏腕記者"
+        },
+        {
+          "if": "var:miss<=2",
+          "label": "粘り強い記者"
+        },
+        {
+          "label": "がんばった記者"
+        }
+      ],
+      "result": "～ 転落の重心 完 ～\n\nプレイ時間：{time}\n行動回数：{turns}\n蒼への相談：{hints}回\nまちがえた回数：{miss}回\n評価：{rank}\n\n遊んでくれてありがとう！\n第三作『最後の訂正』は、制作中です。",
       "pages": [
-        "つづきは、制作中です。"
+        "翌朝。もやい綱がほどかれて、「しらなみ」は、客を乗せないまま、最後の航海に出ていった。",
+        "『月刊 現場』の連載「訂正」第2回は、松浦弘という名前で始まった。",
+        "岸壁で、澄子と司厨長が、船が見えなくなるまで並んで立っていた。",
+        "鞄の中に、三枚の紙がある。どれにも、送り主の名前はない。\n\n「この記事は、間違っている」",
+        "三枚目の記事の町を、陽は知っている。汐見。…篠原克己が、最後に記事を書いた町だ。",
+        "陽は、その一行の続きを書くために、汐見へ向かった。"
+      ]
+    },
+    "end_b": {
+      "bg": "you-minato",
+      "place": "湊浜港",
+      "small": "最後の航海の朝",
+      "finalPlace": "～ 転落の重心 完 ～",
+      "finalSmall": "陽の名で　第二作",
+      "clear": true,
+      "ranks": [
+        {
+          "if": "var:miss==0 && var:hints<=10",
+          "label": "敏腕記者"
+        },
+        {
+          "if": "var:miss<=2",
+          "label": "粘り強い記者"
+        },
+        {
+          "label": "がんばった記者"
+        }
+      ],
+      "result": "～ 転落の重心 完 ～\n\nプレイ時間：{time}\n行動回数：{turns}\n蒼への相談：{hints}回\nまちがえた回数：{miss}回\n評価：{rank}\n\n遊んでくれてありがとう！\n第三作『最後の訂正』は、制作中です。",
+      "pages": [
+        "翌朝。もやい綱がほどかれて、「しらなみ」は、客を乗せないまま、最後の航海に出ていった。",
+        "『月刊 現場』の連載「訂正」第2回は、記者の取材メモの、一つの疑問符の話で始まった。",
+        "岸壁で、澄子と司厨長が、船が見えなくなるまで並んで立っていた。",
+        "鞄の中に、三枚の紙がある。どれにも、送り主の名前はない。\n\n「この記事は、間違っている」",
+        "三枚目の記事の町を、陽は知っている。汐見。…篠原克己が、最後に記事を書いた町だ。",
+        "陽は、その一行の続きを書くために、汐見へ向かった。"
+      ]
+    },
+    "end_c": {
+      "bg": "you-minato",
+      "place": "湊浜港",
+      "small": "最後の航海の朝",
+      "finalPlace": "～ 転落の重心 完 ～",
+      "finalSmall": "陽の名で　第二作",
+      "clear": true,
+      "ranks": [
+        {
+          "if": "var:miss==0 && var:hints<=10",
+          "label": "敏腕記者"
+        },
+        {
+          "if": "var:miss<=2",
+          "label": "粘り強い記者"
+        },
+        {
+          "label": "がんばった記者"
+        }
+      ],
+      "result": "～ 転落の重心 完 ～\n\nプレイ時間：{time}\n行動回数：{turns}\n蒼への相談：{hints}回\nまちがえた回数：{miss}回\n評価：{rank}\n\n遊んでくれてありがとう！\n第三作『最後の訂正』は、制作中です。",
+      "pages": [
+        "翌朝。もやい綱がほどかれて、「しらなみ」は、客を乗せないまま、最後の航海に出ていった。",
+        "『月刊 現場』の連載「訂正」第2回は、隠す側と確かめない側の話で終わった。",
+        "岸壁で、澄子と司厨長が、船が見えなくなるまで並んで立っていた。",
+        "鞄の中に、三枚の紙がある。どれにも、送り主の名前はない。\n\n「この記事は、間違っている」",
+        "三枚目の記事の町を、陽は知っている。汐見。…篠原克己が、最後に記事を書いた町だ。",
+        "陽は、その一行の続きを書くために、汐見へ向かった。"
       ]
     }
   }

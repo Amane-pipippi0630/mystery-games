@@ -1309,6 +1309,50 @@ def you_tenraku_ch7(b):
 
 
 @test
+def you_tenraku_ch8(b):
+    """転落の重心 第8章：ターミナル→松浦家（社長と久保田の謝罪。写真を返す）→岸壁（司厨長が澄子に沈黙を謝る）→柏木と訂正記事の軸→ターミナルで3枚目の切り抜き（汐見・2023年）→エンディング"""
+    pg = page(b, TEN + "?debug", cleared=["you-shomei"])
+    pg.select_option(".dbg-jump select", "ch8"); pg.click(".dbg-jump button")
+    pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch8' && document.getElementById('title').classList.contains('hide')", timeout=60000)
+    advance(pg)
+    if pg.locator("#card").is_visible(): pg.click("#card")
+    if pg.locator("#modal .recap").count(): pg.click("#modal >> text=つづける")
+    def do_all(acts):
+        for x in acts:
+            click(pg, *x); advance(pg)
+    do_all([("聞く", "堂島", "いまのこと"), ("聞く", "堂島", "会社のこと"), ("聞く", "白石", "いまのこと"), ("聞く", "蒼", "いまのこと"),
+            ("調べる", "掲示板")])
+    assert not state(pg)["f"].get("c8_minato")
+    do_all([("調べる", "「しらなみ」")])
+    assert state(pg)["f"].get("c8_minato")
+    do_all([("移動", "松浦家"), ("聞く", "澄子", "いまのこと"), ("聞く", "久保田", "いまのこと"), ("聞く", "久保田", "記録のこと"), ("調べる", "陶器の瓶")])
+    if "kazoku" in state(pg)["items"]:
+        click(pg, "見せる", "家族写真", "澄子"); advance(pg)
+        assert "kazoku" not in state(pg)["items"]
+    do_all([("移動", "岸壁"), ("調べる", "スマホ")])
+    assert not state(pg)["f"].get("j1")
+    do_all([("聞く", "司厨長", "いまのこと"), ("聞く", "澄子", "今日のこと"), ("調べる", "もやい綱")])
+    click(pg, "調べる", "スマホ")
+    for _ in range(12):
+        if pg.locator("#cmd button", has_text="松浦弘さんの名誉").count(): break
+        if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+        else: msg(pg)
+    pg.locator("#cmd button", has_text="松浦弘さんの名誉").click(); advance(pg)
+    assert state(pg)["f"].get("jiku_done")
+    click(pg, "移動", "ターミナル")
+    for _ in range(40):
+        if pg.locator("#cmd button", has_text="作品選択へ").count(): break
+        if pg.locator("#card").is_visible(): pg.click("#card"); continue
+        click(pg, "つぎへ")
+    m = msg(pg)
+    assert "転落の重心 完" in m and "最後の訂正" in m, m
+    assert state(pg)["f"].get("letter3_seen") and "you-tenraku" in pg.evaluate("JSON.parse(localStorage.getItem('mg:cleared'))")
+    ids = {c.get("id") for c in state(pg)["cards"] if c.get("c") == "ch8"}
+    assert ids == {"kaisha_mitomeru", "kubota_shazai"}, ids
+    return pg.errs
+
+
+@test
 def you_tenraku_show_all(b):
     """転落の重心：各章で場所にいる人には、その章までに手に入るもちもの全部の「見せる」反応がある（既定の文に落ちない）"""
     import json as J
