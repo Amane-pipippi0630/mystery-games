@@ -1039,6 +1039,34 @@ def fixed_layout(b):
 
 
 @test
+def scenario_check(b):
+    """シナリオの点検（第2段）：立てていないフラグ・set していない変数を条件で使うとエラー、形の合わない JSON もエラー。今ある全作品はエラーなし"""
+    import subprocess, shutil, tempfile, json as J
+    chk = lambda g: subprocess.run(["python3", str(ROOT / "tools/build.py"), str(g), "--check"], capture_output=True, text=True)
+    for g in sorted((ROOT / "games").iterdir()):
+        if (g / "src/game.json").exists():
+            r = chk(g)
+            assert r.returncode == 0 and "エラー" not in r.stdout, (g.name, r.stdout[-800:])
+    with tempfile.TemporaryDirectory() as d:
+        t = Path(d) / "mini"
+        shutil.copytree(ROOT / "tests/fixtures/mini", t)
+        gj = J.loads((t / "src/game.json").read_text(encoding="utf-8"))
+        cid = gj["chapters"][0]
+        cf = t / f"src/{cid}.json"
+        C = J.loads(cf.read_text(encoding="utf-8"))
+        L = next(iter(C["locations"].values()))
+        L["unlock"] = "flag:never_set_anywhere && var:nobody_counts > 1"
+        cf.write_text(J.dumps(C, ensure_ascii=False), encoding="utf-8")
+        r = chk(t)
+        assert r.returncode != 0 and "never_set_anywhere" in r.stdout and "nobody_counts" in r.stdout, r.stdout[-800:]
+        C["start"] = "まちがった形"
+        cf.write_text(J.dumps(C, ensure_ascii=False), encoding="utf-8")
+        r = chk(t)
+        assert r.returncode != 0 and "形が合いません" in r.stdout, r.stdout[-800:]
+    return []
+
+
+@test
 def doc_view(b):
     """docView（転落の重心）：記録を手に入れると、会話の文を読み終えたところで記録を読む画面が開き、閉じると元に戻る。資料のタブからも開ける"""
     pg = page(b, TEN + "?debug", cleared=["you-shomei"])

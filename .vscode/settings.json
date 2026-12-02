@@ -1,0 +1,7 @@
+{
+  "json.schemas": [
+    { "fileMatch": ["games/*/src/game.json", "tests/fixtures/*/src/game.json"], "url": "./schemas/game.schema.json" },
+    { "fileMatch": ["games/*/src/ch*.json", "tests/fixtures/*/src/ch*.json"], "url": "./schemas/chapter.schema.json" },
+    { "fileMatch": ["hub/hub.json"], "url": "./schemas/hub.schema.json" }
+  ]
+}

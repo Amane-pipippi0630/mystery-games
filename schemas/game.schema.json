@@ -1,0 +1,98 @@
+{
+  "$ref": "#/definitions/Game",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Game": {
+      "description": "games/<id>/src/game.json（組み立て前）。chapters は章の id の並び（中身は ch*.json）。assets は組み立てで足される",
+      "properties": {
+        "audio": {},
+        "chapters": {
+          "description": "章の id を遊ぶ順に（games/<id>/src/<章id>.json）",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "docView": {
+          "type": "boolean"
+        },
+        "docs": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "text"
+            ],
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "endings": {
+          "type": "object"
+        },
+        "fixedLayout": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "items": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "lookHint": {
+          "type": "string"
+        },
+        "people": {
+          "additionalProperties": {
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "short": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "start": {
+          "type": "string"
+        },
+        "talkPause": {
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string"
+        },
+        "topics": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "chapters",
+        "id",
+        "people",
+        "start"
+      ],
+      "type": "object"
+    }
+  }
+}

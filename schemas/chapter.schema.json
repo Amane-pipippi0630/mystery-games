@@ -1,0 +1,610 @@
+{
+  "$ref": "#/definitions/Chapter",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Chapter": {
+      "properties": {
+        "accuse": {},
+        "choices": {
+          "type": "object"
+        },
+        "contradictions": {
+          "items": {},
+          "type": "array"
+        },
+        "events": {
+          "additionalProperties": {
+            "properties": {
+              "amb": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "bg": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "bgm": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "bgmKeep": {
+                "type": "boolean"
+              },
+              "do": {
+                "items": {
+                  "description": "効果（例 \"flag:a\"・\"give:item\"・\"event:x\"）",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "hush": {
+                "type": [
+                  "boolean",
+                  "number"
+                ]
+              },
+              "pages": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "place": {
+                "type": "string"
+              },
+              "small": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "pages"
+            ],
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "locations": {
+          "additionalProperties": {
+            "properties": {
+              "arrive": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "description": "返事や調べる・着いたときの文の1つ分",
+                    "properties": {
+                      "card": {
+                        "type": [
+                          "string",
+                          "boolean"
+                        ]
+                      },
+                      "cardId": {
+                        "type": "string"
+                      },
+                      "do": {
+                        "items": {
+                          "description": "効果（例 \"flag:a\"・\"give:item\"・\"event:x\"）",
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "hints": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "if": {
+                        "description": "条件式（例 \"flag:a && !here:deck\"）。空や省略は「いつでも」",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "note": {
+                        "type": "string"
+                      },
+                      "optional": {
+                        "type": "boolean"
+                      },
+                      "seq": {
+                        "items": {
+                          "$ref": "#/definitions/interface-1531667082-290-524-1531667082-0-3826360690050"
+                        },
+                        "type": "array"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "items": {
+                      "description": "返事や調べる・着いたときの文の1つ分",
+                      "properties": {
+                        "card": {
+                          "type": [
+                            "string",
+                            "boolean"
+                          ]
+                        },
+                        "cardId": {
+                          "type": "string"
+                        },
+                        "do": {
+                          "items": {
+                            "description": "効果（例 \"flag:a\"・\"give:item\"・\"event:x\"）",
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "hints": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "if": {
+                          "description": "条件式（例 \"flag:a && !here:deck\"）。空や省略は「いつでも」",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "note": {
+                          "type": "string"
+                        },
+                        "optional": {
+                          "type": "boolean"
+                        },
+                        "seq": {
+                          "items": {
+                            "$ref": "#/definitions/interface-1531667082-290-524-1531667082-0-3826360690050"
+                          },
+                          "type": "array"
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                ],
+                "description": "ルールは1つ、条件つきの並び、順番に出す seq、のどれか"
+              },
+              "bg": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "type": "string"
+                        },
+                        "if": {
+                          "description": "条件式（例 \"flag:a && !here:deck\"）。空や省略は「いつでも」",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "bg"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "objs": {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "if": {
+                          "description": "条件式（例 \"flag:a && !here:deck\"）。空や省略は「いつでも」",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              "people": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "if": {
+                          "description": "条件式（例 \"flag:a && !here:deck\"）。空や省略は「いつでも」",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "unlock": {
+                "description": "条件式（例 \"flag:a && !here:deck\"）。空や省略は「いつでも」",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "look": {
+          "type": "object"
+        },
+        "onMove": {
+          "items": {
+            "description": "返事や調べる・着いたときの文の1つ分",
+            "properties": {
+              "card": {
+                "type": [
+                  "string",
+                  "boolean"
+                ]
+              },
+              "cardId": {
+                "type": "string"
+              },
+              "do": {
+                "items": {
+                  "description": "効果（例 \"flag:a\"・\"give:item\"・\"event:x\"）",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "hints": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "if": {
+                "description": "条件式（例 \"flag:a && !here:deck\"）。空や省略は「いつでも」",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "note": {
+                "type": "string"
+              },
+              "optional": {
+                "type": "boolean"
+              },
+              "seq": {
+                "items": {
+                  "$ref": "#/definitions/interface-1531667082-290-524-1531667082-0-3826360690050"
+                },
+                "type": "array"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "show": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "description": "返事や調べる・着いたときの文の1つ分",
+                  "properties": {
+                    "card": {
+                      "type": [
+                        "string",
+                        "boolean"
+                      ]
+                    },
+                    "cardId": {
+                      "type": "string"
+                    },
+                    "do": {
+                      "items": {
+                        "description": "効果（例 \"flag:a\"・\"give:item\"・\"event:x\"）",
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "hints": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "if": {
+                      "description": "条件式（例 \"flag:a && !here:deck\"）。空や省略は「いつでも」",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "note": {
+                      "type": "string"
+                    },
+                    "optional": {
+                      "type": "boolean"
+                    },
+                    "seq": {
+                      "items": {
+                        "$ref": "#/definitions/interface-1531667082-290-524-1531667082-0-3826360690050"
+                      },
+                      "type": "array"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                {
+                  "items": {
+                    "description": "返事や調べる・着いたときの文の1つ分",
+                    "properties": {
+                      "card": {
+                        "type": [
+                          "string",
+                          "boolean"
+                        ]
+                      },
+                      "cardId": {
+                        "type": "string"
+                      },
+                      "do": {
+                        "items": {
+                          "description": "効果（例 \"flag:a\"・\"give:item\"・\"event:x\"）",
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "hints": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "if": {
+                        "description": "条件式（例 \"flag:a && !here:deck\"）。空や省略は「いつでも」",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "note": {
+                        "type": "string"
+                      },
+                      "optional": {
+                        "type": "boolean"
+                      },
+                      "seq": {
+                        "items": {
+                          "$ref": "#/definitions/interface-1531667082-290-524-1531667082-0-3826360690050"
+                        },
+                        "type": "array"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              ],
+              "description": "ルールは1つ、条件つきの並び、順番に出す seq、のどれか"
+            },
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "start": {
+          "additionalProperties": false,
+          "properties": {
+            "do": {
+              "items": {
+                "description": "効果（例 \"flag:a\"・\"give:item\"・\"event:x\"）",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "loc": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "loc"
+          ],
+          "type": "object"
+        },
+        "talk": {
+          "type": "object"
+        },
+        "think": {},
+        "title": {
+          "type": "string"
+        },
+        "triggers": {
+          "items": {
+            "description": "返事や調べる・着いたときの文の1つ分",
+            "properties": {
+              "card": {
+                "type": [
+                  "string",
+                  "boolean"
+                ]
+              },
+              "cardId": {
+                "type": "string"
+              },
+              "do": {
+                "items": {
+                  "description": "効果（例 \"flag:a\"・\"give:item\"・\"event:x\"）",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "hints": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "if": {
+                "description": "条件式（例 \"flag:a && !here:deck\"）。空や省略は「いつでも」",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "note": {
+                "type": "string"
+              },
+              "optional": {
+                "type": "boolean"
+              },
+              "seq": {
+                "items": {
+                  "$ref": "#/definitions/interface-1531667082-290-524-1531667082-0-3826360690050"
+                },
+                "type": "array"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "start",
+        "locations"
+      ],
+      "type": "object"
+    },
+    "interface-1531667082-290-524-1531667082-0-3826360690050": {
+      "description": "返事や調べる・着いたときの文の1つ分",
+      "properties": {
+        "card": {
+          "type": [
+            "string",
+            "boolean"
+          ]
+        },
+        "cardId": {
+          "type": "string"
+        },
+        "do": {
+          "items": {
+            "description": "効果（例 \"flag:a\"・\"give:item\"・\"event:x\"）",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "hints": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "if": {
+          "description": "条件式（例 \"flag:a && !here:deck\"）。空や省略は「いつでも」",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "seq": {
+          "items": {
+            "$ref": "#/definitions/interface-1531667082-290-524-1531667082-0-3826360690050"
+          },
+          "type": "array"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  }
+}
