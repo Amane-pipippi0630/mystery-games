@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>第3作『最後の訂正』トリック逆算マップ（図解版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#f5f0e3;
+    --paper-2:#efe8d6;
+    --card:#fbf8ef;
+    --ink:#23272e;
+    --ink-soft:#4c4a42;
+    --navy:#1d2f52;
+    --navy-deep:#14233f;
+    --navy-soft:#33507e;
+    --line:#8d99ad;
+    --line-strong:#1d2f52;
+    --red:#b03327;
+    --red-bg:#f9ece8;
+    --chip-bg:#e9e2cd;
+    --hit-bg:#eef1f7;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#151a22;
+      --paper-2:#1a2029;
+      --card:#1e2530;
+      --ink:#e9e4d4;
+      --ink-soft:#b9b4a4;
+      --navy:#a9c0e4;
+      --navy-deep:#d7e3f5;
+      --navy-soft:#7e9ccb;
+      --line:#5b6a80;
+      --line-strong:#a9c0e4;
+      --red:#e07a6c;
+      --red-bg:#33201d;
+      --chip-bg:#2a3038;
+      --hit-bg:#232e40;
+    }
+  }
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    font-size:15px;
+    line-height:1.65;
+  }
+  button{ min-height:36px; font-family:inherit; }
+  .wrap{ max-width:1060px; margin:0 auto; padding:20px 16px 56px; }
+
+  /* ---------- header ---------- */
+  header.top{ border-bottom:2px solid var(--line-strong); padding-bottom:14px; }
+  .kicker{
+    font-size:12px; letter-spacing:.22em; font-weight:700; color:var(--navy-soft);
+    margin:0 0 6px;
+  }
+  h1{
+    font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+    font-size:clamp(24px,5.4vw,38px); font-weight:800; line-height:1.3; margin:0 0 8px; color:var(--navy-deep);
+  }
+  h1 .accent{ color:var(--navy-deep); text-decoration:underline; text-decoration-color:var(--line-strong); text-underline-offset:6px; }
+  .lead{ margin:0; color:var(--ink-soft); max-width:46em; }
+  .howto{
+    margin-top:12px; border:1px solid var(--line); background:var(--card);
+    padding:10px 14px; font-size:13.5px;
+  }
+  .howto b{ color:var(--navy-deep); }
+
+  /* ---------- legend ---------- */
+  .legend{
+    display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center;
+    margin:14px 0 0; font-size:12.5px; color:var(--ink-soft);
+  }
+  .legend .sample{
+    display:inline-block; vertical-align:-3px; width:26px; height:15px; margin-right:6px;
+    border:1.5px solid var(--line-strong); background:var(--card);
+  }
+  .sample.act{ border-radius:8px; }
+  .sample.rec{ border-radius:2px; }
+  .sample.con{ background:var(--navy); border-color:var(--navy); border-radius:8px; }
+  @media (prefers-color-scheme: dark){ .sample.con{ background:#33507e; border-color:#33507e; } }
+  .sample.dec{ border-color:var(--red); border-width:2px; border-radius:2px; }
+
+  /* ---------- controls ---------- */
+  .controls{
+    position:sticky; top:0; z-index:20;
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+    padding:10px 0 8px; margin-top:16px;
+  }
+  .controls .rowline{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .controls .lbl{ font-size:12px; font-weight:700; letter-spacing:.12em; color:var(--navy-soft); margin-right:2px; }
+  .fbtn{
+    appearance:none; border:1px solid var(--line-strong); background:var(--card); color:var(--ink);
+    border-radius:999px; padding:4px 13px; font-size:13px; font-weight:700; cursor:pointer; min-height:36px;
+  }
+  .fbtn:hover{ background:var(--paper-2); }
+  .fbtn[aria-pressed="true"]{ background:var(--navy); border-color:var(--navy); color:#f5f0e3; }
+  @media (prefers-color-scheme: dark){ .fbtn[aria-pressed="true"]{ background:#33507e; border-color:#33507e; color:#fff; } }
+  .togglebtn{
+    appearance:none; border:1px solid var(--line-strong); background:var(--card); color:var(--ink);
+    border-radius:4px; padding:4px 14px; font-size:13px; font-weight:700; cursor:pointer; min-height:36px;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .togglebtn .dot{ width:10px; height:10px; border-radius:50%; border:1.5px solid var(--line-strong); background:transparent; }
+  .togglebtn[aria-pressed="true"] .dot{ background:var(--navy); border-color:var(--navy); }
+  .fcount{ font-size:12.5px; color:var(--ink-soft); margin:6px 0 0; min-height:1.4em; }
+  .fcount b{ color:var(--navy-deep); }
+
+  /* ---------- chain sections ---------- */
+  section.chain{ margin-top:38px; }
+  .chain-head{ display:flex; align-items:baseline; gap:12px; border-bottom:2px solid var(--line-strong); padding-bottom:6px; flex-wrap:wrap; }
+  .chain-head .letter{
+    font-family:"Shippori Mincho",serif; font-weight:800; font-size:30px; color:var(--navy-deep); line-height:1;
+  }
+  .chain-head h2{
+    font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+    font-size:clamp(19px,4vw,25px); font-weight:800; margin:0; color:var(--navy-deep);
+  }
+  .chain-head .years{ font-size:12.5px; color:var(--ink-soft); font-weight:700; letter-spacing:.08em; }
+  .chain-sub{ margin:8px 0 0; color:var(--ink-soft); font-size:13.5px; max-width:48em; }
+
+  .flow{ margin-top:6px; }
+
+  /* conclusion */
+  .conclusion{
+    max-width:640px; margin:18px auto 0; text-align:center;
+    background:var(--navy); color:#f7f3e7; border:2px solid var(--navy);
+    border-radius:16px; padding:14px 18px 12px;
+  }
+  @media (prefers-color-scheme: dark){ .conclusion{ background:#33507e; border-color:#33507e; color:#fff; } }
+  .conclusion .clabel{ font-size:11px; letter-spacing:.3em; font-weight:700; opacity:.75; margin:0 0 2px; }
+  .conclusion .ctext{
+    font-family:"Shippori Mincho",serif; font-weight:800; font-size:clamp(17px,3.6vw,21px); line-height:1.5; margin:0;
+  }
+  .conclusion .cdetail{ font-size:12.5px; opacity:.85; margin:4px 0 0; }
+  body.hide-details .conclusion .cdetail{ display:none; }
+
+  /* vertical stem with upward arrow */
+  .stem{ position:relative; height:30px; }
+  .stem::before{
+    content:""; position:absolute; left:50%; top:6px; bottom:0; width:1px; background:var(--line-strong);
+  }
+  .stem::after{
+    content:""; position:absolute; left:50%; top:0; transform:translateX(-50%);
+    border-left:5px solid transparent; border-right:5px solid transparent;
+    border-bottom:7px solid var(--line-strong);
+  }
+  .stem .stemlabel{
+    position:absolute; left:calc(50% + 10px); top:50%; transform:translateY(-50%);
+    font-size:11px; color:var(--ink-soft); letter-spacing:.06em; white-space:nowrap;
+  }
+
+  .layer-label{
+    text-align:center; margin:2px 0 10px;
+  }
+  .layer-label span{
+    display:inline-block; font-size:12px; font-weight:900; letter-spacing:.18em; color:var(--navy-deep);
+    border-top:1px solid var(--line-strong); border-bottom:1px solid var(--line-strong);
+    padding:2px 14px; background:var(--paper);
+  }
+
+  /* node rows with orthogonal bus */
+  .row{ display:grid; gap:14px; position:relative; padding-top:16px; }
+  .row.c1{ grid-template-columns:minmax(0,560px); justify-content:center; }
+  .row.c2{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .row.c3{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .row::before{
+    content:""; position:absolute; top:0; height:1px; background:var(--line-strong);
+  }
+  .row.c2::before{ left:25%; right:25%; }
+  .row.c3::before{ left:16.7%; right:16.7%; }
+  .row.c1::before{ display:none; }
+  .row .cell{ position:relative; }
+  .row.c2 .cell::before, .row.c3 .cell::before{
+    content:""; position:absolute; left:50%; top:-16px; width:1px; height:16px; background:var(--line-strong);
+  }
+  .row.c2 .cell::after, .row.c3 .cell::after{
+    content:""; position:absolute; left:50%; top:-16px; transform:translateX(-50%);
+    border-left:4px solid transparent; border-right:4px solid transparent;
+    border-bottom:6px solid var(--line-strong);
+  }
+  @media (max-width:680px){
+    .row.c2, .row.c3{ grid-template-columns:minmax(0,1fr); }
+    .row.c2::before, .row.c3::before{ display:none; }
+    .row.c2 .cell::before, .row.c3 .cell::before{ left:50%; }
+  }
+
+  /* nodes */
+  .node{
+    background:var(--card); border:1.5px solid var(--line-strong);
+    padding:11px 13px 10px; height:100%;
+    transition:opacity .25s ease, background .25s ease;
+  }
+  .node.act{ border-radius:14px; }
+  .node.rec{ border-radius:3px; }
+  .node .nhead{ display:flex; align-items:flex-start; gap:8px; }
+  .node h3{
+    font-size:15px; font-weight:900; line-height:1.45; margin:0; color:var(--navy-deep); flex:1;
+  }
+  .node .detail{ font-size:13px; color:var(--ink-soft); margin:6px 0 0; }
+  body.hide-details .node .detail{ display:none; }
+  .node .detail b{ color:var(--ink); }
+  .tags{ display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+  .tag{
+    font-size:11px; font-weight:700; background:var(--chip-bg); color:var(--ink-soft);
+    border:1px solid var(--line); border-radius:3px; padding:0 6px; line-height:1.7;
+  }
+  .kind{
+    flex:none; font-size:10.5px; font-weight:900; letter-spacing:.08em;
+    border:1px solid var(--line-strong); color:var(--navy-deep);
+    padding:1px 6px; margin-top:2px;
+  }
+  .kind.act{ border-radius:999px; }
+  .kind.rec{ border-radius:2px; }
+
+  /* decisive (red) */
+  .node.decisive{ border:2px solid var(--red); background:var(--red-bg); }
+  .node.decisive h3{ color:var(--red); }
+  .node.decisive .kind{ border-color:var(--red); color:var(--red); }
+  .dec-flag{
+    flex:none; background:var(--red); color:#fff; font-size:11px; font-weight:900; letter-spacing:.14em;
+    border-radius:3px; padding:2px 8px; margin-top:1px;
+  }
+
+  /* filter states */
+  .node.dim{ opacity:.18; }
+  .node.hit{ background:var(--hit-bg); outline:2px solid var(--navy-soft); outline-offset:1px; }
+  .node.decisive.hit{ background:var(--red-bg); outline-color:var(--red); }
+  .conclusion.dim{ opacity:.25; }
+
+  /* equation bars */
+  .eq{ font-weight:900; color:var(--navy-deep); font-size:14.5px; letter-spacing:.02em; }
+  .bar{ display:flex; height:20px; border:1.5px solid var(--line-strong); margin-top:8px; overflow:hidden; }
+  .bar div{
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:900; color:var(--navy-deep); white-space:nowrap; overflow:hidden;
+    border-right:1px solid var(--line-strong);
+  }
+  .bar div:last-child{ border-right:none; }
+  .bar .b-real{ background:#dfe5ee; flex:12; }
+  .bar .b-waste{ background:#e9e2cd; flex:26; }
+  .bar .b-miss{ background:var(--navy); color:#f5f0e3; flex:58; }
+  @media (prefers-color-scheme: dark){
+    .bar .b-real{ background:#2c3a52; color:#d7e3f5; }
+    .bar .b-waste{ background:#3a3626; color:#e9e4d4; }
+  }
+  .bar-note{ font-size:11.5px; color:var(--ink-soft); margin:4px 0 0; }
+
+  /* timetable strip */
+  .ttable{ width:100%; border-collapse:collapse; font-size:13px; margin-top:4px; }
+  .ttable th, .ttable td{ border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; }
+  .ttable th{ background:var(--paper-2); color:var(--navy-deep); font-weight:900; white-space:nowrap; width:86px; }
+  .ttable td b{ color:var(--navy-deep); }
+  .wide-node{ max-width:760px; margin:0 auto; }
+
+  footer{
+    margin-top:48px; border-top:1px solid var(--line); padding-top:12px;
+    font-size:12.5px; color:var(--ink-soft);
+  }
+  @media print{
+    .controls{ position:static; }
+    .node.dim{ opacity:1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <p class="kicker">MYSTERY GAMES 第3作 ／ 制作用・ネタバレ</p>
+    <h1>『最後の訂正』<span class="accent">トリック逆算マップ</span></h1>
+    <p class="lead">真相（結論）から逆向きにたどる設計図。3本のチェーン——現在の事件、2023年の誤報と克己の死、3作通しの切り抜きの線——について、「何が・どの記録で・どう証明されるか」を一枚に固定する。</p>
+    <div class="howto">
+      <b>読み方：</b>各チェーンは一番上が<b>結論</b>。矢印は下から上へ向かう（下の根拠が、上の結論を支える）。章フィルタで章を選ぶと、その章で扱うノードだけが残って見える。
+    </div>
+    <div class="legend" aria-label="凡例">
+      <span><span class="sample con"></span>結論</span>
+      <span><span class="sample act"></span>出来事・行動（角丸）</span>
+      <span><span class="sample rec"></span>記録・証拠（四角寄り）</span>
+      <span><span class="sample dec"></span><b style="color:var(--red)">決め手</b>（赤はこのノードだけ）</span>
+    </div>
+  </header>
+
+  <div class="controls" role="group" aria-label="表示コントロール">
+    <div class="rowline" id="filters">
+      <span class="lbl">章で絞る</span>
+      <button class="fbtn" data-ch="all" aria-pressed="true">全て</button>
+      <button class="fbtn" data-ch="1" aria-pressed="false">第1章</button>
+      <button class="fbtn" data-ch="2" aria-pressed="false">第2章</button>
+      <button class="fbtn" data-ch="3" aria-pressed="false">第3章</button>
+      <button class="fbtn" data-ch="4" aria-pressed="false">第4章</button>
+      <button class="fbtn" data-ch="5" aria-pressed="false">第5章</button>
+      <button class="fbtn" data-ch="6" aria-pressed="false">第6章</button>
+      <button class="fbtn" data-ch="7" aria-pressed="false">第7章</button>
+      <button class="fbtn" data-ch="8" aria-pressed="false">第8章</button>
+      <button class="fbtn" data-ch="9" aria-pressed="false">第9章</button>
+      <button class="fbtn" data-ch="10" aria-pressed="false">第10章</button>
+      <button class="togglebtn" id="detailToggle" aria-pressed="true"><span class="dot"></span>詳細テキスト</button>
+    </div>
+    <p class="fcount" id="fcount" aria-live="polite"></p>
+  </div>
+
+  <!-- ================= A ================= -->
+  <section class="chain" id="chain-a">
+    <div class="chain-head">
+      <span class="letter">A</span>
+      <h2>現在の事件 ― 倉庫窃盗と仕立て</h2>
+      <span class="years">2029年 ／ 汐見港・水産加工品倉庫 ／ ウニ瓶 1ケース12瓶・36,000円</span>
+    </div>
+    <p class="chain-sub">照合は2方向（出荷×入庫／保管庫の記録×実物）＋受領ルールの食い違い。仕立ては大がかりな仕掛けではなく、最初の報告での誘導だけ。雑な仕立てが通るのは、2023年の記事の記憶が目を駿に固定するから。</p>
+
+    <div class="flow">
+      <div class="conclusion" data-chapters="8">
+        <p class="clabel">結 論</p>
+        <p class="ctext">真犯人は西岡隆司（管理責任者）<br />井上駿は無実</p>
+        <p class="cdetail">駿は2023年も2029年も無実。現在の無実の証明と、2023年の名指しの誤りは同じ線で固まる。</p>
+      </div>
+
+      <div class="stem"><span class="stemlabel">根拠は下へ</span></div>
+      <div class="layer-label"><span>手 口 ― 入口と出口</span></div>
+      <div class="row c2">
+        <div class="cell"><div class="node act" data-chapters="4 8">
+          <div class="nhead"><h3>入口：検品で「到着時破損」と偽装</h3><span class="kind act">行動</span></div>
+          <p class="detail">検品担当の西岡が、届いた良品の一部を「ヒビ・漏れの疑いで要確認」として本在庫に入れず、鍵付き保管庫（破損保留棚）へ回す。<b>本在庫の数は常に合う</b>ので、通常の棚卸しでは出てこない。検品とシステム入力は西岡の専任。</p>
+          <div class="tags"><span class="tag">第4章・照合</span><span class="tag">第8章・対決</span></div>
+        </div></div>
+        <div class="cell"><div class="node act" data-chapters="5 8">
+          <div class="nhead"><h3>出口：夜に小口で持ち出し、蓮へ売却</h3><span class="kind act">行動</span></div>
+          <p class="detail">閉め作業で1人になる18時台に、保管庫から数ケースずつ自家用車へ（裏側ルート）。訳あり品として問屋・真柴蓮へ継続的に売却。裏口カメラの映像は保存14日・確認担当も西岡本人で、最後の持ち出し（発覚の18日前）の映像は調査開始時点で上書き済み。</p>
+          <div class="tags"><span class="tag">第5章・蓮の初登場</span><span class="tag">第8章・対決</span></div>
+        </div></div>
+      </div>
+
+      <div class="stem"></div>
+      <div class="layer-label"><span>発 覚 ― 自己カウントの穴</span></div>
+      <div class="row c1">
+        <div class="cell"><div class="node act wide-node" data-chapters="2 4">
+          <div class="nhead"><h3>全数棚卸しで、本社が保管庫を直接カウント</h3><span class="kind act">出来事</span></div>
+          <p class="detail">保管庫はクレーム請求の証拠品保全用で鍵は西岡。通常は<b>西岡の自己カウント＋書類報告</b>だけで、本在庫は全員作業でも保管庫だけは誰も数え直していなかった。システム入れ替え前の全数棚卸しで本社担当者が初めて直接数え、<b>記録上あるべき70ケース（破損96−廃棄26）に対し実物12、不足58</b>が露呈した。穴は「管理がない」ことではなく「チェックする人とされる人が同じ」こと。</p>
+          <div class="tags"><span class="tag">第2章・発覚の概要</span><span class="tag">第4章・照合</span></div>
+        </div></div>
+      </div>
+
+      <div class="stem"></div>
+      <div class="layer-label"><span>照 合 の 固 定 数 字 ― 直近3か月</span></div>
+      <div class="row c3">
+        <div class="cell"><div class="node rec" data-chapters="4">
+          <div class="nhead"><h3>出荷と入庫の差</h3><span class="kind rec">記録</span></div>
+          <p class="detail"><span class="eq">出荷 6,000 ＝ 入庫 5,904 ＋ 破損申告 96</span><br />破損率1.6%。仕入先の出荷総数と倉庫の入庫総数の差が、手口の入口を示す。</p>
+          <div class="tags"><span class="tag">第4章・蒼の照合</span></div>
+        </div></div>
+        <div class="cell"><div class="node rec" data-chapters="4">
+          <div class="nhead"><h3>破損96の行き先</h3><span class="kind rec">記録</span></div>
+          <p class="detail"><span class="eq">96 ＝ 実物 12 ＋ 廃棄 26 ＋ 行方不明 58</span></p>
+          <div class="bar" aria-hidden="true"><div class="b-real">実物12</div><div class="b-waste">廃棄26</div><div class="b-miss">行方不明 58</div></div>
+          <p class="bar-note">証明できる横流し量は58ケース ＝ 約209万円（58 × 36,000円）。廃棄引取26は伝票と一致し、そこは白い。</p>
+          <div class="tags"><span class="tag">第4章・蒼の照合</span></div>
+        </div></div>
+        <div class="cell"><div class="node rec" data-chapters="4">
+          <div class="nhead"><h3>破損の偏り（ドライバー別）</h3><span class="kind rec">記録</span></div>
+          <p class="detail"><span class="eq">駿 18回で54（平均3）／ 同僚 42回で42（平均1）</span><br />ウニ瓶を運ぶのは駿の会社の専任便だけ、峠越えの山道ルートは駿だけ。現場では「山道で揺れるから」が説明になっていたが、偏りは集計して初めて見える大きさ。</p>
+          <div class="tags"><span class="tag">第4章・梓の並べ直し</span></div>
+        </div></div>
+      </div>
+
+      <div class="stem"></div>
+      <div class="layer-label"><span>決 め 手 ― 第8章の3段崩し</span></div>
+      <div class="row c3">
+        <div class="cell"><div class="node rec decisive" data-chapters="5 8">
+          <div class="nhead"><h3>納品書控えに破損記入なし</h3><span class="dec-flag">決め手 1</span></div>
+          <p class="detail">受領ルール：到着時破損はその場で納品書に記入しドライバーも確認する。駿の控えには<b>西岡の受領印はあるが破損記入がない</b>のに、内部記録にだけ「到着時破損」が後から立っている ＝ 破損扱いは受領後に西岡が作った。西岡の「入力しただけ」を崩す。</p>
+          <div class="tags"><span class="tag">第5章・駿が控えを出す</span><span class="tag">第8章・第2段</span></div>
+        </div></div>
+        <div class="cell"><div class="node rec decisive" data-chapters="4 7 8">
+          <div class="nhead"><h3>デジタコ ＋ 白石の振動実験</h3><span class="dec-flag">決め手 2</span></div>
+          <p class="detail">デジタコに衝撃の記録はなく、夜はトラックは営業所に戻っている。振動実験（本作1回）：<b>梱包した瓶は山道の振動では割れず、ヒビには落下の衝撃が要る</b>。西岡の「山道のせい」を崩し、現場の共通認識を正式に覆す。</p>
+          <div class="tags"><span class="tag">第4章・蒼の遠征</span><span class="tag">第7章・蒼の帰還</span><span class="tag">第8章・第1段</span></div>
+        </div></div>
+        <div class="cell"><div class="node rec decisive" data-chapters="5 7 8">
+          <div class="nhead"><h3>真柴蓮の帳簿 ― 買取総数58</h3><span class="dec-flag">決め手 3</span></div>
+          <p class="detail">蓮の買取総数<b>58</b>が保管庫の不足と一致し、<b>買取日が破損申告日と重なる</b>。「作られた申告／消えた在庫／売った記録」の鎖が閉じる。西岡の「廃棄の処理漏れでは」を崩す。蓮の立場は「結果的に犯罪にはなっていない」（買う側の書類は整っている）。</p>
+          <div class="tags"><span class="tag">第5章・買取日だけ先行</span><span class="tag">第7章・帳簿を出す約束</span><span class="tag">第8章・第3段</span></div>
+        </div></div>
+      </div>
+
+      <div class="stem"></div>
+      <div class="layer-label"><span>仕 立 て と 動 機</span></div>
+      <div class="row c2">
+        <div class="cell"><div class="node act" data-chapters="2 8">
+          <div class="nhead"><h3>仕立ては「最初の報告での誘導」だけ</h3><span class="kind act">行動</span></div>
+          <p class="detail">発覚の日13:00の最初の報告で、不足を全体の話としてぼかし、駿の配送と2023年の記事を持ち出す。それ以外に仕掛けはない。駿の名前を出した理由は西岡自身の言葉で：「前にもあったから、みんなそっちを見ると思った」。決着は、西岡が本社と警察に自分で話すと言う所まで（逮捕の描写はしない）。</p>
+          <div class="tags"><span class="tag">第2章・西岡の誘導</span><span class="tag">第8章・自供</span></div>
+        </div></div>
+        <div class="cell"><div class="node act" data-chapters="8">
+          <div class="nhead"><h3>動機：隠蔽が金に育った</h3><span class="kind act">出来事</span></div>
+          <p class="detail">最初の偽の破損申告は金のためではなく、<b>自分の見落としで出した本物の不足を隠すため</b>。一度バレなかったことで、次第に金のための横流しに育った。冷徹な計画犯にはしない。2023年の新聞社の隠蔽と「同じ病」で響かせる。</p>
+          <div class="tags"><span class="tag">第8章・動機の開示</span></div>
+        </div></div>
+      </div>
+
+      <div class="stem"></div>
+      <div class="layer-label"><span>時 刻 表 ― 再構成される持ち出しの1日（発覚の18日前）</span></div>
+      <div class="row c1">
+        <div class="cell"><div class="node rec wide-node" data-chapters="4 5">
+          <div class="nhead"><h3>西岡が1人になる時間が、1日に2回ある</h3><span class="kind rec">記録</span></div>
+          <table class="ttable">
+            <tr><th>06:10</th><td>駿が納品320ケースで到着。検品は西岡1人（他は08:00出勤）</td></tr>
+            <tr><th>06:10–40</th><td>4ケースを「ヒビ・漏れの疑い」で保管庫へ。<b>納品書は受領印のみ、破損記入なし</b></td></tr>
+            <tr><th>06:45</th><td>駿は次の配送先へ出発（デジタコに残る）</td></tr>
+            <tr><th>08:00</th><td>従業員出勤。本在庫316ケースを棚入れ</td></tr>
+            <tr><th>17:30</th><td>従業員退勤</td></tr>
+            <tr><th>18:20</th><td>閉め作業で1人の西岡が、保管庫から4ケースを台車で自家用車へ</td></tr>
+            <tr><th>19:00</th><td>施錠・退勤。裏口のIC記録には通常の退勤しか残らない</td></tr>
+          </table>
+          <div class="tags"><span class="tag">第4章・照合の土台</span><span class="tag">第5章・控えとの照合</span></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= B ================= -->
+  <section class="chain" id="chain-b">
+    <div class="chain-head">
+      <span class="letter">B</span>
+      <h2>2023年の誤報と克己の死</h2>
+      <span class="years">2023年 ／ 嶺北新聞汐見支局 ／ 篠原克己・榊原徹</span>
+    </div>
+    <p class="chain-sub">敵は個人ではなく、止めなかった組織と空気。社の罪は「知りながら閉じた」の一点に置き、暴力・脅迫の線は引かない。死そのものは当時警察が見分済みで、検証の対象は犯罪ではなく報道の過程——だから再捜査にはならず、掘れるのは外部の陽だけ。</p>
+
+    <div class="flow">
+      <div class="conclusion" data-chapters="5 9">
+        <p class="clabel">結 論</p>
+        <p class="ctext">克己の死は事故<br />社は知りながら検証を閉じた</p>
+        <p class="cdetail">殺した犯人はいない。克己は検証の中で証拠にたどり着いていた。社はそれを知りながら検証を打ち切り、事故を個人的な不始末として処理し、誤報を小さい訂正のまま放置した。</p>
+      </div>
+
+      <div class="stem"><span class="stemlabel">根拠は下へ</span></div>
+      <div class="layer-label"><span>誤 り の 芯 ― 名指しはどう作られたか</span></div>
+      <div class="row c2">
+        <div class="cell"><div class="node act" data-chapters="3">
+          <div class="nhead"><h3>警察発表は「任意聴取」、記事は実名＋断定</h3><span class="kind act">出来事</span></div>
+          <p class="detail">警察の段階は「従業員の青年を任意で事情聴取」までだったのに、第一報は実名＋犯人と読める断定になった。芯は<b>警察発表の読み違い＋デスクの速報優先</b>。克己の責任は捏造ではなく「その段階で止めなかった」こと。訂正はベタに近い小ささで、駿は仕事を失った（第3章で「載り方」の差を見せる）。</p>
+          <div class="tags"><span class="tag">第3章・記事の経過</span></div>
+        </div></div>
+        <div class="cell"><div class="node rec" data-chapters="3 5">
+          <div class="nhead"><h3>本当の犯人は高部修二</h3><span class="kind rec">記録</span></div>
+          <p class="detail">同じ倉庫の同僚ピッキング作業員（先輩格、当時38）。夜間に裏口から入り本在庫から盗み、売却ルートから逮捕された（動機は借金）。駿が疑われたのは陥れられたからではなく、<b>盗まれたロットが駿の担当エリアで、ピッキング記録に名前があった</b>という状況から。2023年の事件後のセキュリティ強化（裏口カメラ・IC錠・保管庫の鍵）はこの犯行を受けての対策。</p>
+          <div class="tags"><span class="tag">第3章・証言</span><span class="tag">第5章・見分記録</span></div>
+        </div></div>
+      </div>
+
+      <div class="stem"></div>
+      <div class="layer-label"><span>梓 の 推 理 ― 資料室でしかできない仕事</span></div>
+      <div class="row c1">
+        <div class="cell"><div class="node act wide-node" data-chapters="3">
+          <div class="nhead"><h3>「断定している段落だけ、父の文体の癖が消えている」</h3><span class="kind act">推理</span></div>
+          <p class="detail">克己の記事を全部読んできた梓は、父が断定の前に必ず<b>留保と出どころ</b>を入れる癖を知っている。2023年の第一報で、名前を断定する段落だけその癖が消えている ＝ <b>その段落は後から書き換えられた</b>という推理（カード化）。感覚ではなく資料管理の蓄積が根拠。第5章の検証メモで裏が取れる二段構えの伏線であり、陽が梓を見る目が変わる最初の場面。</p>
+          <div class="tags"><span class="tag">第3章・ステップ2「父の書き方」</span></div>
+        </div></div>
+      </div>
+
+      <div class="stem"></div>
+      <div class="layer-label"><span>検 証 メ モ ― 第5章で出る証拠</span></div>
+      <div class="row c2">
+        <div class="cell"><div class="node rec" data-chapters="5">
+          <div class="nhead"><h3>検証メモ ＝ 初稿は匿名だった証拠</h3><span class="kind rec">記録</span></div>
+          <p class="detail">梓が正式な手続きで本社保管の検証メモを出す。中身は<b>初稿のコピー（「従業員の青年」と匿名）</b>、警察の説明の取材メモ（「まだ容疑者と決まったわけではない」趣旨）、「自分の原稿には名前はなかった」という克己の記録。実名＋断定への書き換えはデスク（榊原）の段階で起きた。梓の見せ場は、父の字を前にしても「まず並べ直す」所。</p>
+          <div class="tags"><span class="tag">第5章・ステップ1「検証メモ」</span></div>
+        </div></div>
+        <div class="cell"><div class="node rec" data-chapters="1 3 5">
+          <div class="nhead"><h3>切り抜きの赤は「名前への線だけ」</h3><span class="kind rec">記録</span></div>
+          <p class="detail">第2作第8章で画面確定済み：3枚目の切り抜きは嶺北新聞汐見版・2023年・倉庫盗難の小さな記事で、実名「井上駿」に赤い線、<b>赤い字の言葉はない</b>、署名は篠原克己。検証メモの形と揃う——消すべきは記事の内容ではなく、出すべきじゃなかった<b>名前</b>だった。</p>
+          <div class="tags"><span class="tag">第1章・切り抜きの再確認</span><span class="tag">第3章・記事の経過</span><span class="tag">第5章・メモと照合</span></div>
+        </div></div>
+      </div>
+
+      <div class="stem"></div>
+      <div class="layer-label"><span>事 故 と 組 織 の 罪</span></div>
+      <div class="row c2">
+        <div class="cell"><div class="node act" data-chapters="5">
+          <div class="nhead"><h3>事故：再取材中の脚立からの転落</h3><span class="kind act">出来事</span></div>
+          <p class="detail">克己は忍び込んだのではない。当時の管理者・大場正志の同行で夕方に正式に入り、盗まれたロットの棚の位置を自分の目で確かめていた。管理者が事務所へ離れた数分の間に脚立から転落。<b>当時警察が見分済みで事故と判断</b>された。克己が最後に掴んでいたこと：そのロットは駿の担当エリアではなかった（見分記録は第5章で見せる）。</p>
+          <div class="tags"><span class="tag">第5章・見分記録</span></div>
+        </div></div>
+        <div class="cell"><div class="node act" data-chapters="3 5 9">
+          <div class="nhead"><h3>組織の罪：知りながら「編集判断の範囲」で閉じた</h3><span class="kind act">出来事</span></div>
+          <p class="detail">社は克己の中間報告を知りながら、死後に検証を一行の社内通知で閉じ、「担当者の死去＋編集判断の範囲」として処理した。外部が続行を強制する仕組みはなく、止める力は外になかった。元支局員の「克己さんは行き過ぎていた」という証言（第3章のミスリード）は、この社の枠を補強する形で出て第5章で反転する。</p>
+          <div class="tags"><span class="tag">第3章・打ち切り通知</span><span class="tag">第5章・反転</span><span class="tag">第9章・社の検証</span></div>
+        </div></div>
+      </div>
+
+      <div class="stem"></div>
+      <div class="layer-label"><span>決 着 ― 梓の名前で、榊原の贖罪</span></div>
+      <div class="row c1">
+        <div class="cell"><div class="node act wide-node" data-chapters="9 10">
+          <div class="nhead"><h3>梓が持っていく → 榊原が認め、引責辞職</h3><span class="kind act">行動</span></div>
+          <p class="detail">第9章：梓が検証メモと手紙を<b>自分の名前で</b>榊原の所へ持っていく。榊原は初稿のコピーを見て自分の判断だったことを認め（「君の父さんは、ちゃんと書いていた」）、本社を動かす側に回る。嶺北新聞は検証記事と謝罪を出し、今度の訂正は小さくない。掲載後、榊原は<b>引責辞職</b>。後任は榊原を慕っていた現在のデスク。辞職時の強い指示：<b>「資料室の規則は絶対遵守。どんな事があっても二度と裏取り不足の曖昧な記事は出すな。クリアな新聞社にしろ」</b>。最後の権限を再発防止の仕組みの固定に使うのが、彼の贖罪の形。</p>
+          <div class="tags"><span class="tag">第9章・支局長室／社の謝罪</span><span class="tag">第10章・規則の実施</span></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= C ================= -->
+  <section class="chain" id="chain-c">
+    <div class="chain-head">
+      <span class="letter">C</span>
+      <h2>3作通しの線 ― 切り抜きと「託す」</h2>
+      <span class="years">第1作〜第3作 ／ 戸田早苗・篠原克己・梓</span>
+    </div>
+    <p class="chain-sub">送り主の目的は復讐や告発ではなく、「克己がやり残した訂正を、誰かに最後までやってもらうこと」。託す根拠は血筋ではなく、作中で積んだ梓の実績に置く。</p>
+
+    <div class="flow">
+      <div class="conclusion" data-chapters="6 10">
+        <p class="clabel">結 論</p>
+        <p class="ctext">送り主は戸田早苗<br />陽は4件目を梓に託す</p>
+        <p class="cdetail">早苗は克己から託された謝罪の手紙と切り抜きを持っていた。陽の検証連載の最終回で社の訂正が出た後、陽は記者を辞め、克己が赤字を書き終えられなかった4件目の切り抜きを梓に託す。</p>
+      </div>
+
+      <div class="stem"><span class="stemlabel">根拠は下へ</span></div>
+      <div class="layer-label"><span>切 り 抜 き 3 枚</span></div>
+      <div class="row c1">
+        <div class="cell"><div class="node rec wide-node" data-chapters="1">
+          <div class="nhead"><h3>赤字は克己の自筆 ― 自分の記事への疑問符</h3><span class="kind rec">記録</span></div>
+          <p class="detail">第1作：切り抜きが届く。赤字「22時45分？」は疑いだけを示す。第2作：梓が克己の取材メモに同じ「飲酒？」を見つけ、赤字は克己自身の手元の資料から来た、までで止める。第3作の3枚目は例外で、<b>赤い字はなく、名前への線だけ</b>（チェーンB参照）。送り主の居場所の知り方（連載告知から行き先を読んだ）は意図的に残した引っかかり。</p>
+          <div class="tags"><span class="tag">第1章・3枚目の再提示</span><span class="tag">第1作・第2作からの継続</span></div>
+        </div></div>
+      </div>
+
+      <div class="stem"></div>
+      <div class="layer-label"><span>2023 年 ― 克 己 が 託 し た</span></div>
+      <div class="row c1">
+        <div class="cell"><div class="node act wide-node" data-chapters="6">
+          <div class="nhead"><h3>克己は早苗へ謝罪に訪れ、手紙と切り抜きを託した</h3><span class="kind act">行動</span></div>
+          <p class="detail">2023年、克己は駿の検証と並行して、自分の過去の記事の被害者・圭介（第1作の被害者）の母である戸田早苗を訪ねていた。謝罪に来たこと、手紙と切り抜きのコピーを託されたことが第6章で明かされる。克己は家族には仕事の話を一切しなかったが、被害者には手紙を書いていた——この対比が克己の人物像の核。梓が取材メモを並べ直す中で早苗の名前を見つけるのが特定の手がかり。</p>
+          <div class="tags"><span class="tag">第6章・ステップ1〜2</span></div>
+        </div></div>
+      </div>
+
+      <div class="stem"></div>
+      <div class="layer-label"><span>送 り 始 め た 理 由</span></div>
+      <div class="row c1">
+        <div class="cell"><div class="node act wide-node" data-chapters="6">
+          <div class="nhead"><h3>連載の開始と、駿がまた疑われたのを見て</h3><span class="kind act">行動</span></div>
+          <p class="detail">早苗は最初、送ったことを認めない。陽が検証メモの話をすると静かに認める。陽の検証連載が始まったことと、駿が再び疑われたことを見て、送る決意をした。語りは大声や号泣ではなく静かに（第1作から続く早苗の人物像に揃える）。</p>
+          <div class="tags"><span class="tag">第6章・ステップ2「対面」</span></div>
+        </div></div>
+      </div>
+
+      <div class="stem"></div>
+      <div class="layer-label"><span>手 紙 は 梓 へ ― 第7章</span></div>
+      <div class="row c1">
+        <div class="cell"><div class="node act wide-node" data-chapters="7">
+          <div class="nhead"><h3>梓と早苗の対面で、手紙が読まれる</h3><span class="kind act">出来事</span></div>
+          <p class="detail">手紙は早苗が「梓さんに渡すべきもの」として持っていた。手紙の芯：謝って済むと思っていないこと、初稿は匿名だったこと、訂正を最後までできなかったこと。早苗は新聞社を許す役にはしないが、梓には、父も怖さと向き合うのに時間がかかった側の人間だったと伝わる。梓はこの章で「見ないふり」をやめ、自分の足で踏み出す（検証メモと手紙を自分の名前で持っていく決意へ）。</p>
+          <div class="tags"><span class="tag">第7章・ステップ2「手紙」</span></div>
+        </div></div>
+      </div>
+
+      <div class="stem"></div>
+      <div class="layer-label"><span>託 す ― 第10章（根拠は血筋ではなく実績）</span></div>
+      <div class="row c2">
+        <div class="cell"><div class="node rec" data-chapters="10">
+          <div class="nhead"><h3>陽が数え上げる、梓の実績</h3><span class="kind rec">記録</span></div>
+          <p class="detail">①第3章：父の文体の癖から書き換えられた段落を見抜いた（陽にはできない推理）。②第4章：記録を並べ直して偏りを見える形にし、「分からないものは分からないまま置く」と言えた。③第7章・第9章：早苗の所へ自分の足で行き、自分の名前で支局長室へ行った。④第10章：言われなくても、問題記事と訂正・検証を1セットで綴じる<b>資料室のファイリング規則の変更</b>を実施していた（榊原承認済み）。見極めはここで完了する。</p>
+          <div class="tags"><span class="tag">第10章・ステップ2〜3</span></div>
+        </div></div>
+        <div class="cell"><div class="node act" data-chapters="10">
+          <div class="nhead"><h3>4件目の切り抜きを託し、駅で紙が対称になる</h3><span class="kind act">行動</span></div>
+          <p class="detail">陽の辞める理由は罪悪感ではなく<b>先読み</b>：連載の成功で自分の側にも速さの圧力が来て、一瞬「間に合わせよう」と考えた——榊原になる前に、4件目の企画を断る行動で降りる。梓の最初の質問は「この件で、傷ついた人は誰ですか」。受け取る言葉は「見ないふりは、もうやめます」「まずは、並べ直してみます」。駅では梓がファイルの写しを渡す（来た時は誰かに渡された切り抜き、帰りは梓が用意したファイル）。締めは陽の声で短く：「次にこの町の名前を記事で見る時、書き手は俺じゃない。それでいい」。</p>
+          <div class="tags"><span class="tag">第10章・ステップ1・3〜4</span></div>
+        </div></div>
+      </div>
+
+      <div class="stem"></div>
+      <div class="layer-label"><span>隠 し エ ピ ロ ー グ ― 3作全クリアで開放</span></div>
+      <div class="row c2">
+        <div class="cell"><div class="node act" data-chapters="10">
+          <div class="nhead"><h3>早苗が圭介の墓前で訂正記事を読む</h3><span class="kind act">出来事</span></div>
+          <p class="detail">訂正は本人には届かなかった、という苦さを残す。</p>
+          <div class="tags"><span class="tag">隠しエピローグ</span></div>
+        </div></div>
+        <div class="cell"><div class="node act" data-chapters="10">
+          <div class="nhead"><h3>梓が探偵事務所のドアを開ける</h3><span class="kind act">出来事</span></div>
+          <p class="detail">梓は嶺北新聞を辞め、鷹宮の紹介の連鎖で探偵事務所の助手に。次シリーズ（梓×真柴蓮のコンビの余地）への短いラストカット。</p>
+          <div class="tags"><span class="tag">隠しエピローグ</span></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>出典：『最後の訂正』トリック逆算マップ（制作用）および詳細設計 下書き v1 の確定事項（2026-12-02〜12-03）。数値・時刻表・人名はすべて確定済みの固定記録に基づく。残る未固定は章ごとのカード総量と「済」の配分、音楽マップ、見せる反応の事前設計のみ。</p>
+    <p>この図は見るための写しです。食い違う場合は docs/you/work3-design-draft.md と work3-trick-map.md が正（md を直してから、この図を直す）。</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('#filters .fbtn'));
+  var nodes = Array.prototype.slice.call(document.querySelectorAll('.node, .conclusion'));
+  var fcount = document.getElementById('fcount');
+
+  function applyFilter(ch){
+    buttons.forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-ch') === String(ch) ? 'true' : 'false');
+    });
+    var hits = 0;
+    nodes.forEach(function(n){
+      n.classList.remove('hit'); n.classList.remove('dim');
+      if (ch === 'all') return;
+      var list = (n.getAttribute('data-chapters') || '').split(/\s+/);
+      if (list.indexOf(String(ch)) !== -1){ n.classList.add('hit'); hits++; }
+      else { n.classList.add('dim'); }
+    });
+    if (ch === 'all'){
+      fcount.textContent = '全ノード表示中（' + nodes.length + '件）。章を選ぶと、その章で扱う根拠だけが残ります。';
+    } else {
+      fcount.innerHTML = '第' + ch + '章に関連するノード： <b>' + hits + '件</b> ／ 全' + nodes.length + '件';
+    }
+  }
+  buttons.forEach(function(b){
+    b.addEventListener('click', function(){ applyFilter(b.getAttribute('data-ch')); });
+  });
+  applyFilter('all');
+
+  var toggle = document.getElementById('detailToggle');
+  toggle.addEventListener('click', function(){
+    var on = toggle.getAttribute('aria-pressed') === 'true';
+    toggle.setAttribute('aria-pressed', on ? 'false' : 'true');
+    document.body.classList.toggle('hide-details', on);
+  });
+})();
+</script>
+</body>
+</html>
