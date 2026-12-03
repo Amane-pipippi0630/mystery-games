@@ -1,12 +1,31 @@
 """背景の構図ラフ（640x360）を描く。使い方: python3 tools/rough.py <spec.json> <出力フォルダ>
 spec: {名前: [[形, 座標..., ラベル], ...]}  形: rect(x1,y1,x2,y2) / fill(x1,y1,x2,y2) / oval(...) / poly([x,y,...]) / line(x1,y1,x2,y2) / text(x,y)
-座標は 0〜100 の割合（横・縦）。"""
-import json, sys
+座標は 0〜100 の割合（横・縦）。
+日本語フォントは --font <ファイル>、なければ環境変数 ROUGH_FONT、なければ OS ごとの候補から探す。"""
+import json, os, sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 W, H = 640, 360
-F = ImageFont.truetype("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", 13, index=0)
-T = ImageFont.truetype("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", 15, index=0)
+FONTS = [  # 日本語が出るフォントの候補（Linux・Windows・macOS）
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc",
+    "C:/Windows/Fonts/YuGothB.ttc",
+    "C:/Windows/Fonts/meiryob.ttc",
+    "C:/Windows/Fonts/msgothic.ttc",
+    "/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc",
+    "/System/Library/Fonts/Hiragino Sans GB.ttc",
+]
+args = sys.argv[1:]
+font = None
+if "--font" in args:
+    i = args.index("--font"); font = args[i + 1]; del args[i:i + 2]
+font = font or os.environ.get("ROUGH_FONT") or next((f for f in FONTS if Path(f).exists()), None)
+if len(args) != 2:
+    sys.exit("使い方: python3 tools/rough.py <spec.json> <出力フォルダ> [--font <フォント>]")
+if not font or not Path(font).exists():
+    sys.exit("日本語フォントが見つかりません。--font <ファイル> か環境変数 ROUGH_FONT で指定してください")
+F = ImageFont.truetype(font, 13, index=0)
+T = ImageFont.truetype(font, 15, index=0)
 def P(v, i): return v * (W if i % 2 == 0 else H) / 100
 def draw(name, shapes, out):
     im = Image.new("RGB", (W, H), (152, 152, 152)); d = ImageDraw.Draw(im)
@@ -30,7 +49,7 @@ def draw(name, shapes, out):
     d.text((8, 6), name, font=T, fill=(40, 40, 40))
     im.save(out / f"{name}.png")
     return im
-spec = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")); out = Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
+spec = json.loads(Path(args[0]).read_text(encoding="utf-8")); out = Path(args[1]); out.mkdir(parents=True, exist_ok=True)
 ims = [draw(n, s, out) for n, s in spec.items()]
 cols = 4; rows = (len(ims) + cols - 1) // cols
 sheet = Image.new("RGB", (cols * W // 2 + (cols + 1) * 8, rows * H // 2 + (rows + 1) * 8), (255, 255, 255))
