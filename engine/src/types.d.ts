@@ -17,6 +17,8 @@ interface Rule {
   note?: string;
   hints?: string[];
   optional?: boolean;
+  /** 着いたときの文（arrive）で、読み終えるまでボタンを出さない */
+  pause?: boolean;
   seq?: Rule[];
   [k: string]: any;
 }

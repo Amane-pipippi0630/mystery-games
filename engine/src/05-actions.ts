@@ -114,6 +114,8 @@ function moveTo(id) {
   renderScene();
   const r = resolve(loc().arrive, 'arrive:' + id);
   if (r) { run(r.do); say(r.text); if (r.card) addCard(r); }   // 着いたときの文でも証言カードを残せる
+  // カードが出る到着の文や "pause": true の到着の文は、読み終えるまでほかのボタンを出さない（話を聞いたときと同じ「文＋つぎへ」）
+  if (r && (r.card || r.pause)) actSaid = true;
   after();
 }
 // 話した回数：talk:人物 は全章の合計（推理で選べる人に使う）、talkc:章:人物 はその章の回数（talked: 条件に使う）
