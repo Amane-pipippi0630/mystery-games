@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e1117;--panel:#171b24;--panel2:#1f2430;--line:#2b3140;--text:#e8e6e1;--sub:#9aa1ae;--accent:#d9a441;--accent2:#c2553f;--blue:#7fa7d6}
+:root{--on-accent:#1a1405;--glow:#24304a;--bg:#0e1117;--panel:#171b24;--panel2:#1f2430;--line:#2b3140;--text:#e8e6e1;--sub:#9aa1ae;--accent:#d9a441;--accent2:#c2553f;--blue:#7fa7d6}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;height:100%;-webkit-tap-highlight-color:transparent}
 body{display:flex;justify-content:center}
@@ -18,15 +18,15 @@ header{display:flex;align-items:center;justify-content:space-between}
 #locname{font-family:'Shippori Mincho',serif;font-weight:800;font-size:19px;letter-spacing:.04em}
 #locname small{display:block;font-family:'Noto Sans JP';font-weight:500;font-size:11px;color:var(--accent);letter-spacing:.2em;margin-bottom:1px}
 #bag-unused{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
-#bag-unused b{background:var(--accent);color:#1a1405;border-radius:999px;font-size:11px;padding:0 7px;min-width:20px;text-align:center}
+#bag-unused b{background:var(--accent);color:var(--on-accent);border-radius:999px;font-size:11px;padding:0 7px;min-width:20px;text-align:center}
 #scene{width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;position:relative;background:#000;box-shadow:0 10px 30px #0008}
 #scene svg{width:100%;height:100%;display:block;filter:saturate(.8) contrast(1.05)}
 #scene::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,#000a 100%),linear-gradient(180deg,transparent 60%,#0009);pointer-events:none}
 #here{position:absolute;left:12px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:1}
-#here span{background:#0e1117cc;backdrop-filter:blur(6px);border:1px solid #ffffff22;border-radius:999px;padding:3px 10px;font-size:12px;color:var(--text)}
+#here span{background:#0e1117cc;backdrop-filter:blur(6px);border:1px solid #ffffff22;border-radius:999px;padding:3px 10px;font-size:12px;color:#e8e6e1}
 #msgbox.rest{display:none}
 #msgbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px 14px;min-height:150px;position:relative;cursor:pointer}
-#who{display:none;position:absolute;top:-12px;left:16px;background:var(--accent);color:#1a1405;font-weight:700;font-size:13px;padding:3px 12px;border-radius:999px}
+#who{display:none;position:absolute;top:-12px;left:16px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:13px;padding:3px 12px;border-radius:999px}
 #who.on{display:block}
 #msg{font-size:16px;line-height:1.85;white-space:pre-wrap}
 #msgbox.more::after{content:'';position:absolute;right:16px;bottom:12px;width:8px;height:8px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);animation:bob 1s ease-in-out infinite}
@@ -43,18 +43,18 @@ header{display:flex;align-items:center;justify-content:space-between}
 #cmd.pad button{min-height:52px;font-size:20px;border-radius:50%;aspect-ratio:1;padding:0}
 #cmd button.back{background:transparent;color:var(--sub);border-style:dashed}
 #cmd.pad button.back{border-radius:14px;aspect-ratio:auto;grid-column:1/-1;font-size:14px}
-#cmd button.primary{background:var(--accent);color:#1a1405;border-color:var(--accent);font-weight:700}
+#cmd button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
 #cmd.one{grid-template-columns:1fr}
 #toast{position:fixed;left:50%;top:72px;transform:translate(-50%,-20px);opacity:0;background:#fff;color:#111;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 8px 24px #0006;transition:.3s;z-index:9;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center;line-height:1.5;word-break:auto-phrase;line-break:strict}
 /* 長い名前（資料の題など）は折り返す。2行になったら角を小さく */
 #toast.multi{border-radius:16px}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-.screen{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,#24304a 0%,var(--bg) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:5;text-align:center;padding:24px;overflow:auto}
+.screen{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,var(--glow) 0%,var(--bg) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:5;text-align:center;padding:24px;overflow:auto}
 .eyebrow{color:var(--accent);font-size:12px;letter-spacing:.35em}
-#title h1{font-family:'Shippori Mincho',serif;font-weight:800;font-size:44px;line-height:1.25;letter-spacing:.08em;text-shadow:0 4px 30px #000}
+#title h1{font-family:'Shippori Mincho',serif;font-weight:800;font-size:44px;line-height:1.25;letter-spacing:.08em;text-shadow:0 4px 30px var(--shade,#000)}
 #title p{color:var(--sub);font-size:14px;line-height:1.9}
 .big{width:240px;padding:14px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);font-size:15px;font-weight:500;cursor:pointer}
-.big.primary{background:var(--accent);color:#1a1405;border-color:var(--accent);font-weight:700}
+.big.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
 #prologue{justify-content:flex-start}
 #prologue .card{max-width:520px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px 22px;text-align:left;line-height:1.95;font-size:15px;margin:auto 0}
 #prologue h2{font-family:'Shippori Mincho',serif;font-size:24px;text-align:center;margin-bottom:14px}
@@ -65,8 +65,8 @@ header{display:flex;align-items:center;justify-content:space-between}
 .hide{display:none!important}
 
 #hdr-r{display:flex;gap:8px}
-.pill{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
-.pill b{background:var(--accent);color:#1a1405;border-radius:999px;font-size:11px;padding:0 7px;min-width:20px;text-align:center}
+.pill{display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
+.pill b{background:var(--accent);color:var(--on-accent);border-radius:999px;font-size:11px;padding:0 7px;min-width:20px;text-align:center}
 #modal{position:fixed;inset:0;background:#000a;z-index:8;display:flex;align-items:flex-end;justify-content:center}
 #modal .sheet{width:100%;max-width:560px;background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:20px 16px 26px;max-height:85vh;overflow:auto}
 #modal h3{font-family:'Shippori Mincho',serif;font-size:19px;margin-bottom:12px}
@@ -76,7 +76,7 @@ header{display:flex;align-items:center;justify-content:space-between}
 #modal .row small{display:block;color:var(--sub);font-size:12px;margin-top:2px}
 #modal .row[disabled]{opacity:.45;cursor:default}
 #modal .close{margin-top:6px;width:100%;padding:12px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--sub);font-size:14px;cursor:pointer}
-#card{position:fixed;inset:0;z-index:7;background:radial-gradient(ellipse at 50% 40%,#24304a 0%,var(--bg) 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;animation:fade .6s}
+#card{position:fixed;inset:0;z-index:7;background:radial-gradient(ellipse at 50% 40%,var(--glow) 0%,var(--bg) 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;animation:fade .6s}
 #card .n{color:var(--accent);letter-spacing:.35em;font-size:13px}
 #card .t{font-family:'Shippori Mincho',serif;font-weight:800;font-size:30px;letter-spacing:.08em}
 #card .tap{color:var(--sub);font-size:12px;margin-top:30px}
@@ -93,7 +93,7 @@ header{display:flex;align-items:center;justify-content:space-between}
 .nb-x{background:transparent;border:1px dashed var(--line);color:var(--sub);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}
 .nb-tabs{display:flex;gap:6px;padding:0 12px 10px;overflow-x:auto;border-bottom:1px solid var(--line)}
 .nb-tabs button{flex:none;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:8px 11px;font-size:12.5px;cursor:pointer}
-.nb-tabs button.on{background:var(--accent);color:#1a1405;border-color:var(--accent);font-weight:700}
+.nb-tabs button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
 .nb-body{flex:1;overflow:auto;padding:12px 14px 30px}
 .nb-entry{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 44px 11px 14px;margin-bottom:8px}
 .nb-entry.pinned{border-color:var(--accent)}
@@ -128,21 +128,21 @@ header{display:flex;align-items:center;justify-content:space-between}
 .nb-entry.selectable{cursor:pointer}
 .nb-entry.chosen{border-color:var(--accent2);box-shadow:0 0 0 2px var(--accent2) inset}
 #cmd button{position:relative}
-#cmd .badge{position:absolute;top:7px;right:9px;background:var(--accent2);color:#fff;border-radius:999px;font-size:11px;font-weight:700;min-width:20px;padding:1px 6px;line-height:1.5}
+#cmd .badge{position:absolute;top:7px;right:9px;background:var(--badge,var(--accent2));color:#fff;border-radius:999px;font-size:11px;font-weight:700;min-width:20px;padding:1px 6px;line-height:1.5}
 .big,.pill,#modal .row,.nb-tabs button,.nb-x{transition:transform .08s,filter .15s,background .15s}
 .big:active,.pill:active,#modal .row:not([disabled]):active,.nb-tabs button:active,.nb-x:active{transform:scale(.96);filter:brightness(1.25)}
 .big.going{filter:brightness(1.25);pointer-events:none}
 body.leaving::after{content:'開いています…';position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#0e1117cc;color:var(--text);font-size:15px;letter-spacing:.1em;animation:fade .2s}
-.nb-entry .done{display:inline-block;background:#3a4254;color:#c9ced8;border-radius:999px;font-size:10.5px;padding:0 8px;margin-right:6px}
+.nb-entry .done{display:inline-block;background:var(--panel2);color:var(--sub);border-radius:999px;font-size:10.5px;padding:0 8px;margin-right:6px}
 .nb-entry.is-done{background:#12151c;border-color:#20252f}
 .nb-entry.is-done .meta{color:var(--sub)}
-.nb-entry.is-done .txt{color:#a9b0bd}
+.nb-entry.is-done .txt{color:var(--sub)}
 .nb-ch{font-size:12px;color:var(--accent);letter-spacing:.12em;margin:14px 2px 6px;font-weight:700}
 .nb-ch:first-of-type{margin-top:6px}
 #modal .board .b-sus{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
-#modal .board .b-sus span{background:var(--accent);color:#1a1405;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;transition:.2s}
+#modal .board .b-sus span{background:var(--accent);color:var(--on-accent);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;transition:.2s}
 #modal .board .b-sus span.out{background:var(--panel2);color:var(--sub);text-decoration:line-through;font-weight:400}
-#modal .board .row.on{border-color:var(--accent);background:#2a2a20}
+#modal .board .row.on{border-color:var(--accent);background:var(--panel2)}
 #modal .board .row2{display:flex;gap:8px;margin-top:10px}
 #modal .board .row2 .big{flex:1;width:auto}
 #modal .board .row2 .big[disabled]{opacity:.4}
@@ -152,7 +152,7 @@ body.leaving::after{content:'開いています…';position:fixed;inset:0;z-ind
 /* 音のオン・オフ */
 .pill.off{color:var(--sub);text-decoration:line-through}
 #title .pill.sndt{position:absolute;top:14px;right:14px;font-size:12px}  /* 音のボタンは右上の端に */
-#title .credit{color:#5c6370;font-size:11px;line-height:1.7;max-width:320px;margin-top:6px}
+#title .credit{color:var(--sub);font-size:11px;line-height:1.7;max-width:320px;margin-top:6px}
 #sndpop{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px}
 #sndpop .sheet{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 18px 18px}
 #sndpop h3{font-family:'Shippori Mincho',serif;font-size:19px;margin-bottom:6px}
@@ -192,7 +192,7 @@ body.leaving::after{content:'開いています…';position:fixed;inset:0;z-ind
 #cmd button.nb{background:transparent;border:1.5px solid var(--accent);color:var(--accent);position:relative}
 #cmd .foot button.nb{border-radius:999px}
 #cmd .foot button.nb svg{width:18px;height:18px}
-#cmd button.nb:active{background:#2a2414}
+#cmd button.nb:active{background:var(--panel2)}
 #cmd .foot .badge{top:-8px;right:-4px}
 #cmd .badge:empty{display:none}
 #nbook{z-index:9}  /* 推理ボードの上でも開ける */
@@ -231,6 +231,16 @@ body.fixed #cmd .foot button{min-height:46px}
 #nbook .nb-entry.doc[data-doc]{cursor:pointer}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 
+/* doneMarks：読み終えた話題・調べ物（押せる。文字の濃さはコントラスト 4.5:1 以上の --sub に） */
+#cmd button.done{color:var(--sub);border-color:var(--line);background:transparent}
+#cmd button.done::after{content:'済';margin-left:6px;font-size:11px;padding:0 5px;border:1px solid var(--line);border-radius:4px;color:var(--sub)}
+/* fixedLayout：長いボタンの文字で枠が伸びないように、高さを決めて2行までにする。横にはみ出さない */
+body.fixed{overflow-x:hidden}
+body.fixed #cmd .grid button{height:60px;overflow:hidden}
+body.fixed #cmd .grid button span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#here .dbg-step{background:#5a2a8a;color:#fff}
+body.fixed .pill{min-height:44px}
+
 </style>
 </head>
 <body>
@@ -255,6 +265,9 @@ const D = JSON.parse(document.getElementById('game-data').textContent);
 // fixedLayout：文の枠の高さとボタンの位置を固定する（長い文は4行ずつに区切り、「つぎへ」で続きを出す）。陽の名でシリーズで使う
 if (D.fixedLayout)
     document.body.classList.add('fixed');
+// theme（game.json）：色の変数を作品ごとに差し替える（例 {"--bg": "#f3eee3"}）
+if (D.theme)
+    Object.entries(D.theme).forEach(([k, v]) => document.documentElement.style.setProperty(k, String(v)));
 const KEY = 'mg:' + D.id;
 const $ = (id) => document.getElementById(id);
 const SLOTS = 3;
@@ -622,7 +635,7 @@ function renderScene() {
     if (!bgmHeld)
         snd.bgm(chapterBgm()); // 条件つきの章の曲は、進み具合で切り替わる
     setScene(bgOf(L.bg), L.name, ch().label || '現在地');
-    $('here').innerHTML = here(L).map(p => `<span>${person(p).name}</span>`).join('');
+    $('here').innerHTML = here(L).map(p => `<span>${person(p).name}</span>`).join('') + (DEBUG && curStepId() ? `<span class="dbg-step">${esc(curStepId())}</span>` : ''); // デバッグのときだけ、いまのステップを出す
 }
 const IC = {
     '移動': '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
@@ -1438,7 +1451,7 @@ function talk(p) {
     }
     if (e && e.topics) {
         const ts = topicsOf(p);
-        btns([...ts.map(t => [(D.topics && D.topics[t]) || t, () => talkTopic(p, t)]), nbB(), ['もどる', askMenu, 'back']], person(p).name + 'に、何を聞く？');
+        btns([...ts.map(t => [(D.topics && D.topics[t]) || t, () => talkTopic(p, t), doneCls(p === AS() && t === HT() ? null : peekEntry(e.topics[t], 'talk:' + p + ':' + t))]), nbB(), ['もどる', askMenu, 'back']], person(p).name + 'に、何を聞く？');
         return updateNbBadge();
     }
     backTo = 'ask';
@@ -1482,7 +1495,9 @@ function talkTopic(p, t) {
 // 調べられる物。"objs" の値は名前か {"name": ..., "if": 条件}（条件が合わないあいだは一覧に出さない。運び出した遺体など）
 const objName = v => (typeof v === 'string' ? v : v.name);
 const objsHere = () => Object.entries(loc().objs || {}).filter(([, v]) => typeof v === 'string' || !v.if || cond(v.if));
-function lookMenu() { btns([...objsHere().map(([o, v]) => [objName(v), () => look(o)]), nbB(), back], '何を調べる？'); updateNbBadge(); }
+function lookMenu() { btns([...objsHere().map(([o, v]) => [objName(v), () => look(o), doneCls(peekEntry((ch().look || {})[o], 'look:' + S.loc + ':' + o))]), nbB(), back], '何を調べる？'); updateNbBadge(); }
+// doneMarks（game.json）：次に出る文をもう読んだ話題・調べ物に「済」を付けて淡くする（押せる。中身が変われば外れる）
+function doneCls(r) { return D.doneMarks && r && r.text && heardSet().has(r.text) ? 'done' : undefined; }
 // 調べたあとも「何を調べる？」に残る
 function look(o) {
     backTo = 'look';

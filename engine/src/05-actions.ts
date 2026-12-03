@@ -172,7 +172,7 @@ function talk(p) {
   if (hint) { bumpTalk(p); S.v.hints = (S.v.hints || 0) + 1; backTo = 'ask'; return act(hint, { p }); }
   if (e && e.topics) {
     const ts = topicsOf(p);
-    btns([...ts.map(t => [(D.topics && D.topics[t]) || t, () => talkTopic(p, t)]), nbB(), ['もどる', askMenu, 'back']], person(p).name + 'に、何を聞く？');
+    btns([...ts.map(t => [(D.topics && D.topics[t]) || t, () => talkTopic(p, t), doneCls(p === AS() && t === HT() ? null : peekEntry(e.topics[t], 'talk:' + p + ':' + t))]), nbB(), ['もどる', askMenu, 'back']], person(p).name + 'に、何を聞く？');
     return updateNbBadge();
   }
   backTo = 'ask';
@@ -207,7 +207,9 @@ function talkTopic(p, t) {
 // 調べられる物。"objs" の値は名前か {"name": ..., "if": 条件}（条件が合わないあいだは一覧に出さない。運び出した遺体など）
 const objName = v => (typeof v === 'string' ? v : v.name);
 const objsHere = () => Object.entries(loc().objs || {}).filter(([, v]) => typeof v === 'string' || !v.if || cond(v.if));
-function lookMenu() { btns([...objsHere().map(([o, v]) => [objName(v), () => look(o)]), nbB(), back], '何を調べる？'); updateNbBadge(); }
+function lookMenu() { btns([...objsHere().map(([o, v]) => [objName(v), () => look(o), doneCls(peekEntry((ch().look || {})[o], 'look:' + S.loc + ':' + o))]), nbB(), back], '何を調べる？'); updateNbBadge(); }
+// doneMarks（game.json）：次に出る文をもう読んだ話題・調べ物に「済」を付けて淡くする（押せる。中身が変われば外れる）
+function doneCls(r) { return D.doneMarks && r && r.text && heardSet().has(r.text) ? 'done' : undefined; }
 // 調べたあとも「何を調べる？」に残る
 function look(o) {
   backTo = 'look';

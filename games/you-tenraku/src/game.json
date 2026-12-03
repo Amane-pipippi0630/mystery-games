@@ -119,6 +119,8 @@
   },
   "talkPause": true,
   "fixedLayout": true,
+  "doneMarks": true,
+  "theme": {"--on-accent": "#ffffff", "--glow": "#fbf8f1", "--shade": "#0000", "--badge": "#1f3a66", "--bg": "#f3eee3", "--panel": "#fbf8f1", "--panel2": "#ebe4d5", "--line": "#c9bfac", "--text": "#1c2740", "--sub": "#4f5a70", "--accent": "#1f3a66", "--accent2": "#b3261e", "--blue": "#2c5788"},
   "docView": true,
   "lookHint": "蒼「{name}、まだ見てないですよね」",
   "assistant": "ao",

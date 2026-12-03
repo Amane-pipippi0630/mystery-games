@@ -87,7 +87,7 @@ function renderScene() {
   snd.amb(locAmb());
   if (!bgmHeld) snd.bgm(chapterBgm());   // 条件つきの章の曲は、進み具合で切り替わる
   setScene(bgOf(L.bg), L.name, ch().label || '現在地');
-  $('here').innerHTML = here(L).map(p => `<span>${person(p).name}</span>`).join('');
+  $('here').innerHTML = here(L).map(p => `<span>${person(p).name}</span>`).join('') + (DEBUG && curStepId() ? `<span class="dbg-step">${esc(curStepId())}</span>` : '');   // デバッグのときだけ、いまのステップを出す
 }
 
 const IC = {
