@@ -1340,7 +1340,9 @@ def you_tenraku_ch5(b):
     do_all([("聞く", "澄子", "いまのこと"), ("聞く", "澄子", "お酒のこと"), ("聞く", "澄子", "写真のこと"), ("聞く", "澄子", "会社のこと"),
             ("聞く", "澄子", "検査の記録"), ("聞く", "蒼", "いまのこと"), ("調べる", "仏壇"), ("調べる", "壁の写真"), ("調べる", "陶器の瓶"), ("調べる", "こたつ")])
     assert "kazoku" in state(pg)["items"]
-    do_all([("移動", "ターミナル")])                          # 着いたらメールが届く（調べなくても写真のカードが出る）
+    click(pg, "移動", "ターミナル")                            # 着いたらメールが届く（調べなくても写真のカードが出る）
+    assert [x.strip() for x in pg.locator("#cmd button").all_inner_texts()] == ["つぎへ"]   # 読み終えるまで聞く・調べるは出さない
+    advance(pg)
     assert state(pg)["f"].get("l5_mail") and any(c.get("id") == "kan_photo" for c in state(pg)["cards"])
     click(pg, "移動"); assert "松浦家" not in pg.inner_text("#cmd"); pg.locator("#cmd button", has_text="もどる").first.click()   # 一度出たら戻らない
     do_all([("聞く", "蒼", "相談する")])
