@@ -8,7 +8,7 @@ function startChapter(id) {
   resetFor(C);
   store.set('chap:' + id, snapshot((C.label ? C.label + ' ' : '') + (C.title || '') + 'のはじめ'));
   // start.do：章のはじめにすぐ行う効果（解決編の場面を始める など）
-  const go = () => { if (C.audio && C.audio.hush) snd.hush(); snd.bgm(chapterBgm()); renderScene(); say(C.start.text); autosave(); main(); if (C.recap) showRecap(); if (C.start.do) { pending = {}; openBefore = openLocs(); run(C.start.do); actSaid = true; after(); } };
+  const go = () => { bgmHeld = false; if (C.audio && C.audio.hush) snd.hush(); snd.bgm(chapterBgm()); renderScene(); say(C.start.text); autosave(); main(); if (C.recap) showRecap(); if (C.start.do) { pending = {}; openBefore = openLocs(); run(C.start.do); actSaid = true; after(); } };
   if (C.card === false) return go();
   const card = document.createElement('div'); card.id = 'card';
   card.innerHTML = `<div class="n">${C.label || ''}</div><div class="t">${C.title || ''}</div><div class="tap">タップしてすすむ</div>`;

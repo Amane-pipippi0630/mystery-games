@@ -261,6 +261,7 @@ function playEvent(id) {
   const next = () => {
     if (k < E.pages.length) { say(E.pages[k++]); nextBtn(next); return; }
     if ('bgm' in E && !E.bgmKeep) snd.bgm(chapterBgm());
+    if (E.bgmKeep) bgmHeld = true;
     pending = {}; openBefore = openLocs(); run(E.do);
     renderScene(); after();
   };

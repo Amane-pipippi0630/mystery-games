@@ -2,7 +2,7 @@
   "id": "ch2",
   "label": "第二章",
   "title": "同じ場所",
-  "audio": {"bgm": "you_incident"},
+  "audio": {"bgm": [{"if": "flag:c2_taiki", "bgm": "you_daily"}, {"bgm": "you_incident"}]},
   "start": {
     "loc": "cabin",
     "text": "23時すぎ。\n\n通路を走る足音と、どこかの扉を叩く音で、陽は目を覚ました。"

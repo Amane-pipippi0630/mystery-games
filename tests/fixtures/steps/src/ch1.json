@@ -27,6 +27,7 @@
       ]
     }
   ],
+  "audio": {"bgm": [{"if": "step:s2", "bgm": "you_incident"}, {"bgm": "you_daily"}]},
   "locations": {
     "heya": {
       "name": "部屋",

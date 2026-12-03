@@ -47,5 +47,9 @@
   },
   "doneMarks": true,
   "fixedLayout": true,
-  "talkPause": true
+  "talkPause": true,
+  "audio": {
+    "base": "../../../audio/",
+    "bgm": "you_daily"
+  }
 }
