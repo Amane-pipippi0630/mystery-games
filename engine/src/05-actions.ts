@@ -70,6 +70,19 @@ function after() {
     const t = (ch().triggers || []).find(r => cond(r.if));
     if (t) { pending = {}; run(t.do); Object.assign(p, pending); pending = {}; }
   }
+  // ステップ制：必須がそろって、決めた場所へ移ったら（場所の指定がなければ、そろった時点で）次のステップへ
+  const moved = justMoved; justMoved = false;
+  if (!p.event && !p.ending && !p.chapter && !p.puzzle && !p.choice && !p.search) {
+    const st = curStep();
+    if (st && cond(st.need) && (!st.at || (moved && S.loc === st.at))) {
+      if (!SIM && st.semi && !cond(st.semi) && !S.seq['semiask:' + S.chapter + ':' + st.id]) {
+        S.seq['semiask:' + S.chapter + ':' + st.id] = 1; autosave();
+        const ask = () => { say(st.semiAsk || ch().semiAsk || D.semiAsk || 'まだ聞けそうな話がありそうだ。…先へ進む？', { p: AS() || null }); btns([['進む', () => { pending = {}; nextStep(st); actSaid = false; after(); }, 'primary'], ['もう少し聞く', () => main()]], null, 'list'); };
+        return said ? nextBtn(ask) : ask();
+      }
+      pending = {}; nextStep(st); Object.assign(p, pending); pending = {};
+    }
+  }
   autosave();
   if (p.event) return gate(null, () => playEvent(p.event));
   if (SIM && p.puzzle) { S.simPuzzle = p.puzzle; return; }
@@ -93,8 +106,9 @@ function moveMenu() {
   const ids = Object.keys(ch().locations).filter(k => k !== S.loc && avail(k));
   btns([...ids.map(k => [ch().locations[k].name, () => moveTo(k)]), back], 'どこへ行く？');
 }
+let justMoved = false;   // ステップ制：場所への移動をきっかけにステップが進む
 function moveTo(id) {
-  snd.se('step');
+  snd.se('step'); justMoved = true;
   S.loc = id; S.v.turns = (S.v.turns || 0) + 1; pending = {}; openBefore = openLocs();
   runAll(ch().onMove);
   renderScene();
@@ -128,6 +142,8 @@ const heardSet = () => new Set(S.log.map(e => e.t));
 function askMenu() { btns([...here().map(p => [person(p).name, () => talk(p)]), nbB(), back], 'だれに聞く？'); updateNbBadge(); }
 // 助手（game.json の assistant）に聞くと、この場所でまだ大事な話を聞いていない人を教えてくれる
 function assistantHint(tmpl?) {
+  const sh = stepHint();
+  if (sh) return sh;
   const heard = heardSet();
   // 同じ人の聞き残しを教えるのは、その章で1回だけ（2回目からはふだんのヒントに進む）
   const q = here().find(p => p !== AS() && hasNewTalk(p, heard) && !S.seq['ahint:' + S.chapter + ':' + p]);
@@ -379,3 +395,52 @@ function openBoard(id) {
   draw();
 }
 
+
+// ---------- ステップ制 ----------
+// 章の "steps": [{ id, need（必須の条件）, semi（準必須の条件）, at（移行のきっかけの場所）, do（移行のときの効果）, ready（必須がそろったあとの相談の台詞）, semiAsk }]
+// いまのステップは S.f['__step_<章>'] に置く（セーブの形は変えない）。最後のステップを終えると '__done'
+const stepKey = () => '__step_' + S.chapter;
+function curStepId() {
+  const st = ch().steps;
+  if (!st || !st.length) return null;
+  return S.f[stepKey()] || st[0].id;
+}
+function curStep() {
+  const id = curStepId();
+  return id ? (ch().steps.find(x => x.id === id) || null) : null;
+}
+function nextStep(st) {
+  const L = ch().steps, i = L.indexOf(st);
+  S.f[stepKey()] = i + 1 < L.length ? L[i + 1].id : '__done';
+  run(st.do);
+}
+// 相談したとき：必須がそろっていれば ready の台詞、まだなら、残っている必須の話題・調べ物がどこにあるかを教える
+function stepHint() {
+  const st = curStep();
+  if (!st) return null;
+  if (cond(st.need)) return st.ready ? { text: st.ready } : null;
+  const unmet = ((st.need || '').match(/flag:[A-Za-z0-9_\-]+/g) || []).map(x => x.slice(5)).filter(f => !S.f[f]);
+  for (const f of unmet) {
+    const hit = findSource(f);
+    if (hit) return { text: fmt(hit.kind === 'look' ? (ch().needLookHint || D.needLookHint || '{place}の{name}を、まだ調べていない。') : (ch().needTalkHint || D.needTalkHint || '{place}で、{name}さんにまだ聞けることがありそうだ。'), hit) };
+  }
+  return null;
+}
+const setsFlag = (e, f) => JSON.stringify(e || '').includes('"flag:' + f + '"');
+// フラグ f を立てる話題・調べ物が、いま行ける場所のどこにあるか
+function findSource(f) {
+  const C = ch();
+  for (const [lid, L] of Object.entries(C.locations)) {
+    if (!cond(L.unlock) && S.loc !== lid) continue;
+    for (const [o, v] of Object.entries(L.objs || {})) {
+      if (typeof v !== 'string' && v.if && !cond(v.if)) continue;
+      if (setsFlag((C.look || {})[o], f)) return { kind: 'look', place: L.name, name: objName(v) };
+    }
+    for (const x of L.people || []) {
+      const p = typeof x === 'string' ? x : x.id;
+      if (typeof x !== 'string' && x.if && !cond(x.if)) continue;
+      if (p !== AS() && setsFlag((C.talk || {})[p], f)) return { kind: 'talk', place: L.name, name: short(p) };
+    }
+  }
+  return null;
+}

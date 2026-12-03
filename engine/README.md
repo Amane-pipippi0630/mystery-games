@@ -16,6 +16,33 @@ tools/build.py     組み立てと点検
 tests/run.py       動作テスト
 ```
 
+## ステップ制（章の "steps"。第3作から）
+
+章をいくつかの段（ステップ）に分ける。段の中では場所を自由に行き来でき、必須がそろって決めた場所へ移ると次の段へ進む。
+
+```json
+"steps": [
+  {"id": "s1", "need": "flag:a && flag:b", "semi": "flag:c", "at": "minato",
+   "ready": "蒼「そろいました。港へ行きましょう」", "semiAsk": "蒼「まだ聞けそうな話がありますけど、行きますか？」",
+   "do": ["event:s1_end"]},
+  {"id": "s2", "need": "flag:d", "do": ["chapter:ch2"]}
+]
+```
+
+| 項目 | 意味 |
+|---|---|
+| `need` | 必須（条件式）。そろうまで次へ進まない |
+| `semi` | 準必須（条件式）。進む直前に、まだそろっていなければ一度だけ確かめる（「進む／もう少し聞く」）。2回目からは確かめない |
+| `at` | 移行のきっかけになる場所。この場所へ移ったときに進む。省略すると、必須がそろった時点で進む |
+| `do` | 移行のときの効果（移行のイベントなど） |
+| `ready` | 必須がそろったあと、助手に相談したときの台詞 |
+| `semiAsk` | 準必須の確かめの台詞（章の `semiAsk`・game.json の `semiAsk` でもまとめて書ける） |
+
+- 条件式の `step:<id>` で、いまの段を判定できる（人がいる・話題が出る・場所が開く、を段で変える）
+- 助手に相談すると、必須がまだなら、残っている必須のフラグを立てる話題・調べ物がどこにあるかを教える。文は game.json（または章）の `needTalkHint`（`{place}`・`{name}`）と `needLookHint` で書く
+- いまの段は `S.f['__step_<章>']` に入る（セーブの形は変えない）。最後の段を終えると `__done`
+- 「前に調べて中身が同じ物」は、`need` に入れず、調べるのルールに `"optional": true` を付ける
+
 ## シナリオの点検（組み立てのときに毎回）
 
 - **形**：game.json・章の JSON・hub/hub.json が、schemas/*.schema.json の形に合うか（jsonschema があれば）。形の元は engine/src/types.d.ts の型で、型を変えたら `tools/make_schemas.sh` で作り直す（要 `npm install -g ts-json-schema-generator`）。VS Code では .vscode/settings.json により、シナリオの JSON に補完とエラー表示が出る

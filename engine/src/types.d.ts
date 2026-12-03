@@ -49,6 +49,21 @@ interface EventDef {
   amb?: string | null;
   [k: string]: any;
 }
+/** ステップ制の1段。必須（need）がそろって at の場所へ移ると、do を実行して次の段へ */
+interface StepDef {
+  id: string;
+  /** 必須：この条件がそろうと次へ進める */
+  need: Cond;
+  /** 準必須：進む前に、まだそろっていなければ一度だけ確かめる */
+  semi?: Cond;
+  /** 移行のきっかけになる場所（省略すると、必須がそろった時点で進む） */
+  at?: string;
+  do?: Effect[];
+  /** 必須がそろったあと、助手に相談したときの台詞 */
+  ready?: string;
+  /** 準必須が残っているときの確かめの台詞 */
+  semiAsk?: string;
+}
 interface ChapterDef {
   id?: string;
   label?: string;
@@ -65,6 +80,8 @@ interface ChapterDef {
   accuse?: any;
   choices?: Record<string, any>;
   think?: any;
+  /** ステップ制（第3作から）。条件式では step:<id> でいまのステップを判定できる */
+  steps?: StepDef[];
   [k: string]: any;
 }
 interface GameData {

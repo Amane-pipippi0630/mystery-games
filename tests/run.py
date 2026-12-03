@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """エンジンとゲームの動作テスト（Playwright）。
 
-  python3 tools/build.py shiomi-port && python3 tools/build.py tests/fixtures/mini
+  python3 tools/build.py shiomi-port && python3 tools/build.py tests/fixtures/mini && python3 tools/build.py tests/fixtures/steps
   python3 tests/run.py
 """
 import json
@@ -1038,6 +1038,39 @@ def fixed_layout(b):
     return pg.errs
 
 
+STEPS = (ROOT / "tests/fixtures/steps/index.html").as_uri()
+
+
+@test
+def steps(b):
+    """ステップ制：相談すると残っている必須の場所を教え、そろうと台詞が変わる。決めた場所へ移ると、準必須が残っていれば一度だけ確かめ、進むと次のステップへ（step: 条件で話題が変わる）"""
+    pg = page(b, STEPS)
+    pg.click("#title >> text=はじめから")
+    def hint():
+        click(pg, "聞く", "宮下蒼", "相談する"); m = msg(pg); advance(pg); return m
+    assert "部屋の番場さん" in hint()
+    click(pg, "聞く", "番場", "いまのこと"); advance(pg)
+    assert "部屋の箱" in hint()
+    click(pg, "調べる", "箱"); advance(pg)
+    assert "出口へ行きましょう" in hint()                      # 必須がそろった合図
+    click(pg, "移動", "出口")
+    assert "千田さんの話、まだ" in msg(pg)                      # 準必須の確かめ（一度だけ）
+    pg.locator("#cmd button", has_text="もう少し聞く").click()
+    assert state(pg)["f"].get("__step_ch1") is None
+    click(pg, "移動", "部屋"); click(pg, "移動", "出口")          # 2回目は確かめずに進む
+    advance(pg)
+    S = state(pg); assert S["f"].get("__step_ch1") == "s2" and S["loc"] == "rouka", S["f"]
+    click(pg, "聞く", "千田")
+    assert "ゆうべのこと" in pg.inner_text("#cmd") and "いまのこと" not in pg.inner_text("#cmd")
+    pg.locator("#cmd button", has_text="ゆうべのこと").click()
+    for _ in range(10):
+        if "完" in (pg.evaluate("window.__mg.said") or ""): break
+        if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+        else: break
+    assert state(pg)["done"]
+    return pg.errs
+
+
 @test
 def scenario_check(b):
     """シナリオの点検（第2段）：立てていないフラグ・set していない変数を条件で使うとエラー、形の合わない JSON もエラー。今ある全作品はエラーなし"""
@@ -1863,7 +1896,7 @@ def item_info(b):
 
 if __name__ == "__main__":
     import subprocess
-    for f in ["tests/fixtures/mini", "tests/fixtures/deadend", "tests/fixtures/extras"]:
+    for f in ["tests/fixtures/mini", "tests/fixtures/deadend", "tests/fixtures/extras", "tests/fixtures/steps"]:
         subprocess.run(["python3", str(ROOT / "tools/build.py"), str(ROOT / f)], check=True, capture_output=True)
     ok = 0
     with sync_playwright() as p:

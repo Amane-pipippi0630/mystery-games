@@ -1,0 +1,28 @@
+{
+  "id": "ch1",
+  "label": "第一章",
+  "title": "ステップ",
+  "card": false,
+  "start": {"loc": "heya", "text": "部屋にいる。"},
+  "steps": [
+    {"id": "s1", "need": "flag:t_b && flag:l_box", "semi": "flag:t_c", "at": "goal",
+     "ready": "蒼「そろったみたいです。出口へ行きましょう」", "semiAsk": "蒼「千田さんの話、まだですよ。行きますか？」",
+     "do": ["event:mid"]},
+    {"id": "s2", "need": "flag:t_c2", "do": ["ending:end"]}
+  ],
+  "locations": {
+    "heya": {"name": "部屋", "people": ["ao", "b"], "objs": {"box": "箱"}, "arrive": "部屋に戻った。"},
+    "rouka": {"name": "廊下", "people": ["ao", "c"], "arrive": "廊下に出た。"},
+    "goal": {"name": "出口", "unlock": "flag:t_b", "people": ["ao"], "arrive": "出口に来た。"}
+  },
+  "look": {"box": {"text": "箱の中に、鍵があった。", "do": ["flag:l_box"]}},
+  "talk": {
+    "ao": {"topics": {"hint": [{"hints": ["蒼「うーん」"]}]}},
+    "b": {"topics": {"ima": {"text": "番場「鍵は箱の中だよ」", "do": ["flag:t_b"]}}},
+    "c": {"topics": {
+      "ima": [{"if": "step:s1", "text": "千田「ゆうべは静かだった」", "do": ["flag:t_c"]}],
+      "yoru": [{"if": "step:s2", "text": "千田「…実は、見たんです」", "do": ["flag:t_c2"]}]
+    }}
+  },
+  "events": {"mid": {"pages": ["扉が開いた。"], "do": ["goto:rouka"]}}
+}
