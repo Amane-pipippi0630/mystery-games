@@ -102,6 +102,13 @@ interface GameData {
   talkPause?: boolean;
   docView?: boolean;
   lookHint?: string;
+  /** 読み終えた話題・調べ物に「済」を付けて淡くする */
+  doneMarks?: boolean;
+  /** 色の変数の差し替え（例 {"--bg": "#f3eee3"}） */
+  theme?: Record<string, string>;
+  needTalkHint?: string;
+  needLookHint?: string;
+  semiAsk?: string;
   [k: string]: any;
 }
 
