@@ -96,7 +96,9 @@ class Checker:
                     self.err(where, f"場所 {n} はありません")
                 elif k == "talked" and n not in self.g["people"]:
                     self.err(where, f"人物 {n} は people にありません")
-                elif k not in ("has", "flag", "here", "var", "talked"):
+                elif k == "step" and n not in [x.get("id") for x in ch.get("steps", [])]:
+                    self.err(where, f"ステップ {n} はこの章の steps にありません")
+                elif k not in ("has", "flag", "here", "var", "talked", "step"):
                     self.err(where, f"不明な条件 {k}:")
         if depth:
             self.err(where, f"かっこの数が合いません: {src}")
@@ -212,7 +214,7 @@ def check_refs(c, g):
                     sets_v.add(a.split("=")[0])
                 elif kind == "inc":
                     sets_v.add(a)
-        elif k in ("if", "unlock") and isinstance(v, str):
+        elif k in ("if", "unlock", "need", "semi") and isinstance(v, str):
             for t in TOK.findall(v):
                 m = TERM.match(t)
                 if not m:
@@ -406,6 +408,18 @@ def check(g):
                 if it not in g["items"]:
                     c.err(f"{w}.show.{p}", f"アイテム {it} は items にありません")
                 c.entry(f"{w}.show.{p}.{it}", e, ch)
+        sids = [x.get("id") for x in ch.get("steps", [])]
+        if len(set(sids)) != len(sids):
+            c.err(f"{w}.steps", "ステップの id が重なっています")
+        for x in ch.get("steps", []):
+            sw = f"{w}.steps.{x.get('id')}"
+            if not x.get("need"):
+                c.err(sw, "need（必須の条件）がありません")
+            c.cond(sw, x.get("need"), ch)
+            c.cond(sw, x.get("semi"), ch)
+            if x.get("at") and x["at"] not in ch["locations"]:
+                c.err(sw, f"at の場所 {x['at']} はありません")
+            c.effects(sw, x.get("do"), ch)
         all_objs = {o for L in ch["locations"].values() for o in (L.get("objs") or {})}
         for o, e in looks.items():
             c.entry(f"{w}.look.{o}", e, ch)

@@ -74,6 +74,7 @@ function term(t, src) {
   if (k === 'has') return S.items.includes(n);
   if (k === 'flag') return !!S.f[n];
   if (k === 'here') return S.loc === n;
+  if (k === 'step') return curStepId() === n;   // ステップ制：いまのステップ
   if (k === 'var' || k === 'talked') {
     const x = k === 'var' ? (S.v[n] || 0) : (S.seq['talkc:' + S.chapter + ':' + n] || 0);
     if (!op) return x > 0;
