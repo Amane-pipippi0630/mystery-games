@@ -106,6 +106,8 @@ interface GameData {
   doneMarks?: boolean;
   /** 色の変数の差し替え（例 {"--bg": "#f3eee3"}） */
   theme?: Record<string, string>;
+  /** 見た目の型（"paper"：紙色の地に濃紺の枠、太字を使わない書体） */
+  look?: string;
   needTalkHint?: string;
   needLookHint?: string;
   semiAsk?: string;

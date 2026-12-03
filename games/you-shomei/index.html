@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>署名のない記事</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--on-accent:#1a1405;--glow:#24304a;--bg:#0e1117;--panel:#171b24;--panel2:#1f2430;--line:#2b3140;--text:#e8e6e1;--sub:#9aa1ae;--accent:#d9a441;--accent2:#c2553f;--blue:#7fa7d6}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -241,6 +241,23 @@ body.fixed #cmd .grid button span{display:-webkit-box;-webkit-line-clamp:2;-webk
 #here .dbg-step{background:#5a2a8a;color:#fff}
 body.fixed .pill{min-height:44px}
 
+/* look:"paper"（陽の名で・設計書 v2 第10節）：太字を使わない（500、強調は600まで）、字間 .05em、ボタンは一段明るい地に濃紺 1.5px の枠、アイコンは文字の 0.7 倍で横並び */
+body.look-paper{letter-spacing:.05em}
+body.look-paper #msg{font-weight:500}
+body.look-paper #locname,body.look-paper #title h1,body.look-paper #card .t,body.look-paper #prologue h2,body.look-paper .nb-head h3,body.look-paper #modal h3{font-weight:600}
+body.look-paper #who,body.look-paper #toast,body.look-paper .nb-tabs button.on,body.look-paper .nb-entry .meta,body.look-paper #prologue .cast span,body.look-paper #cmd button.primary,body.look-paper .big.primary{font-weight:600}
+body.look-paper #cmd button,body.look-paper .big,body.look-paper .pill,body.look-paper .nb-tabs button,body.look-paper .nb-x{background:var(--btn,#fffdf6);border:1.5px solid var(--text);color:var(--text);font-weight:500;letter-spacing:.05em}
+body.look-paper #cmd button{font-size:15px;flex-direction:row;gap:6px;padding:8px 10px}
+body.look-paper #cmd button svg{width:.7em;height:.7em;flex:none;stroke:var(--text);stroke-width:2.4}
+body.look-paper #cmd button:active{background:var(--panel2)}
+body.look-paper #cmd button.primary,body.look-paper .big.primary,body.look-paper .nb-tabs button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+body.look-paper #cmd button.back{background:transparent;border-style:dashed;color:var(--sub);border-color:var(--sub)}
+body.look-paper #cmd button.nb{border-width:2px;border-color:var(--text);color:var(--text)}
+body.look-paper #cmd button.done{background:transparent;color:var(--sub);border-color:var(--line)}
+body.look-paper #cmd .badge{color:var(--bg);font-weight:600}
+body.look-paper .pill.dbg{border-color:#e0a43a;color:#a86a00}
+body.look-paper #cmd .foot button.nb svg{width:.7em;height:.7em}
+
 </style>
 </head>
 <body>
@@ -266,6 +283,8 @@ const D = JSON.parse(document.getElementById('game-data').textContent);
 if (D.fixedLayout)
     document.body.classList.add('fixed');
 // theme（game.json）：色の変数を作品ごとに差し替える（例 {"--bg": "#f3eee3"}）
+if (D.look)
+    document.body.classList.add('look-' + D.look); // look（game.json）：見た目の型。"paper" は紙の書体・ボタン（陽の名で）
 if (D.theme)
     Object.entries(D.theme).forEach(([k, v]) => document.documentElement.style.setProperty(k, String(v)));
 const KEY = 'mg:' + D.id;

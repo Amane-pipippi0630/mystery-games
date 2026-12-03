@@ -1050,6 +1050,8 @@ def steps(b):
         click(pg, "聞く", "宮下蒼", "相談する"); m = msg(pg); advance(pg); return m
     assert "部屋の番場さん" in hint()
     bgm = lambda: pg.evaluate("window.__mg.sound")["bgm"]
+    assert "look-paper" in pg.evaluate("document.body.className")   # look:"paper"：ボタンは太字にしない
+    assert pg.evaluate("getComputedStyle(document.querySelector('#cmd button')).fontWeight") == "500"
     assert bgm() == "you_daily"                                # 章の曲（条件つきのリスト）
     click(pg, "聞く", "番場", "いまのこと"); advance(pg)
     assert "部屋の箱" in hint()

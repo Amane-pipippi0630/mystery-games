@@ -51,5 +51,6 @@
   "audio": {
     "base": "../../../audio/",
     "bgm": "you_daily"
-  }
+  },
+  "look": "paper"
 }
