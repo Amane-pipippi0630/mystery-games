@@ -619,6 +619,8 @@ function renderScene() {
     const L = loc();
     updateNbBadge();
     snd.amb(locAmb());
+    if (!bgmHeld)
+        snd.bgm(chapterBgm()); // 条件つきの章の曲は、進み具合で切り替わる
     setScene(bgOf(L.bg), L.name, ch().label || '現在地');
     $('here').innerHTML = here(L).map(p => `<span>${person(p).name}</span>`).join('');
 }
@@ -858,7 +860,13 @@ const snd = (() => {
         get enabled() { return !!A; },
     };
 })();
-const chapterBgm = () => (ch().audio && ch().audio.bgm) || (D.audio && D.audio.bgm) || null;
+// 章の audio.bgm は曲名か、条件つきのリスト [{"if": 条件, "bgm": 曲名}, {"bgm": 曲名}]（上から最初に当てはまったもの）
+function chapterBgm() {
+    const b = ch().audio && ch().audio.bgm;
+    const r = Array.isArray(b) ? (b.find(x => !x.if || cond(x.if)) || {}).bgm : b;
+    return r || (D.audio && D.audio.bgm) || null;
+}
+let bgmHeld = false; // "bgmKeep" のイベントで変えた曲を、章の曲で上書きしない（章が変わると解ける）
 const locAmb = () => { const C = ch().audio && ch().audio.amb, G = D.audio && D.audio.amb; return (C && S.loc in C ? C[S.loc] : G && G[S.loc]) || null; };
 function soundBtn(el) {
     if (!snd.enabled) {
@@ -1551,6 +1559,8 @@ function playEvent(id) {
         }
         if ('bgm' in E && !E.bgmKeep)
             snd.bgm(chapterBgm());
+        if (E.bgmKeep)
+            bgmHeld = true;
         pending = {};
         openBefore = openLocs();
         run(E.do);
@@ -1796,7 +1806,7 @@ function startChapter(id) {
     resetFor(C);
     store.set('chap:' + id, snapshot((C.label ? C.label + ' ' : '') + (C.title || '') + 'のはじめ'));
     // start.do：章のはじめにすぐ行う効果（解決編の場面を始める など）
-    const go = () => { if (C.audio && C.audio.hush)
+    const go = () => { bgmHeld = false; if (C.audio && C.audio.hush)
         snd.hush(); snd.bgm(chapterBgm()); renderScene(); say(C.start.text); autosave(); main(); if (C.recap)
         showRecap(); if (C.start.do) {
         pending = {};

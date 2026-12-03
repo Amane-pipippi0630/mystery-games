@@ -11,5 +11,6 @@
   "topics": {"hint": "相談する", "ima": "いまのこと", "yoru": "ゆうべのこと"},
   "needTalkHint": "蒼「{place}の{name}さんに、まだ聞けることがありそうです」",
   "needLookHint": "蒼「{place}の{name}、まだ見てないですよね」",
+  "audio": {"base": "../../../audio/", "bgm": "you_daily"},
   "endings": {"end": {"pages": ["おしまい。"], "ranks": [{"label": "OK"}], "result": "完 {rank}"}}
 }

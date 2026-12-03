@@ -10,6 +10,7 @@
      "do": ["event:mid"]},
     {"id": "s2", "need": "flag:t_c2", "do": ["ending:end"]}
   ],
+  "audio": {"bgm": [{"if": "step:s2", "bgm": "you_incident"}, {"bgm": "you_daily"}]},
   "locations": {
     "heya": {"name": "部屋", "people": ["ao", "b"], "objs": {"box": "箱"}, "arrive": "部屋に戻った。"},
     "rouka": {"name": "廊下", "people": ["ao", "c"], "arrive": "廊下に出た。"},

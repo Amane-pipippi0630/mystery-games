@@ -1043,12 +1043,14 @@ STEPS = (ROOT / "tests/fixtures/steps/index.html").as_uri()
 
 @test
 def steps(b):
-    """ステップ制：相談すると残っている必須の場所を教え、そろうと台詞が変わる。決めた場所へ移ると、準必須が残っていれば一度だけ確かめ、進むと次のステップへ（step: 条件で話題が変わる）"""
+    """ステップ制：相談すると残っている必須の場所を教え、そろうと台詞が変わる。決めた場所へ移ると、準必須が残っていれば一度だけ確かめ、進むと次のステップへ（step: 条件で話題が変わる）。章の曲は条件つきのリストで、進み具合に合わせて切り替わる"""
     pg = page(b, STEPS)
     pg.click("#title >> text=はじめから")
     def hint():
         click(pg, "聞く", "宮下蒼", "相談する"); m = msg(pg); advance(pg); return m
     assert "部屋の番場さん" in hint()
+    bgm = lambda: pg.evaluate("window.__mg.sound")["bgm"]
+    assert bgm() == "you_daily"                                # 章の曲（条件つきのリスト）
     click(pg, "聞く", "番場", "いまのこと"); advance(pg)
     assert "部屋の箱" in hint()
     click(pg, "調べる", "箱"); advance(pg)
@@ -1060,6 +1062,7 @@ def steps(b):
     click(pg, "移動", "部屋"); click(pg, "移動", "出口")          # 2回目は確かめずに進む
     advance(pg)
     S = state(pg); assert S["f"].get("__step_ch1") == "s2" and S["loc"] == "rouka", S["f"]
+    assert bgm() == "you_incident"                             # 進み具合で章の曲が切り替わる
     click(pg, "聞く", "千田")
     assert "ゆうべのこと" in pg.inner_text("#cmd") and "いまのこと" not in pg.inner_text("#cmd")
     pg.locator("#cmd button", has_text="ゆうべのこと").click()

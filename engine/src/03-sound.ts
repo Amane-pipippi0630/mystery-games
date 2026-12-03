@@ -84,7 +84,13 @@ const snd = (() => {
     get enabled() { return !!A; },
   };
 })();
-const chapterBgm = () => (ch().audio && ch().audio.bgm) || (D.audio && D.audio.bgm) || null;
+// 章の audio.bgm は曲名か、条件つきのリスト [{"if": 条件, "bgm": 曲名}, {"bgm": 曲名}]（上から最初に当てはまったもの）
+function chapterBgm() {
+  const b = ch().audio && ch().audio.bgm;
+  const r = Array.isArray(b) ? (b.find(x => !x.if || cond(x.if)) || {}).bgm : b;
+  return r || (D.audio && D.audio.bgm) || null;
+}
+let bgmHeld = false;   // "bgmKeep" のイベントで変えた曲を、章の曲で上書きしない（章が変わると解ける）
 const locAmb = () => { const C = ch().audio && ch().audio.amb, G = D.audio && D.audio.amb; return (C && S.loc in C ? C[S.loc] : G && G[S.loc]) || null; };
 function soundBtn(el) {
   if (!snd.enabled) { el.remove(); return; }

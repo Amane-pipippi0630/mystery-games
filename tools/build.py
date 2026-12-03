@@ -287,6 +287,10 @@ def check_audio(c, g):
         h.update(f.name.encode()); h.update(f.read_bytes())
     A["v"] = h.hexdigest()[:8]
     def need(where, n):
+        if isinstance(n, list):   # 章の bgm は条件つきのリストでもよい [{"if": 条件, "bgm": 曲名}]
+            for i, r in enumerate(n):
+                need(f"{where}[{i}]", r.get("bgm") if isinstance(r, dict) else r)
+            return
         if n and not (adir / f"{n}.m4a").exists():
             c.err(where, f"音 {n} が audio/ にありません")
     locs = {l for ch in g["chapters"].values() for l in ch["locations"]}
