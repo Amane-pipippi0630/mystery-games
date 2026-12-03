@@ -86,7 +86,7 @@ function renderScene() {
   updateNbBadge();
   snd.amb(locAmb());
   setScene(bgOf(L.bg), L.name, ch().label || '現在地');
-  $('here').innerHTML = here(L).map(p => `<span>${person(p).name}</span>`).join('');
+  $('here').innerHTML = here(L).map(p => `<span>${person(p).name}</span>`).join('') + (DEBUG && curStepId() ? `<span class="dbg-step">${esc(curStepId())}</span>` : '');   // デバッグのときだけ、いまのステップを出す
 }
 
 const IC = {

@@ -2,14 +2,50 @@
   "id": "test-steps",
   "title": "テスト用：ステップ制",
   "start": "ch1",
-  "chapters": ["ch1"],
-  "titleScreen": {"title": "ステップ制のテスト"},
+  "chapters": [
+    "ch1"
+  ],
+  "titleScreen": {
+    "title": "ステップ制のテスト"
+  },
   "assistant": "ao",
   "hintTopic": "hint",
   "items": {},
-  "people": {"ao": {"name": "宮下蒼", "short": "蒼"}, "b": {"name": "番場", "short": "番場"}, "c": {"name": "千田", "short": "千田"}},
-  "topics": {"hint": "相談する", "ima": "いまのこと", "yoru": "ゆうべのこと"},
+  "people": {
+    "ao": {
+      "name": "宮下蒼",
+      "short": "蒼"
+    },
+    "b": {
+      "name": "番場",
+      "short": "番場"
+    },
+    "c": {
+      "name": "千田",
+      "short": "千田"
+    }
+  },
+  "topics": {
+    "hint": "相談する",
+    "ima": "いまのこと",
+    "yoru": "ゆうべのこと"
+  },
   "needTalkHint": "蒼「{place}の{name}さんに、まだ聞けることがありそうです」",
   "needLookHint": "蒼「{place}の{name}、まだ見てないですよね」",
-  "endings": {"end": {"pages": ["おしまい。"], "ranks": [{"label": "OK"}], "result": "完 {rank}"}}
+  "endings": {
+    "end": {
+      "pages": [
+        "おしまい。"
+      ],
+      "ranks": [
+        {
+          "label": "OK"
+        }
+      ],
+      "result": "完 {rank}"
+    }
+  },
+  "doneMarks": true,
+  "fixedLayout": true,
+  "talkPause": true
 }

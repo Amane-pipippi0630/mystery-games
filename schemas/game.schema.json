@@ -35,6 +35,10 @@
           },
           "type": "object"
         },
+        "doneMarks": {
+          "description": "読み終えた話題・調べ物に「済」を付けて淡くする",
+          "type": "boolean"
+        },
         "endings": {
           "type": "object"
         },
@@ -51,6 +55,12 @@
           "type": "object"
         },
         "lookHint": {
+          "type": "string"
+        },
+        "needLookHint": {
+          "type": "string"
+        },
+        "needTalkHint": {
           "type": "string"
         },
         "people": {
@@ -70,11 +80,21 @@
           },
           "type": "object"
         },
+        "semiAsk": {
+          "type": "string"
+        },
         "start": {
           "type": "string"
         },
         "talkPause": {
           "type": "boolean"
+        },
+        "theme": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "色の変数の差し替え（例 {\"--bg\": \"#f3eee3\"}）",
+          "type": "object"
         },
         "title": {
           "type": "string"

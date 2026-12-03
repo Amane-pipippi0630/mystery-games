@@ -1052,6 +1052,12 @@ def steps(b):
     click(pg, "聞く", "番場", "いまのこと"); advance(pg)
     assert "部屋の箱" in hint()
     click(pg, "調べる", "箱"); advance(pg)
+    click(pg, "調べる")                                       # 読み終えた調べ物は「済」（押せる）
+    assert "done" in (pg.locator("#cmd button", has_text="箱").get_attribute("class") or "")
+    pg.locator("#cmd button", has_text="もどる").first.click()
+    click(pg, "聞く", "宮下蒼")
+    assert "done" not in (pg.locator("#cmd button", has_text="相談する").get_attribute("class") or "")   # 相談は済にしない
+    pg.locator("#cmd button", has_text="もどる").first.click()
     assert "出口へ行きましょう" in hint()                      # 必須がそろった合図
     click(pg, "移動", "出口")
     assert "千田さんの話、まだ" in msg(pg)                      # 準必須の確かめ（一度だけ）
@@ -1060,6 +1066,10 @@ def steps(b):
     click(pg, "移動", "部屋"); click(pg, "移動", "出口")          # 2回目は確かめずに進む
     advance(pg)
     S = state(pg); assert S["f"].get("__step_ch1") == "s2" and S["loc"] == "rouka", S["f"]
+    click(pg, "移動", "部屋"); click(pg, "調べる")               # 中身が変わった調べ物は「済」が外れる
+    assert "done" not in (pg.locator("#cmd button", has_text="箱").get_attribute("class") or "")
+    pg.locator("#cmd button", has_text="もどる").first.click()
+    click(pg, "移動", "廊下"); advance(pg)
     click(pg, "聞く", "千田")
     assert "ゆうべのこと" in pg.inner_text("#cmd") and "いまのこと" not in pg.inner_text("#cmd")
     pg.locator("#cmd button", has_text="ゆうべのこと").click()
