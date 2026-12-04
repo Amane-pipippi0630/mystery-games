@@ -244,10 +244,14 @@ body.fixed .pill{min-height:44px}
 /* look:"darkgold"（陽の名で・設計書 v3 第11節）：画面の奥に場所の絵をぼかして敷き、その上に半透明のダークパネル。
    金は面ではなく線（縁・区切り）で使う。赤は UI の飾りに使わない。太字を使わない（500、強調は600まで）、字間 .05em */
 body.look-darkgold{background:transparent;letter-spacing:.05em}
-body.look-darkgold::before{content:'';position:fixed;inset:-30px;z-index:-1;background:var(--scene,none) center/cover no-repeat;filter:blur(18px) brightness(.32) saturate(.75)}
+body.look-darkgold::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#0b0f1ad9 0,#0b0f1a40 22%,#0b0f1a26 40%,#0b0f1acc 56%,#0b0f1a 64%),var(--scene,none) center top/auto 62vh no-repeat,var(--bg)}
+/* 場所の絵は画面いっぱいに敷くので、絵の枠は場所だけ取っておいて透かす（人の名札は残す。枠の大きさ・ボタンの位置は変わらない） */
+body.look-darkgold #scene{background:transparent;box-shadow:none}
+body.look-darkgold #scene #bg{visibility:hidden}
+body.look-darkgold #scene::after{display:none}
+body.look-darkgold #cmd{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;margin:0 -10px}
 body.look-darkgold #msg{font-weight:500}
 body.look-darkgold #msgbox{background:var(--panel);border:1px solid var(--line);box-shadow:inset 0 0 0 3px #0000,0 8px 24px #0006}
-body.look-darkgold #scene{border:1px solid var(--line)}
 body.look-darkgold #locname,body.look-darkgold #title h1,body.look-darkgold #card .t{font-weight:600;color:var(--accent)}
 body.look-darkgold #locname small{color:var(--sub)}
 body.look-darkgold #prologue h2,body.look-darkgold .nb-head h3,body.look-darkgold #modal h3{font-weight:600}
