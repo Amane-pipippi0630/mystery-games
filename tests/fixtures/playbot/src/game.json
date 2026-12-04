@@ -1,0 +1,50 @@
+{
+  "id": "test-playbot",
+  "title": "テスト用：試遊ボット",
+  "start": "ch1",
+  "chapters": [
+    "ch1"
+  ],
+  "titleScreen": {
+    "title": "試遊ボットのテスト"
+  },
+  "assistant": "ao",
+  "hintTopic": "hint",
+  "items": {},
+  "people": {
+    "ao": {
+      "name": "宮下蒼",
+      "short": "蒼"
+    },
+    "b": {
+      "name": "番場",
+      "short": "番場"
+    },
+    "c": {
+      "name": "千田",
+      "short": "千田"
+    }
+  },
+  "topics": {
+    "hint": "相談する",
+    "ima": "いまのこと"
+  },
+  "lookHint": "蒼「{name}、まだ見てないですよね」",
+  "audio": {
+    "base": "../../../audio/",
+    "bgm": "you_daily"
+  },
+  "endings": {
+    "end": {
+      "pages": [
+        "おしまい。"
+      ],
+      "ranks": [
+        {
+          "label": "OK"
+        }
+      ],
+      "result": "完 {rank}"
+    }
+  }
+}

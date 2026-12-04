@@ -1085,6 +1085,21 @@ def steps(b):
 
 
 @test
+def playbot(b):
+    """試遊ボット：未済のまま進める・進行だけの場面でコマンドが開いている疑い・章の曲の引きずりを見つけ、任意（optional）の調べ物は数えない"""
+    import subprocess
+    r = subprocess.run(["python3", str(ROOT / "tools/playbot.py"), str(ROOT / "tests/fixtures/playbot")], capture_output=True, text=True, timeout=300)
+    o = r.stdout
+    assert r.returncode == 0, o[-800:] + r.stderr[-800:]
+    assert "未済のまま進める：ステップ s1 → __done" in o and "heya:box" in o, o
+    assert "heya:mado" not in o, o                                   # optional は数えない
+    assert o.count("heya:box") == 1, o                               # 同じ調べ物は一度だけ挙げる
+    assert "コマンドが開いている疑い 1 状態（場所 rouka）" in o, o
+    assert "要確認（曲）：you_incident が章のすべての場所で鳴り続ける" in o, o
+    return []
+
+
+@test
 def scenario_check(b):
     """シナリオの点検（第2段）：立てていないフラグ・set していない変数を条件で使うとエラー、形の合わない JSON もエラー。今ある全作品はエラーなし"""
     import subprocess, shutil, tempfile, json as J
@@ -1911,7 +1926,7 @@ def item_info(b):
 
 if __name__ == "__main__":
     import subprocess
-    for f in ["tests/fixtures/mini", "tests/fixtures/deadend", "tests/fixtures/extras", "tests/fixtures/steps"]:
+    for f in ["tests/fixtures/mini", "tests/fixtures/deadend", "tests/fixtures/extras", "tests/fixtures/steps", "tests/fixtures/playbot"]:
         subprocess.run(["python3", str(ROOT / "tools/build.py"), str(ROOT / f)], check=True, capture_output=True)
     ok = 0
     with sync_playwright() as p:

@@ -96,6 +96,19 @@ const sim = {
     }
   },
   seen: () => [...simSeen],
+  // 試遊ボット用：いまの章の曲・ステップと、行ける場所ごとの「調べる」の物（次に出る文と、任意かどうか）
+  probe(full?) {
+    const here0 = S.loc, looks = [];
+    if (full) openLocs().concat(openLocs().includes(here0) ? [] : [here0]).forEach(k => {
+      S.loc = k;
+      objsHere().forEach(([o, v]) => {
+        const e = (ch().look || {})[o], r = peekEntry(e, 'look:' + k + ':' + o);
+        looks.push({ loc: k, o, text: r && r.text || null, optional: !!((v && typeof v === 'object' && (v as any).optional) || (e && e.optional) || (r && r.optional)) });
+      });
+    });
+    S.loc = here0;
+    return { bgm: chapterBgm(), step: curStepId(), looks };
+  },
 };
 
 document.title = D.title;
