@@ -72,6 +72,8 @@ interface ChapterDef {
   title?: string;
   start: { loc: string; text?: string; do?: Effect[] };
   locations: Record<string, LocationDef>;
+  /** 試遊ボットで「意図どおり」とする検出（"bgm"：章を通して同じ曲）。一覧から外し、件数だけ出す */
+  botOk?: "bgm"[];
   look?: Record<string, any>;
   talk?: Record<string, any>;
   show?: Record<string, Record<string, RuleSet>>;

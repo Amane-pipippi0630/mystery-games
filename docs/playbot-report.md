@@ -22,7 +22,7 @@
 - 検出なし
 - 曲：epilogue_daily（beach・grave）
 
-小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 0 章／曲の要確認 0 章
+小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 0 章／曲の要確認 0 章（意図どおりの印 0 章）
 
 ## 振り子の止まる夜（furiko）
 
@@ -31,8 +31,8 @@
 - 曲：furiko_daily（living・shop・tofu・workshop）
 
 ### ch2（第二章 夜の隅田川）  状態 140
-- 要確認（曲）：common_incident が章のすべての場所で鳴り続ける（alley・kaikan・living・riverside・shop・workshop）
-- 曲：common_incident（alley・kaikan・living・riverside・shop・workshop）
+- 検出なし
+- 曲：furiko_daily（alley・kaikan・living・riverside・shop・workshop）
 
 ### ch3（第三章 冷たい車）  状態 2218
 - 検出なし
@@ -55,10 +55,10 @@
 - 曲：furiko_daily（lab）
 
 ### ch8（第八章 なぜ）  状態 22
-- 要確認（曲）：furiko_confront が章のすべての場所で鳴り続ける（living・shop・workshop）
+- 検出なし
 - 曲：furiko_confront（living・shop・workshop）
 
-小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 0 章／曲の要確認 2 章
+小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 0 章／曲の要確認 0 章（意図どおりの印 1 章）
 
 ## 冬の汐見（fuyu-shiomi）
 
@@ -94,7 +94,7 @@
 - 検出なし
 - 曲：fuyu_confront（beach）
 
-小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 1 章／曲の要確認 0 章
+小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 1 章／曲の要確認 0 章（意図どおりの印 0 章）
 
 ## 鴎島館の論理（kamomejima）
 
@@ -127,10 +127,10 @@
 - 曲：kamomejima_daily（salon）
 
 ### ch8（終章 解決）  状態 7
-- 要確認（曲）：kamomejima_confront が章のすべての場所で鳴り続ける（guestroom・hall・salon）
+- 検出なし
 - 曲：kamomejima_confront（guestroom・hall・salon）
 
-小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 0 章／曲の要確認 1 章
+小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 0 章／曲の要確認 0 章（意図どおりの印 1 章）
 
 ## 汐見港殺人事件（shiomi-port）
 
@@ -138,7 +138,7 @@
 - 検出なし
 - 曲：shiomi_daily（company・hospital・law・living・mahjong・station・study）
 
-小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 0 章／曲の要確認 0 章
+小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 0 章／曲の要確認 0 章（意図どおりの印 0 章）
 
 ## 署名のない記事（you-shomei）
 
@@ -147,8 +147,8 @@
 - 曲：you_daily（choba・kyaku・onoroom・street・yokujo）
 
 ### ch2（第二章 手すり）  状態 914
-- 要確認（曲）：you_incident が章のすべての場所で鳴り続ける（boiler・choba・kyaku・onoroom・yokujo）
-- 曲：you_incident（boiler・choba・kyaku・onoroom・yokujo）
+- 検出なし
+- 曲：you_incident（choba・kyaku）、you_daily（boiler・choba・kyaku・onoroom・yokujo）
 
 ### ch3（第三章 町の沈黙）  状態 451
 - 検出なし
@@ -168,14 +168,13 @@
 
 ### ch7（第七章 反省のない男）  状態 45
 - コマンドが開いている疑い 1 状態（場所 choba）。例：移動 kyaku → 調べる sumaho7 → 調べる hikae7 → 調べる hikae7 → 調べる sumaho7 → 移動 choba
-- 要確認（曲）：you_confront が章のすべての場所で鳴り続ける（choba・kyaku・onoroom）
 - 曲：you_confront（choba・kyaku・onoroom）
 
 ### ch8（第八章 署名のない記事）  状態 120
 - 検出なし
 - 曲：you_daily（choba・kyaku）
 
-小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 1 章／曲の要確認 2 章
+小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 1 章／曲の要確認 0 章（意図どおりの印 1 章）
 
 ## 転落の重心（you-tenraku）
 
@@ -196,7 +195,7 @@
 - 曲：you_daily（bridge・engine・jimusho）
 
 ### ch5（第五章 飲まなかった男）  状態 1160
-- 要確認（曲）：you_memory が章のすべての場所で鳴り続ける（matsura・minato）
+- 検出なし
 - 曲：you_memory（matsura・minato）
 
 ### ch6（第六章 重心）  状態 1636
@@ -204,15 +203,13 @@
 - 曲：you_daily（deck・minato）
 
 ### ch7（第七章 隠した男）  状態 32352
-- 未済のまま進める：章の終わり（17 手目「{"t": "accuse", "p": "negishi"}」）の時点で、まだ読んでいない調べ物 office:mado、office:tsukue
-- 要確認（曲）：you_confront が章のすべての場所で鳴り続ける（bridge・engine・office）
+- 検出なし
 - 曲：you_confront（bridge・engine・office）
 
 ### ch8（第八章 転落の重心）  状態 239
-- 未済のまま進める：章の終わり（18 手目「移動 minato」）の時点で、まだ読んでいない調べ物 kishi:sumaho8
-- 要確認（曲）：you_memory が章のすべての場所で鳴り続ける（kishi・matsura・minato）
+- 検出なし
 - 曲：you_memory（kishi・matsura・minato）
 
-小計：詰み 0 章／未済のまま進める 2 件／コマンドが開いている疑い 0 章／曲の要確認 3 章
+小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 0 章／曲の要確認 0 章（意図どおりの印 3 章）
 
 結果：詰み・エラーなし（ほかの検出は上の一覧を見て判断）

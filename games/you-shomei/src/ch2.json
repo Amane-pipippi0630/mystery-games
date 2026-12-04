@@ -2,7 +2,7 @@
   "id": "ch2",
   "label": "第二章",
   "title": "手すり",
-  "audio": {"bgm": "you_incident"},
+  "audio": {"bgm": [{"if": "flag:found", "bgm": "you_daily"}, {"bgm": "you_incident"}]},
   "start": {
     "loc": "kyaku",
     "text": "翌朝。まだ外は薄暗い。\n\n渡り廊下の向こうで、悲鳴が上がった。浴場のほうだ。\n\n蒼「…三島さん」"
