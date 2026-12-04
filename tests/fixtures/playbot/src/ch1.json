@@ -1,0 +1,108 @@
+{
+  "id": "ch1",
+  "label": "第一章",
+  "title": "ボット",
+  "card": false,
+  "start": {
+    "loc": "heya",
+    "text": "部屋にいる。"
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "need": "flag:t_b",
+      "do": [
+        "event:mid"
+      ]
+    }
+  ],
+  "audio": {
+    "bgm": "you_incident"
+  },
+  "locations": {
+    "heya": {
+      "name": "部屋",
+      "people": [
+        "ao",
+        "b"
+      ],
+      "objs": {
+        "box": "箱",
+        "mado": "窓"
+      },
+      "arrive": "部屋に戻った。"
+    },
+    "rouka": {
+      "name": "廊下",
+      "people": [
+        "ao",
+        "c"
+      ],
+      "objs": {
+        "kabe": "壁"
+      },
+      "arrive": "廊下に出た。"
+    },
+    "goal": {
+      "name": "出口",
+      "unlock": "flag:t_b",
+      "people": [
+        "ao"
+      ],
+      "arrive": {
+        "text": "出口に来た。",
+        "do": [
+          "ending:end"
+        ]
+      }
+    }
+  },
+  "look": {
+    "box": {
+      "text": "箱の中に、鍵があった。"
+    },
+    "mado": {
+      "text": "窓の外は暗い。",
+      "optional": true
+    },
+    "kabe": "ただの壁だ。"
+  },
+  "talk": {
+    "ao": {
+      "topics": {
+        "hint": [
+          {
+            "hints": [
+              "蒼「うーん」"
+            ]
+          }
+        ]
+      }
+    },
+    "b": {
+      "topics": {
+        "ima": {
+          "text": "番場「行こう」",
+          "do": [
+            "flag:t_b"
+          ]
+        }
+      }
+    },
+    "c": {
+      "topics": {
+        "ima": "千田「ここは寒いね」"
+      }
+    }
+  },
+  "events": {
+    "mid": {
+      "pages": [
+        "扉が開いた。"
+      ],
+      "do": [
+        "goto:rouka"
+      ]
+    }
+  }
+}
