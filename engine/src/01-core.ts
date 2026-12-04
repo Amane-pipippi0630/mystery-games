@@ -2,6 +2,7 @@ const D: GameData = JSON.parse(document.getElementById('game-data').textContent)
 // fixedLayout：文の枠の高さとボタンの位置を固定する（長い文は4行ずつに区切り、「つぎへ」で続きを出す）。陽の名でシリーズで使う
 if (D.fixedLayout) document.body.classList.add('fixed');
 // theme（game.json）：色の変数を作品ごとに差し替える（例 {"--bg": "#f3eee3"}）
+if (D.look) document.body.classList.add('look-' + D.look);   // look（game.json）：見た目の型。"darkgold" はダーク×ゴールド（陽の名で）
 if (D.theme) Object.entries(D.theme).forEach(([k, v]) => document.documentElement.style.setProperty(k, String(v)));
 const KEY = 'mg:' + D.id;
 const $ = (id: string): any => document.getElementById(id);

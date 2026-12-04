@@ -72,7 +72,7 @@ function setScene(bgKey, place, small) {
   if (src === bgNow) return;
   const el = $('bg'), first = bgNow === null;
   bgNow = src;
-  const swap = () => { el.innerHTML = src ? `<img src="${src}" alt="">` : ''; el.classList.remove('dark'); bgTimer = null; };
+  const swap = () => { el.innerHTML = src ? `<img src="${src}" alt="">` : ''; el.classList.remove('dark'); bgTimer = null; document.body.style.setProperty('--scene', src ? `url("${src}")` : 'none'); };   // --scene：見た目の型が画面の奥に敷く用
   clearTimeout(bgTimer);
   if (first || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
   el.classList.add('dark');
