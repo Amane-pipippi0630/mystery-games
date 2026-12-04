@@ -23,7 +23,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 
 JS_EXPLORE = r"""
-([chapter, prev, limit, walks, walkLen]) => {
+([chapter, prev, limit, walks, walkLen, skipCheck]) => {
   const M = window.__mg, sim = M.sim, D = M.D, C = D.chapters[chapter];
   const src = JSON.stringify(C);
   // 条件に出てくる数の上限（それより大きい値は同じとみなす）
@@ -89,7 +89,11 @@ JS_EXPLORE = r"""
   };
   const start = sim.begin(chapter, prev); start.log = [];
   const k0 = key(start);
-  const states = new Map([[k0, { st: start, path: [] }]]);
+  const states = new Map([[k0, { st: start, path: [], via: null }]]);
+  const passThrough = [], bgmLocs = {};
+  const cmdKinds = ['talk', 'topic', 'look', 'show'];
+  // 着いたとたんに何かが起きたか（フラグ・アイテム・カード・資料が増えた。時間などの数は数えない）
+  const sig = s => JSON.stringify([Object.keys(s.f).filter(k => s.f[k] && !ignoreFlag(k)).sort(), [...s.items].sort(), s.cards.map(c => c.id).filter(Boolean).sort(), (s.docs || []).slice().sort()]);
   const edges = new Map();
   const queue = [k0]; const goals = new Set(); let truncated = false;
   while (queue.length) {
@@ -97,14 +101,24 @@ JS_EXPLORE = r"""
     const k = queue.shift(), { st, path } = states.get(k);
     if (st.simEnd) { goals.add(k); continue; }
     sim.set(st);
+    const pr = sim.probe(); (bgmLocs[pr.bgm || '（なし）'] = bgmLocs[pr.bgm || '（なし）'] || new Set()).add(st.loc);
     const acts = sim.actions();
-    const outs = [];
+    const outs = []; let cmds = 0, useful = 0;
     for (const a of acts) {
       const ns = step(st, a); if (!ns) continue;
       const nk = key(ns); outs.push(nk);
-      if (!states.has(nk)) { states.set(nk, { st: ns, path: path.concat([a]) }); queue.push(nk); }
+      if (cmdKinds.includes(a.t)) { cmds++; if (nk !== k) useful++; }
+      if (!states.has(nk)) { states.set(nk, { st: ns, path: path.concat([a]), via: { a, from: k } }); queue.push(nk); }
     }
     edges.set(k, outs);
+    // 進行だけの場面でコマンドが開いている疑い：場面が自動で進んで着いた（連れていかれた・着いたとたんに何かが起きた）のに、
+    // そこで聞く・調べる・見せるをしても何も進まない
+    const via = states.get(k).via;
+    if (via && cmds && !useful) {
+      const par = states.get(via.from).st;
+      const forced = via.a.t !== 'move' ? par.loc !== st.loc : sig(par) !== sig(st);
+      if (forced) passThrough.push({ loc: st.loc, path, cmds });
+    }
   }
   // 章の終わりへ行ける状態を、終わりから逆にたどって集める
   const rev = new Map();
@@ -166,7 +180,26 @@ JS_EXPLORE = r"""
     }
     if (st.simEnd) { reached++; total += n; longest = Math.max(longest, n); }
   }
-  return { probe, states: states.size, truncated, goals: goals.size, ends, dead: dead.slice(0, 5), deadCount: dead.length, errors: errors.slice(0, 10), errorCount: errors.length,
+  // 未済のまま進める：最短で章を終える手順で、場面・ステップが進む直前に、まだ読んでいない「調べる」の文（任意でない物）が残っていないか
+  const skipped = [];
+  if (skipCheck && goals.size) {
+    const g = [...goals].map(k => states.get(k)).sort((a, b) => a.path.length - b.path.length)[0];
+    let st = sim.begin(chapter, prev); const read = new Set(), told = new Set();
+    g.path.forEach((a, i) => {
+      sim.set(st); const pre = sim.probe(true);
+      if (a.t === 'look') { const l = pre.looks.find(x => x.loc === st.loc && x.o === a.o); if (l && l.text) read.add(l.text); }
+      const ns = step(st, a); if (!ns) return;
+      sim.set(ns); const post = sim.probe();
+      const why = ns.simEnd ? '章の終わり' : post.step !== pre.step ? 'ステップ ' + pre.step + ' → ' + post.step : (a.t !== 'move' && ns.loc !== st.loc) ? '場面の移動 ' + st.loc + ' → ' + ns.loc : null;
+      if (why) {
+        const left = pre.looks.filter(l => !l.optional && l.text && !read.has(l.text) && !told.has(l.loc + ':' + l.o + ':' + l.text)).map(l => (told.add(l.loc + ':' + l.o + ':' + l.text), l.loc + ':' + l.o));
+        if (left.length) skipped.push({ i, action: a, why, left });
+      }
+      st = ns;
+    });
+  }
+  const bgm = {}; for (const b in bgmLocs) bgm[b] = [...bgmLocs[b]].sort();
+  return { passThrough: passThrough.slice(0, 8), passThroughCount: passThrough.length, skipped, bgm, probe, states: states.size, truncated, goals: goals.size, ends, dead: dead.slice(0, 5), deadCount: dead.length, errors: errors.slice(0, 10), errorCount: errors.length,
            walks: { runs: walks, reached, avg: reached ? Math.round(total / reached) : 0, longest }, seen: sim.seen(), goalState };
 }
 """
