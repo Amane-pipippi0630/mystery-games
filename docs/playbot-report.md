@@ -32,7 +32,7 @@
 
 ### ch2（第二章 夜の隅田川）  状態 140
 - 検出なし
-- 曲：furiko_daily（alley・kaikan・living・riverside・shop・workshop）
+- 曲：common_incident（alley・living・riverside・shop・workshop）、furiko_daily（alley・kaikan・living・shop・workshop）
 
 ### ch3（第三章 冷たい車）  状態 2218
 - 検出なし

@@ -196,7 +196,7 @@
     "蒼「…ばあちゃん？」\n\n千鶴は、ゆっくりこちらを向いた。目が、どこも見ていなかった。",
     "蒼は、ばあちゃんの手から、そっと振り子を取った。重かった。指が、冷えきっていた。"
    ],
-   "do": ["flag:c2_found"]
+   "do": []
   },
   "send": {
    "pages": [
@@ -520,5 +520,5 @@
   }
  },
  "show": {},
- "audio": {"bgm": [{"if": "flag:c2_found", "bgm": "furiko_daily"}, {"bgm": "common_incident"}]}
+ "audio": {"bgm": [{"if": "flag:home", "bgm": "furiko_daily"}, {"bgm": "common_incident"}]}
 }
