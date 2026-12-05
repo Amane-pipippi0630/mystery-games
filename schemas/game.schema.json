@@ -54,6 +54,10 @@
           },
           "type": "object"
         },
+        "look": {
+          "description": "見た目の型（\"darkgold\"：ダークのパネルに金の細罫、太字を使わない書体）",
+          "type": "string"
+        },
         "lookHint": {
           "type": "string"
         },

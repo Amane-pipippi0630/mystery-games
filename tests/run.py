@@ -1098,6 +1098,14 @@ def playbot(b):
     assert o.count("heya:box") == 1, o                               # 同じ調べ物は一度だけ挙げる
     assert "コマンドが開いている疑い 1 状態（場所 rouka）" in o, o
     assert "要確認（曲）：you_incident が章のすべての場所で鳴り続ける" in o, o
+    import shutil, tempfile, json as J                               # 章に "botOk": ["bgm"] を書くと一覧から外れ、件数だけ出る
+    with tempfile.TemporaryDirectory() as d:
+        t = Path(d) / "pb"; shutil.copytree(ROOT / "tests/fixtures/playbot", t)
+        cf = t / "src/ch1.json"; C = J.loads(cf.read_text(encoding="utf-8")); C["botOk"] = ["bgm"]
+        cf.write_text(J.dumps(C, ensure_ascii=False), encoding="utf-8")
+        subprocess.run(["python3", str(ROOT / "tools/build.py"), str(t)], check=True, capture_output=True)
+        o = subprocess.run(["python3", str(ROOT / "tools/playbot.py"), str(t)], capture_output=True, text=True, timeout=300).stdout
+        assert "要確認（曲）" not in o and "意図どおりの印 1 章" in o, o
     return []
 
 

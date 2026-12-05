@@ -15,7 +15,8 @@
 3. 進行だけの場面でコマンドが開いている疑い：場面が自動で進んで着いた（連れていかれた・着いたとたんに
    何かが起きた）のに、そこで聞く・調べる・見せるをしても何も進まない状態
 4. 章の曲：章の曲（audio.bgm）が、どの場所で鳴りうるか。作品の基本の曲と違う曲が章のすべての場所で
-   鳴り続ける章は「要確認」（事件の曲の引きずりと同じ形）
+   鳴り続ける章は「要確認」（事件の曲の引きずりと同じ形）。章に "botOk": ["bgm"] と書いた章（対峙・回想など、
+   わざと同じ曲にしている章）は一覧から外し、件数だけ出す
 
 シナリオは直さない。詰み・エラーがあれば終了コード1（ほかの検出は報告だけ）。
 """
@@ -43,7 +44,7 @@ def run_game(pg, gdir, only, out):
     pg.goto((gdir / "index.html").as_uri())
     pg.wait_for_function("window.__mg && window.__mg.sim")
     base = (g.get("audio") or {}).get("bgm")
-    bad = 0; prev = None; counts = {"詰み": 0, "未済": 0, "コマンド": 0, "曲": 0}
+    bad = 0; prev = None; counts = {"詰み": 0, "未済": 0, "コマンド": 0, "曲": 0, "意図": 0}
     out(f"\n## {g.get('title', gdir.name)}（{gdir.name}）")
     for cid in g["chapters"]:
         ch = chs[cid]
@@ -85,12 +86,15 @@ def run_game(pg, gdir, only, out):
         all_locs = sorted(set(sum(bg.values(), [])))
         desc = "、".join(f"{b}（{'・'.join(v)}）" for b, v in bg.items())
         if len(bg) == 1 and base and list(bg)[0] not in (base, "（なし）") and len(all_locs) > 1:
-            counts["曲"] += 1
-            lines.append(f"- 要確認（曲）：{list(bg)[0]} が章のすべての場所で鳴り続ける（{'・'.join(all_locs)}）")
+            if "bgm" in (ch.get("botOk") or []):
+                counts["意図"] += 1   # 章に "botOk": ["bgm"]：わざと章を通して同じ曲（対峙・回想など）
+            else:
+                counts["曲"] += 1
+                lines.append(f"- 要確認（曲）：{list(bg)[0]} が章のすべての場所で鳴り続ける（{'・'.join(all_locs)}）")
         out(f"\n### {cid}（{ch.get('label', '')} {ch.get('title', '')}）  状態 {r['states']}{'（打ち切り）' if r['truncated'] else ''}")
         out("\n".join(lines) if lines else "- 検出なし")
         out(f"- 曲：{desc}")
-    out(f"\n小計：詰み {counts['詰み']} 章／未済のまま進める {counts['未済']} 件／コマンドが開いている疑い {counts['コマンド']} 章／曲の要確認 {counts['曲']} 章")
+    out(f"\n小計：詰み {counts['詰み']} 章／未済のまま進める {counts['未済']} 件／コマンドが開いている疑い {counts['コマンド']} 章／曲の要確認 {counts['曲']} 章（意図どおりの印 {counts['意図']} 章）")
     return bad
 
 
