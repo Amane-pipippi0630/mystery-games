@@ -49,14 +49,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 -->
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>冬の汐見</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--on-accent:#1a1405;--glow:#24304a;--bg:#0e1117;--panel:#171b24;--panel2:#1f2430;--line:#2b3140;--text:#e8e6e1;--sub:#9aa1ae;--accent:#d9a441;--accent2:#c2553f;--blue:#7fa7d6}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;height:100%;-webkit-tap-highlight-color:transparent}
+html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;height:100%;-webkit-tap-highlight-color:transparent}
 body{display:flex;justify-content:center}
 button{font-family:inherit;color:inherit}
 #wrap{width:100%;max-width:560px;padding:14px 14px 20px;display:flex;flex-direction:column;gap:12px;min-height:100%}
@@ -291,14 +291,15 @@ body.fixed .pill{min-height:44px}
 /* look:"darkgold"（陽の名で・設計書 v3 第11節）：画面の奥に場所の絵をぼかして敷き、その上に半透明のダークパネル。
    金は面ではなく線（縁・区切り）で使う。赤は UI の飾りに使わない。太字を使わない（500、強調は600まで）、字間 .05em */
 body.look-darkgold{background:transparent;letter-spacing:.05em}
-body.look-darkgold::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#0b0f1ad9 0,#0b0f1a40 22%,#0b0f1a26 40%,#0b0f1acc 56%,#0b0f1a 64%),var(--scene,none) center top/auto 62vh no-repeat,var(--bg)}
+#backdrop{display:none}
+body.look-darkgold #backdrop{display:block;position:fixed;inset:0;z-index:-1;will-change:transform;background:linear-gradient(180deg,#0b0f1ad9 0,#0b0f1a40 22%,#0b0f1a26 40%,#0b0f1acc 56%,#0b0f1a 64%),var(--scene,none) center top/auto 62vh no-repeat,var(--bg)}
 /* 場所の絵は画面いっぱいに敷くので、絵の枠は場所だけ取っておいて透かす（人の名札は残す。枠の大きさ・ボタンの位置は変わらない） */
 body.look-darkgold #scene{background:transparent;box-shadow:none}
 body.look-darkgold #scene #bg{visibility:hidden}
 body.look-darkgold #scene::after{display:none}
 body.look-darkgold #cmd{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;margin:0 -10px}
 body.look-darkgold #msg{font-weight:500}
-body.look-darkgold #msgbox{background:var(--panel);border:1px solid var(--line);box-shadow:inset 0 0 0 3px #0000,0 8px 24px #0006}
+body.look-darkgold #msgbox{background:var(--panel);border:1px solid var(--line)}
 body.look-darkgold #locname,body.look-darkgold #title h1,body.look-darkgold #card .t{font-weight:600;color:var(--accent)}
 body.look-darkgold #locname small{color:var(--sub)}
 body.look-darkgold #prologue h2,body.look-darkgold .nb-head h3,body.look-darkgold #modal h3{font-weight:600}
@@ -320,7 +321,20 @@ body.look-darkgold #cmd .badge{background:var(--accent);color:var(--on-accent);f
 body.look-darkgold .pill.dbg{border-color:#e0a43a;color:#e0a43a}
 /* fixedLayout：1画面に収める。高さはツールバーの出入りに合わせる 100dvh。縮むのは場所の絵だけ（16:9 を上限に、足りない端末では絵を切り取る）。
    文の枠（4行）・ボタンの位置と大きさは変えない。場所名は1行にして、入らなければ「…」 */
-body.fixed #wrap{height:100vh;height:100dvh;min-height:0}
+body.fixed #wrap{height:100vh;min-height:0;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom))}
+/* 高さはツールバーが出ているときの見える高さ（svh）に合わせる。使えない環境は 100vh のまま。ノッチやホームバーの分は safe-area で空ける */
+@supports (height:100svh){body.fixed #wrap{height:100svh}}
+/* 縦の短い画面では、余白とボタンの高さを一段詰める（ボタンは 44px 以上を保つ） */
+@media (max-height:740px){
+  body.fixed #wrap{gap:8px;padding-left:12px;padding-right:12px}
+  body.fixed #msgbox{padding:12px 16px 10px}
+  body.fixed #cmd{min-height:0;gap:6px}
+  body.fixed #cmd .grid{gap:6px}
+  body.fixed #cmd .grid button{height:50px;min-height:50px}
+  body.fixed #cmd .foot{padding-top:8px}
+  body.fixed #cmd .foot button{min-height:44px}
+  body.fixed #cmd .label{height:18px;line-height:18px}
+}
 body.fixed #scene{flex:1 1 0;aspect-ratio:auto;min-height:64px;max-height:calc((min(100vw,560px) - 28px) * 9 / 16)}
 /* 見出しは2段：1段目に章の名前と丸ボタン、2段目に場所名（全幅・1行・省かない。長いときだけ fitLocName が文字を縮める） */
 body.fixed header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ch btn" "nm nm";align-items:center;column-gap:10px;row-gap:4px}
@@ -331,9 +345,9 @@ body.fixed #hdr-r{grid-area:btn}
 
 /* look:"darkgold" の枠の飾り（設計書 v3 第11節「枠の装飾の具体仕様」）：線と隅まで。面の塗り・大きな紋様は使わない。高さは増やさない
    パネル（文の枠・コマンド帯）：角を小さくし、金の二重罫＋四隅の隅飾り（L字と小さな菱形） */
-body.look-darkgold #msgbox,body.look-darkgold #cmd{border-radius:3px;border:1px solid #c9a86a8c;outline:1px solid #c9a86a40;outline-offset:-5px}
-body.look-darkgold #msgbox::before,body.look-darkgold #cmd::before{content:'';position:absolute;inset:2px;pointer-events:none;z-index:0;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='rotate%280 11 11%29' fill='none' stroke='%23c9a86a' stroke-width='1.4'%3E%3Cpath d='M1.5 20V1.5H20'/%3E%3Cpath d='M4.5 13V4.5H13' stroke-opacity='.55'/%3E%3C/g%3E%3Cg transform='rotate%280 11 11%29'%3E%3Cpath d='M8 5.6 10.4 8 8 10.4 5.6 8z' fill='%23c9a86a'/%3E%3C/g%3E%3C/svg%3E") left top/22px 22px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='rotate%2890 11 11%29' fill='none' stroke='%23c9a86a' stroke-width='1.4'%3E%3Cpath d='M1.5 20V1.5H20'/%3E%3Cpath d='M4.5 13V4.5H13' stroke-opacity='.55'/%3E%3C/g%3E%3Cg transform='rotate%2890 11 11%29'%3E%3Cpath d='M8 5.6 10.4 8 8 10.4 5.6 8z' fill='%23c9a86a'/%3E%3C/g%3E%3C/svg%3E") right top/22px 22px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='rotate%28180 11 11%29' fill='none' stroke='%23c9a86a' stroke-width='1.4'%3E%3Cpath d='M1.5 20V1.5H20'/%3E%3Cpath d='M4.5 13V4.5H13' stroke-opacity='.55'/%3E%3C/g%3E%3Cg transform='rotate%28180 11 11%29'%3E%3Cpath d='M8 5.6 10.4 8 8 10.4 5.6 8z' fill='%23c9a86a'/%3E%3C/g%3E%3C/svg%3E") right bottom/22px 22px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='rotate%28270 11 11%29' fill='none' stroke='%23c9a86a' stroke-width='1.4'%3E%3Cpath d='M1.5 20V1.5H20'/%3E%3Cpath d='M4.5 13V4.5H13' stroke-opacity='.55'/%3E%3C/g%3E%3Cg transform='rotate%28270 11 11%29'%3E%3Cpath d='M8 5.6 10.4 8 8 10.4 5.6 8z' fill='%23c9a86a'/%3E%3C/g%3E%3C/svg%3E") left bottom/22px 22px no-repeat}
+body.look-darkgold #msgbox,body.look-darkgold #cmd{border-radius:3px;border:1px solid #c9a86a8c}
+body.look-darkgold #msgbox::before,body.look-darkgold #cmd::before{content:'';position:absolute;inset:2px;pointer-events:none;z-index:0;will-change:transform;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='rotate%280 11 11%29' fill='none' stroke='%23c9a86a' stroke-width='1.4'%3E%3Cpath d='M1.5 20V1.5H20'/%3E%3Cpath d='M4.5 13V4.5H13' stroke-opacity='.55'/%3E%3C/g%3E%3Cg transform='rotate%280 11 11%29'%3E%3Cpath d='M8 5.6 10.4 8 8 10.4 5.6 8z' fill='%23c9a86a'/%3E%3C/g%3E%3C/svg%3E") left top/22px 22px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='rotate%2890 11 11%29' fill='none' stroke='%23c9a86a' stroke-width='1.4'%3E%3Cpath d='M1.5 20V1.5H20'/%3E%3Cpath d='M4.5 13V4.5H13' stroke-opacity='.55'/%3E%3C/g%3E%3Cg transform='rotate%2890 11 11%29'%3E%3Cpath d='M8 5.6 10.4 8 8 10.4 5.6 8z' fill='%23c9a86a'/%3E%3C/g%3E%3C/svg%3E") right top/22px 22px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='rotate%28180 11 11%29' fill='none' stroke='%23c9a86a' stroke-width='1.4'%3E%3Cpath d='M1.5 20V1.5H20'/%3E%3Cpath d='M4.5 13V4.5H13' stroke-opacity='.55'/%3E%3C/g%3E%3Cg transform='rotate%28180 11 11%29'%3E%3Cpath d='M8 5.6 10.4 8 8 10.4 5.6 8z' fill='%23c9a86a'/%3E%3C/g%3E%3C/svg%3E") right bottom/22px 22px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='rotate%28270 11 11%29' fill='none' stroke='%23c9a86a' stroke-width='1.4'%3E%3Cpath d='M1.5 20V1.5H20'/%3E%3Cpath d='M4.5 13V4.5H13' stroke-opacity='.55'/%3E%3C/g%3E%3Cg transform='rotate%28270 11 11%29'%3E%3Cpath d='M8 5.6 10.4 8 8 10.4 5.6 8z' fill='%23c9a86a'/%3E%3C/g%3E%3C/svg%3E") left bottom/22px 22px no-repeat,linear-gradient(#c9a86a40,#c9a86a40) left 3px top 3px/calc(100% - 6px) 1px no-repeat,linear-gradient(#c9a86a40,#c9a86a40) left 3px bottom 3px/calc(100% - 6px) 1px no-repeat,linear-gradient(#c9a86a40,#c9a86a40) left 3px top 3px/1px calc(100% - 6px) no-repeat,linear-gradient(#c9a86a40,#c9a86a40) right 3px top 3px/1px calc(100% - 6px) no-repeat}
 body.look-darkgold #cmd{position:relative}
 body.look-darkgold #cmd>*{position:relative;z-index:1}
 /* 区切り線：金の細線の真ん中に小さな菱形 */
@@ -357,9 +371,13 @@ body.look-darkgold #cmd .foot .badge{top:5px;right:8px}
 /* 見出し：場所名の左に小さな金の菱形 */
 body.look-darkgold #locname .nm::before{content:'';display:inline-block;width:.3em;height:.3em;background:var(--accent);transform:rotate(45deg);margin:0 .5em .18em .15em;vertical-align:middle}
 
+/* 新着の数のバッジは正円（幅・高さを決めて、数字を真ん中に） */
+#cmd .badge{width:22px;height:22px;min-width:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1;font-variant-numeric:tabular-nums}
+
 </style>
 </head>
 <body>
+<div id="backdrop"></div>
 <div id="loading" class="screen"><div class="eyebrow">LOADING</div><div class="bar"><i id="loadbar"></i></div><p id="loadtxt">読み込み中…</p></div>
 <div id="title" class="screen hide"></div>
 <div id="prologue" class="screen hide"></div>
@@ -618,6 +636,24 @@ const toastLog = [];
 function toast(t) { toastLog.push(t); if (SIM)
     return; const e = $('toast'); e.textContent = t; e.classList.remove('multi'); e.classList.add('on'); if (e.offsetHeight > 48)
     e.classList.add('multi'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2200); }
+// 文の頭の「名前「…」」から話す人を取る。地の文の頭（「岸壁から、「しらなみ」の甲板に…」など）を名前と取り違えないよう、
+// 名前に読点・句点・空白がなく、最初のかぎかっこが行の終わりで閉じるときだけ、話す人とみなす
+function speakerName(t) {
+    const m = t.match(/^([^「\n]{1,10})「/);
+    if (!m || /[、。，．\s]/.test(m[1]))
+        return null;
+    let d = 0;
+    for (let i = m[0].length - 1; i < t.length; i++) {
+        const c = t[i];
+        if (c === '「')
+            d++;
+        else if (c === '」' && --d === 0) {
+            const n = t[i + 1];
+            return n === undefined || n === '\n' ? m[1] : null;
+        }
+    }
+    return m[1];
+}
 function say(t, meta) {
     if (t == null)
         return;
@@ -627,7 +663,7 @@ function say(t, meta) {
         simSeen.add(t);
         return;
     }
-    const sp = t.match(/^([^「\n]{1,10})「([\s\S]*)」$/);
+    const sp = speakerName(t) && t.match(/^([^「\n]{1,10})「([\s\S]*)」$/);
     const w = $('who');
     if (sp) {
         w.textContent = sp[1];
@@ -673,7 +709,7 @@ function paginate(t) {
     if (!maxH)
         return [t];
     const fits = x => { m.textContent = x; return m.scrollHeight <= maxH + 1; };
-    const who = p => { const x = p.match(/^([^「\n]{1,10})「/); return x ? x[1] : null; };
+    const who = p => speakerName(p);
     const chunks = [];
     let cur = [], spk = null;
     t.split(/\n\n/).forEach(p => {
@@ -736,7 +772,8 @@ function setScene(bgKey, place, small) {
         return;
     const el = $('bg'), first = bgNow === null;
     bgNow = src;
-    const swap = () => { el.innerHTML = src ? `<img src="${src}" alt="">` : ''; el.classList.remove('dark'); bgTimer = null; document.body.style.setProperty('--scene', src ? `url("${src}")` : 'none'); }; // --scene：見た目の型が画面の奥に敷く用
+    const swap = () => { el.innerHTML = src ? `<img src="${src}" alt="">` : ''; el.classList.remove('dark'); bgTimer = null; const bd = $('backdrop'); if (bd)
+        bd.style.setProperty('--scene', src ? `url("${src}")` : 'none'); }; // #backdrop：見た目の型が画面の奥に敷く絵（body に置くと全部の要素の計算し直しになるので、専用の要素に）
     clearTimeout(bgTimer);
     if (first || matchMedia('(prefers-reduced-motion: reduce)').matches)
         return swap();
@@ -2257,7 +2294,7 @@ function contradict(ids) {
 // ---------- 捜査手帳 ----------
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const placeName = (c, l) => { const C = D.chapters[c]; return (C && C.locations[l] && C.locations[l].name) || ''; };
-const speaker = e => e.p ? person(e.p).name : ((e.t.match(/^([^「\n]{1,10})「/) || [])[1] || '');
+const speaker = e => e.p ? person(e.p).name : (speakerName(e.t) || '');
 function updateNbBadge() {
     if (SIM)
         return;

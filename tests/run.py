@@ -1044,7 +1044,7 @@ STEPS = (ROOT / "tests/fixtures/steps/index.html").as_uri()
 @test
 def fit_screen(b):
     """固定配置（fixedLayout）：縦の短い端末でも1画面に収まる（縮むのは場所の絵だけ）。場所名は見出しの2段目に1行で出し、省かず、長いときだけ文字を縮める。丸ボタンとは重ならない"""
-    for w, h in [(375, 600), (402, 700)]:
+    for w, h in [(375, 560), (402, 600), (402, 680)]:
         pg = page(b, STEPS)
         pg.set_viewport_size({"width": w, "height": h})
         pg.click("#title >> text=はじめから"); pg.wait_for_timeout(300)
@@ -1057,7 +1057,9 @@ def fit_screen(b):
         assert r["over"] <= 0, (w, h, r)                       # 縦にはみ出さない
         assert r["below"], (w, h, r)                           # 場所名は丸ボタンの下の段（重ならない）
         assert r["fits"] and r["h"] < 30 and r["text"] == name, (w, h, r)   # 1行・省かない（入らなければ縮む）
-        assert r["bh"] >= 44, (w, h, r)                        # ボタンの大きさは変わらない
+        assert r["bh"] >= 44, (w, h, r)                        # ボタンは 44px 以上
+        bd = pg.evaluate("(() => { const b = document.querySelector('#nbn'); b.textContent = '1'; b.style.display = 'flex'; const r = b.getBoundingClientRect(); return [r.width, r.height]; })()")
+        assert abs(bd[0] - bd[1]) < 0.5, bd                      # 新着の数のバッジは正円
         pg.context.close()
     return []
 
@@ -1095,7 +1097,10 @@ def steps(b):
     click(pg, "移動", "部屋"); click(pg, "調べる")               # 中身が変わった調べ物は「済」が外れる
     assert "done" not in (pg.locator("#cmd button", has_text="箱").get_attribute("class") or "")
     pg.locator("#cmd button", has_text="もどる").first.click()
-    click(pg, "移動", "廊下"); advance(pg)
+    click(pg, "移動", "廊下")
+    w = pg.locator("#who")                                     # 地の文の頭（「廊下から、「奥」の…」）を話す人の名前と取り違えない
+    assert not ("on" in (w.get_attribute("class") or "") and "廊下から" in w.inner_text()), w.inner_text()
+    advance(pg)
     click(pg, "聞く", "千田")
     assert "ゆうべのこと" in pg.inner_text("#cmd") and "いまのこと" not in pg.inner_text("#cmd")
     pg.locator("#cmd button", has_text="ゆうべのこと").click()
