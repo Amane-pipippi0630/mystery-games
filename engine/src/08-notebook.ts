@@ -1,7 +1,7 @@
 // ---------- 捜査手帳 ----------
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const placeName = (c, l) => { const C = D.chapters[c]; return (C && C.locations[l] && C.locations[l].name) || ''; };
-const speaker = e => e.p ? person(e.p).name : ((e.t.match(/^([^「\n]{1,10})「/) || [])[1] || '');
+const speaker = e => e.p ? person(e.p).name : (speakerName(e.t) || '');
 function updateNbBadge() {
   if (SIM) return;
   const e = $('nbn'); if (!e) return;

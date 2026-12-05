@@ -2,11 +2,24 @@
 let typer = null, full = '', toastT;
 const toastLog = [];
 function toast(t) { toastLog.push(t); if (SIM) return; const e = $('toast'); e.textContent = t; e.classList.remove('multi'); e.classList.add('on'); if (e.offsetHeight > 48) e.classList.add('multi'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2200); }
+// 文の頭の「名前「…」」から話す人を取る。地の文の頭（「岸壁から、「しらなみ」の甲板に…」など）を名前と取り違えないよう、
+// 名前に読点・句点・空白がなく、最初のかぎかっこが行の終わりで閉じるときだけ、話す人とみなす
+function speakerName(t) {
+  const m = t.match(/^([^「\n]{1,10})「/);
+  if (!m || /[、。，．\s]/.test(m[1])) return null;
+  let d = 0;
+  for (let i = m[0].length - 1; i < t.length; i++) {
+    const c = t[i];
+    if (c === '「') d++;
+    else if (c === '」' && --d === 0) { const n = t[i + 1]; return n === undefined || n === '\n' ? m[1] : null; }
+  }
+  return m[1];
+}
 function say(t, meta?) {
   if (t == null) return;
   if (S && !(meta && meta.nolog)) S.log.push({ c: S.chapter, l: S.loc, p: (meta && meta.p) || null, t });
   if (SIM) { simSeen.add(t); return; }
-  const sp = t.match(/^([^「\n]{1,10})「([\s\S]*)」$/);
+  const sp = speakerName(t) && t.match(/^([^「\n]{1,10})「([\s\S]*)」$/);
   const w = $('who');
   if (sp) { w.textContent = sp[1]; w.classList.add('on'); t = '「' + sp[2] + '」'; } else w.classList.remove('on');
   $('msgbox').classList.remove('rest');
@@ -33,7 +46,7 @@ function paginate(t) {
   const m = $('msg'), maxH = m.clientHeight;
   if (!maxH) return [t];
   const fits = x => { m.textContent = x; return m.scrollHeight <= maxH + 1; };
-  const who = p => { const x = p.match(/^([^「\n]{1,10})「/); return x ? x[1] : null; };
+  const who = p => speakerName(p);
   const chunks = []; let cur = [], spk = null;
   t.split(/\n\n/).forEach(p => {
     const w = who(p);
@@ -73,7 +86,7 @@ function setScene(bgKey, place, small) {
   if (src === bgNow) return;
   const el = $('bg'), first = bgNow === null;
   bgNow = src;
-  const swap = () => { el.innerHTML = src ? `<img src="${src}" alt="">` : ''; el.classList.remove('dark'); bgTimer = null; document.body.style.setProperty('--scene', src ? `url("${src}")` : 'none'); };   // --scene：見た目の型が画面の奥に敷く用
+  const swap = () => { el.innerHTML = src ? `<img src="${src}" alt="">` : ''; el.classList.remove('dark'); bgTimer = null; const bd = $('backdrop'); if (bd) bd.style.setProperty('--scene', src ? `url("${src}")` : 'none'); };   // #backdrop：見た目の型が画面の奥に敷く絵（body に置くと全部の要素の計算し直しになるので、専用の要素に）
   clearTimeout(bgTimer);
   if (first || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
   el.classList.add('dark');

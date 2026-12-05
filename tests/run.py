@@ -1097,7 +1097,10 @@ def steps(b):
     click(pg, "移動", "部屋"); click(pg, "調べる")               # 中身が変わった調べ物は「済」が外れる
     assert "done" not in (pg.locator("#cmd button", has_text="箱").get_attribute("class") or "")
     pg.locator("#cmd button", has_text="もどる").first.click()
-    click(pg, "移動", "廊下"); advance(pg)
+    click(pg, "移動", "廊下")
+    w = pg.locator("#who")                                     # 地の文の頭（「廊下から、「奥」の…」）を話す人の名前と取り違えない
+    assert not ("on" in (w.get_attribute("class") or "") and "廊下から" in w.inner_text()), w.inner_text()
+    advance(pg)
     click(pg, "聞く", "千田")
     assert "ゆうべのこと" in pg.inner_text("#cmd") and "いまのこと" not in pg.inner_text("#cmd")
     pg.locator("#cmd button", has_text="ゆうべのこと").click()
