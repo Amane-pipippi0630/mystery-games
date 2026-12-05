@@ -87,8 +87,11 @@ const snd = (() => {
 // 章の audio.bgm は曲名か、条件つきのリスト [{"if": 条件, "bgm": 曲名}, {"bgm": 曲名}]（上から最初に当てはまったもの）
 function chapterBgm() {
   const b = ch().audio && ch().audio.bgm;
-  const r = Array.isArray(b) ? (b.find(x => !x.if || cond(x.if)) || {}).bgm : b;
-  return r || (D.audio && D.audio.bgm) || null;
+  if (Array.isArray(b)) {
+    const f = b.find(x => !x.if || cond(x.if));
+    if (f && 'bgm' in f) return f.bgm || null;   // "bgm": null は、その間わざと無音（作品の基本の曲に戻さない）
+  } else if (b) return b;
+  return (D.audio && D.audio.bgm) || null;
 }
 let bgmHeld = false;   // "bgmKeep" のイベントで変えた曲を、章の曲で上書きしない（章が変わると解ける）
 const locAmb = () => { const C = ch().audio && ch().audio.amb, G = D.audio && D.audio.amb; return (C && S.loc in C ? C[S.loc] : G && G[S.loc]) || null; };
