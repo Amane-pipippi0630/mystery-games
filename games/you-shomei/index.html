@@ -271,6 +271,14 @@ body.look-darkgold #cmd button.done{background:transparent;color:var(--done,#9d9
 body.look-darkgold #cmd button.done::after{border-color:var(--line);color:var(--done,#9d9c9b)}
 body.look-darkgold #cmd .badge{background:var(--accent);color:var(--on-accent);font-weight:600}
 body.look-darkgold .pill.dbg{border-color:#e0a43a;color:#e0a43a}
+/* fixedLayout：1画面に収める。高さはツールバーの出入りに合わせる 100dvh。縮むのは場所の絵だけ（16:9 を上限に、足りない端末では絵を切り取る）。
+   文の枠（4行）・ボタンの位置と大きさは変えない。場所名は1行にして、入らなければ「…」 */
+body.fixed #wrap{height:100vh;height:100dvh;min-height:0}
+body.fixed #scene{flex:1 1 0;aspect-ratio:auto;min-height:64px;max-height:calc((min(100vw,560px) - 28px) * 9 / 16)}
+body.fixed header{gap:10px}
+body.fixed #locname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.fixed #locname small{overflow:hidden;text-overflow:ellipsis}
+body.fixed #hdr-r{flex-shrink:0}
 
 </style>
 </head>
