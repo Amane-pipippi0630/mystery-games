@@ -2,6 +2,7 @@
   "id": "ch7",
   "label": "第七章",
   "title": "反省のない男",
+  "botOk": ["bgm"],
   "audio": {"bgm": "you_confront", "hush": true},
   "start": {
     "loc": "kyaku",

@@ -520,5 +520,5 @@
   }
  },
  "show": {},
- "audio": {"bgm": "common_incident"}
+ "audio": {"bgm": [{"if": "flag:home", "bgm": "furiko_daily"}, {"bgm": "common_incident"}]}
 }
