@@ -20,6 +20,7 @@ FUYU = (ROOT / "games/fuyu-shiomi/index.html").as_uri()
 EPI = (ROOT / "games/epilogue/index.html").as_uri()
 YOU1 = (ROOT / "games/you-shomei/index.html").as_uri()
 TEN = (ROOT / "games/you-tenraku/index.html").as_uri()
+TEI = (ROOT / "games/you-teisei/index.html").as_uri()
 results = []
 
 
@@ -1061,6 +1062,50 @@ def fit_screen(b):
         bd = pg.evaluate("(() => { const b = document.querySelector('#nbn'); b.textContent = '1'; b.style.display = 'flex'; const r = b.getBoundingClientRect(); return [r.width, r.height]; })()")
         assert abs(bd[0] - bd[1]) < 0.5, bd                      # 新着の数のバッジは正円
         pg.context.close()
+    return []
+
+
+@test
+def teisei_ch1(b):
+    """第3作 第1章：部屋でニュース・コピー・蒼への電話がそろうと汐見へ。倉庫の表と裏・女将の話で支局が開き、榊原にコピーを見せると章の終わりの整理へ（準必須は一度だけ確かめる）"""
+    pg = page(b, TEI, cleared=["you-shomei", "you-tenraku"])
+    dismiss(pg); pg.click("text=はじめから"); pg.click("#bGo"); advance(pg)
+    if overlay(pg): pg.click("#card")
+    S = lambda: state(pg)
+    bgm = lambda: pg.evaluate("window.__mg.sound")["bgm"]
+    assert bgm() is None                                       # 部屋は無音寄り
+    click(pg, "聞く", "宮下蒼", "いまのこと"); advance(pg)
+    assert not S()["f"].get("t_ao_ima")                        # 先にニュースとコピーを見る
+    click(pg, "調べる", "ノートパソコン"); advance(pg)
+    click(pg, "調べる", "3枚目のコピー"); advance(pg)
+    assert "kirinuki3" in S()["items"]
+    click(pg, "聞く", "宮下蒼", "いまのこと")
+    advance(pg)
+    assert "柏木さんに、まだ連絡" in msg(pg)                    # 準必須（柏木）の確かめ
+    pg.locator("#cmd button", has_text="進む").click(); advance(pg)
+    assert S()["f"].get("__step_ch1") == "s2" and S()["loc"] == "street", (S()["f"], S()["loc"])
+    assert bgm() == "you_daily"                                # 汐見で町の昼の曲
+    assert "支局" not in pg.inner_text("#cmd")                 # 支局はまだ開かない
+    click(pg, "聞く", "干物屋の女将", "いまのこと"); advance(pg)
+    click(pg, "移動", "港の倉庫の前"); advance(pg)
+    click(pg, "調べる", "倉庫の表"); advance(pg)
+    click(pg, "調べる", "倉庫の裏手"); advance(pg)
+    click(pg, "移動", "汐見支局")
+    assert "女将さんに、倉庫のこと" in msg(pg)
+    pg.locator("#cmd button", has_text="進む").click(); advance(pg)
+    assert S()["f"].get("__step_ch1") == "s3" and bgm() is None   # 支局は無音寄り
+    click(pg, "聞く", "支局長の榊原", "いまのこと"); advance(pg)
+    click(pg, "見せる", "3枚目", "支局長の榊原")
+    advance(pg)
+    assert "2023年の記事のこと" in msg(pg)
+    pg.locator("#cmd button", has_text="進む").click()
+    for _ in range(40):
+        if "プレイ時間" in pg.inner_text("body"): break
+        if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+        elif overlay(pg): pg.locator("#card, #modal").first.click()
+        pg.wait_for_timeout(100)
+    assert "第一章「汐見へ」　ここまで" in pg.inner_text("body"), pg.inner_text("body")[-300:]
+    assert len(S()["cards"]) >= 5, S()["cards"]
     return []
 
 
