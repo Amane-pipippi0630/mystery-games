@@ -68,7 +68,8 @@ const BG_FADE = 250;
 function setScene(bgKey, place, small) {
   if (SIM) return;
   const src = (bgKey && D.assets && D.assets.bg && D.assets.bg[bgKey]) || '';
-  $('locname').innerHTML = `<small>${small || ''}</small>${place || ''}`;
+  $('locname').innerHTML = `<small>${small || ''}</small><span class="nm">${place || ''}</span>`;
+  fitLocName();
   if (src === bgNow) return;
   const el = $('bg'), first = bgNow === null;
   bgNow = src;
@@ -145,3 +146,12 @@ function openDoc(id, onClose?) {
   snd.se('select');
 }   // 文の続きのページがあれば、先にそれを出す
 
+
+// fixedLayout：場所名は見出しの2段目に1行で出す。省かずに、入らないときだけ文字を 0.85 倍 → 0.75 倍に縮める
+function fitLocName() {
+  const nm = document.querySelector<HTMLElement>('#locname .nm');
+  if (!nm || !document.body.classList.contains('fixed')) return;
+  nm.style.fontSize = '';
+  for (const f of ['0.85em', '0.75em']) { if (nm.scrollWidth <= nm.clientWidth) break; nm.style.fontSize = f; }
+}
+window.addEventListener('resize', () => fitLocName());

@@ -150,7 +150,7 @@ body.leaving::after{content:'開いています…';position:fixed;inset:0;z-ind
 #cmd #sq{grid-column:1/-1;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:inherit}
 #title .lock{color:var(--accent);margin:18px 0 6px}
 /* 音のオン・オフ */
-.pill.off{color:var(--sub);text-decoration:line-through}
+.pill.off{color:var(--sub)}.pill .ic{margin-right:.3em}.pill.off .ic{text-decoration:line-through}
 #title .pill.sndt{position:absolute;top:14px;right:14px;font-size:12px}  /* 音のボタンは右上の端に */
 #title .credit{color:var(--sub);font-size:11px;line-height:1.7;max-width:320px;margin-top:6px}
 #sndpop{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -275,10 +275,12 @@ body.look-darkgold .pill.dbg{border-color:#e0a43a;color:#e0a43a}
    文の枠（4行）・ボタンの位置と大きさは変えない。場所名は1行にして、入らなければ「…」 */
 body.fixed #wrap{height:100vh;height:100dvh;min-height:0}
 body.fixed #scene{flex:1 1 0;aspect-ratio:auto;min-height:64px;max-height:calc((min(100vw,560px) - 28px) * 9 / 16)}
-body.fixed header{gap:10px}
-body.fixed #locname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.fixed #locname small{overflow:hidden;text-overflow:ellipsis}
-body.fixed #hdr-r{flex-shrink:0}
+/* 見出しは2段：1段目に章の名前と丸ボタン、2段目に場所名（全幅・1行・省かない。長いときだけ fitLocName が文字を縮める） */
+body.fixed header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ch btn" "nm nm";align-items:center;column-gap:10px;row-gap:4px}
+body.fixed #locname{display:contents}
+body.fixed #locname small{grid-area:ch;margin:0;white-space:nowrap;overflow:hidden}
+body.fixed #locname .nm{grid-area:nm;display:block;min-width:0;white-space:nowrap;overflow:hidden;line-height:1.3}
+body.fixed #hdr-r{grid-area:btn}
 
 </style>
 </head>
@@ -653,7 +655,8 @@ function setScene(bgKey, place, small) {
     if (SIM)
         return;
     const src = (bgKey && D.assets && D.assets.bg && D.assets.bg[bgKey]) || '';
-    $('locname').innerHTML = `<small>${small || ''}</small>${place || ''}`;
+    $('locname').innerHTML = `<small>${small || ''}</small><span class="nm">${place || ''}</span>`;
+    fitLocName();
     if (src === bgNow)
         return;
     const el = $('bg'), first = bgNow === null;
@@ -753,6 +756,19 @@ function openDoc(id, onClose) {
     document.body.appendChild(v);
     snd.se('select');
 } // 文の続きのページがあれば、先にそれを出す
+// fixedLayout：場所名は見出しの2段目に1行で出す。省かずに、入らないときだけ文字を 0.85 倍 → 0.75 倍に縮める
+function fitLocName() {
+    const nm = document.querySelector('#locname .nm');
+    if (!nm || !document.body.classList.contains('fixed'))
+        return;
+    nm.style.fontSize = '';
+    for (const f of ['0.85em', '0.75em']) {
+        if (nm.scrollWidth <= nm.clientWidth)
+            break;
+        nm.style.fontSize = f;
+    }
+}
+window.addEventListener('resize', () => fitLocName());
 // ---------- 音 ----------
 // game.json の audio: {base, title, bgm, deduce, ending, step, amb: {場所id: 環境音}}。章は audio: {bgm, amb, hush, deduce}（deduce はその章の推理の曲）
 // イベントは "bgm"（そのイベントのあいだ流す。"bgmKeep": true でそのまま）と "hush"（いったん無音にする）
@@ -927,7 +943,8 @@ function soundBtn(el) {
         el.remove();
         return;
     }
-    const draw = () => { el.textContent = snd.on ? '♪ 音' : '♪ 音なし'; el.classList.toggle('off', !snd.on); };
+    // 音なしのときの消し線は♪にだけ引く（文字に線がかからないように）
+    const draw = () => { el.innerHTML = `<span class="ic">♪</span>${snd.on ? '音' : '音なし'}`; el.classList.toggle('off', !snd.on); };
     el.onclick = e => { e.stopPropagation(); soundPanel(draw); };
     el._draw = draw;
     draw();

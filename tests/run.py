@@ -1043,18 +1043,20 @@ STEPS = (ROOT / "tests/fixtures/steps/index.html").as_uri()
 
 @test
 def fit_screen(b):
-    """固定配置（fixedLayout）：縦の短い端末でも1画面に収まる（縮むのは場所の絵だけ）。長い場所名は1行で「…」になり、右のボタンに被らない"""
+    """固定配置（fixedLayout）：縦の短い端末でも1画面に収まる（縮むのは場所の絵だけ）。場所名は見出しの2段目に1行で出し、省かず、長いときだけ文字を縮める。丸ボタンとは重ならない"""
     for w, h in [(375, 600), (402, 700)]:
         pg = page(b, STEPS)
         pg.set_viewport_size({"width": w, "height": h})
         pg.click("#title >> text=はじめから"); pg.wait_for_timeout(300)
         click(pg, "聞く")
-        pg.evaluate("document.querySelector('#locname').lastChild.textContent='「しらなみ」・整備区画のいちばん奥の通路'")
-        r = pg.evaluate("""(() => { const d = document.scrollingElement, L = document.querySelector('#locname').getBoundingClientRect(), R = document.querySelector('#hdr-r').getBoundingClientRect(),
+        name = "「しらなみ」・整備区画のいちばん奥の通路"
+        pg.evaluate(f"document.querySelector('#locname .nm').textContent='{name}'; window.dispatchEvent(new Event('resize'))")
+        r = pg.evaluate("""(() => { const d = document.scrollingElement, nm = document.querySelector('#locname .nm'), N = nm.getBoundingClientRect(), R = document.querySelector('#hdr-r').getBoundingClientRect(),
             btn = document.querySelector('#cmd .grid button').getBoundingClientRect();
-            return {over: d.scrollHeight - innerHeight, overlap: L.right > R.left + 0.5, lines: Math.round(document.querySelector('#locname').lastChild.parentElement.getBoundingClientRect().height), bh: btn.height}; })()""")
+            return {over: d.scrollHeight - innerHeight, below: N.top >= R.bottom - 0.5, fits: nm.scrollWidth <= nm.clientWidth, h: N.height, fs: getComputedStyle(nm).fontSize, text: nm.textContent, bh: btn.height}; })()""")
         assert r["over"] <= 0, (w, h, r)                       # 縦にはみ出さない
-        assert not r["overlap"], (w, h, r)                     # 場所名が右のボタンに被らない
+        assert r["below"], (w, h, r)                           # 場所名は丸ボタンの下の段（重ならない）
+        assert r["fits"] and r["h"] < 30 and r["text"] == name, (w, h, r)   # 1行・省かない（入らなければ縮む）
         assert r["bh"] >= 44, (w, h, r)                        # ボタンの大きさは変わらない
         pg.context.close()
     return []
