@@ -68,7 +68,8 @@ const BG_FADE = 250;
 function setScene(bgKey, place, small) {
   if (SIM) return;
   const src = (bgKey && D.assets && D.assets.bg && D.assets.bg[bgKey]) || '';
-  $('locname').innerHTML = `<small>${small || ''}</small>${place || ''}`;
+  $('locname').innerHTML = `<small>${small || ''}</small><span class="nm">${place || ''}</span>`;
+  fitLocName();
   if (src === bgNow) return;
   const el = $('bg'), first = bgNow === null;
   bgNow = src;
@@ -90,14 +91,15 @@ function renderScene() {
   $('here').innerHTML = here(L).map(p => `<span>${person(p).name}</span>`).join('') + (DEBUG && curStepId() ? `<span class="dbg-step">${esc(curStepId())}</span>` : '');   // デバッグのときだけ、いまのステップを出す
 }
 
+// アイコン：移動・聞く・調べる・見せる・手帳は Lucide（https://lucide.dev 、lucide-static 1.87.0、ISC License。engine/LICENSE-lucide.txt）の原画。ほかは自作
 const IC = {
-  '移動': '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
-  '聞く': '<path d="M4 5h16v11H9l-5 4z"/>',
-  '調べる': '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
-  '見せる': '<rect x="3" y="8" width="11" height="13" rx="2"/><path d="M13 3h8v8M21 3l-9 9"/>',
+  '移動': '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  '聞く': '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>',
+  '調べる': '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+  '見せる': '<path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
   '推理': '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',
   '考える': '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',
-  '手帳': '<path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18M10 8h5M10 12h5"/>',
+  '手帳': '<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/>',
 };
 // ボタンは2種類：中身が変わるもの（人・物・話題・場所・選択肢）と、いつも同じもの（記録・もどる）。
 // 一覧では、いつも同じもの（cls が nb / back）を線の下にまとめて、別の形で出す
@@ -145,3 +147,12 @@ function openDoc(id, onClose?) {
   snd.se('select');
 }   // 文の続きのページがあれば、先にそれを出す
 
+
+// fixedLayout：場所名は見出しの2段目に1行で出す。省かずに、入らないときだけ文字を 0.85 倍 → 0.75 倍に縮める
+function fitLocName() {
+  const nm = document.querySelector<HTMLElement>('#locname .nm');
+  if (!nm || !document.body.classList.contains('fixed')) return;
+  nm.style.fontSize = '';
+  for (const f of ['0.85em', '0.75em']) { if (nm.scrollWidth <= nm.clientWidth) break; nm.style.fontSize = f; }
+}
+window.addEventListener('resize', () => fitLocName());

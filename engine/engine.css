@@ -141,7 +141,7 @@ body.leaving::after{content:'開いています…';position:fixed;inset:0;z-ind
 #cmd #sq{grid-column:1/-1;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:inherit}
 #title .lock{color:var(--accent);margin:18px 0 6px}
 /* 音のオン・オフ */
-.pill.off{color:var(--sub);text-decoration:line-through}
+.pill.off{color:var(--sub)}.pill .ic{margin-right:.3em}.pill.off .ic{text-decoration:line-through}
 #title .pill.sndt{position:absolute;top:14px;right:14px;font-size:12px}  /* 音のボタンは右上の端に */
 #title .credit{color:var(--sub);font-size:11px;line-height:1.7;max-width:320px;margin-top:6px}
 #sndpop{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -262,3 +262,41 @@ body.look-darkgold #cmd button.done{background:transparent;color:var(--done,#9d9
 body.look-darkgold #cmd button.done::after{border-color:var(--line);color:var(--done,#9d9c9b)}
 body.look-darkgold #cmd .badge{background:var(--accent);color:var(--on-accent);font-weight:600}
 body.look-darkgold .pill.dbg{border-color:#e0a43a;color:#e0a43a}
+/* fixedLayout：1画面に収める。高さはツールバーの出入りに合わせる 100dvh。縮むのは場所の絵だけ（16:9 を上限に、足りない端末では絵を切り取る）。
+   文の枠（4行）・ボタンの位置と大きさは変えない。場所名は1行にして、入らなければ「…」 */
+body.fixed #wrap{height:100vh;height:100dvh;min-height:0}
+body.fixed #scene{flex:1 1 0;aspect-ratio:auto;min-height:64px;max-height:calc((min(100vw,560px) - 28px) * 9 / 16)}
+/* 見出しは2段：1段目に章の名前と丸ボタン、2段目に場所名（全幅・1行・省かない。長いときだけ fitLocName が文字を縮める） */
+body.fixed header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ch btn" "nm nm";align-items:center;column-gap:10px;row-gap:4px}
+body.fixed #locname{display:contents}
+body.fixed #locname small{grid-area:ch;margin:0;white-space:nowrap;overflow:hidden}
+body.fixed #locname .nm{grid-area:nm;display:block;min-width:0;white-space:nowrap;overflow:hidden;line-height:1.3}
+body.fixed #hdr-r{grid-area:btn}
+
+/* look:"darkgold" の枠の飾り（設計書 v3 第11節「枠の装飾の具体仕様」）：線と隅まで。面の塗り・大きな紋様は使わない。高さは増やさない
+   パネル（文の枠・コマンド帯）：角を小さくし、金の二重罫＋四隅の隅飾り（L字と小さな菱形） */
+body.look-darkgold #msgbox,body.look-darkgold #cmd{border-radius:3px;border:1px solid #c9a86a8c;outline:1px solid #c9a86a40;outline-offset:-5px}
+body.look-darkgold #msgbox::before,body.look-darkgold #cmd::before{content:'';position:absolute;inset:2px;pointer-events:none;z-index:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='rotate%280 11 11%29' fill='none' stroke='%23c9a86a' stroke-width='1.4'%3E%3Cpath d='M1.5 20V1.5H20'/%3E%3Cpath d='M4.5 13V4.5H13' stroke-opacity='.55'/%3E%3C/g%3E%3Cg transform='rotate%280 11 11%29'%3E%3Cpath d='M8 5.6 10.4 8 8 10.4 5.6 8z' fill='%23c9a86a'/%3E%3C/g%3E%3C/svg%3E") left top/22px 22px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='rotate%2890 11 11%29' fill='none' stroke='%23c9a86a' stroke-width='1.4'%3E%3Cpath d='M1.5 20V1.5H20'/%3E%3Cpath d='M4.5 13V4.5H13' stroke-opacity='.55'/%3E%3C/g%3E%3Cg transform='rotate%2890 11 11%29'%3E%3Cpath d='M8 5.6 10.4 8 8 10.4 5.6 8z' fill='%23c9a86a'/%3E%3C/g%3E%3C/svg%3E") right top/22px 22px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='rotate%28180 11 11%29' fill='none' stroke='%23c9a86a' stroke-width='1.4'%3E%3Cpath d='M1.5 20V1.5H20'/%3E%3Cpath d='M4.5 13V4.5H13' stroke-opacity='.55'/%3E%3C/g%3E%3Cg transform='rotate%28180 11 11%29'%3E%3Cpath d='M8 5.6 10.4 8 8 10.4 5.6 8z' fill='%23c9a86a'/%3E%3C/g%3E%3C/svg%3E") right bottom/22px 22px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='rotate%28270 11 11%29' fill='none' stroke='%23c9a86a' stroke-width='1.4'%3E%3Cpath d='M1.5 20V1.5H20'/%3E%3Cpath d='M4.5 13V4.5H13' stroke-opacity='.55'/%3E%3C/g%3E%3Cg transform='rotate%28270 11 11%29'%3E%3Cpath d='M8 5.6 10.4 8 8 10.4 5.6 8z' fill='%23c9a86a'/%3E%3C/g%3E%3C/svg%3E") left bottom/22px 22px no-repeat}
+body.look-darkgold #cmd{position:relative}
+body.look-darkgold #cmd>*{position:relative;z-index:1}
+/* 区切り線：金の細線の真ん中に小さな菱形 */
+body.look-darkgold #cmd .foot{border-top:none;position:relative}
+body.look-darkgold #cmd .foot::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#c9a86a99 12%,#c9a86a99 88%,transparent)}
+body.look-darkgold #cmd .foot::after{content:'';position:absolute;left:50%;top:-3px;width:7px;height:7px;background:var(--accent);transform:translateX(-50%) rotate(45deg)}
+/* コマンドボタン：角を四隅で小さく切り込んだ形（地＝縁の色、::before＝中の色）。ヘッダーの丸ボタンは丸のまま */
+body.look-darkgold #cmd button{--edge:#c9a86a8c;--fill:var(--panel2);background:var(--edge);border:none;border-radius:0;isolation:isolate;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+body.look-darkgold #cmd button::before{content:'';position:absolute;inset:1px;z-index:-1;background:var(--fill);clip-path:polygon(5.6px 0,calc(100% - 5.6px) 0,100% 5.6px,100% calc(100% - 5.6px),calc(100% - 5.6px) 100%,5.6px 100%,0 calc(100% - 5.6px),0 5.6px)}
+body.look-darkgold #cmd button:hover{--edge:var(--accent)}
+body.look-darkgold #cmd button:active{--fill:var(--panel)}
+body.look-darkgold #cmd button.primary{--edge:var(--accent)}
+body.look-darkgold #cmd button.done{--edge:#c9a86a40;--fill:#141c2e;background:var(--edge)}
+body.look-darkgold #cmd button.back{--edge:#c9a86a40;--fill:#141c2e;border:none;background:var(--edge)}
+/* 現場ノート：いちばん格を上げる。縁を濃い金にし、内側にもう1本の罫（二重罫）と、隅の小さな菱形 */
+body.look-darkgold #cmd button.nb,body.look-darkgold #cmd .foot button{border-radius:0}
+body.look-darkgold #cmd button.nb{--edge:var(--accent);border:none}
+body.look-darkgold #cmd button.nb::after{content:'';position:absolute;inset:4px;z-index:-1;pointer-events:none;border:1px solid #c9a86a99;clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px);
+  background:linear-gradient(var(--accent),var(--accent)) left 3px top 50%/0 0 no-repeat}
+body.look-darkgold #cmd .foot .badge{top:5px;right:8px}
+/* 見出し：場所名の左に小さな金の菱形 */
+body.look-darkgold #locname .nm::before{content:'';display:inline-block;width:.3em;height:.3em;background:var(--accent);transform:rotate(45deg);margin:0 .5em .18em .15em;vertical-align:middle}

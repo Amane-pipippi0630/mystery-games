@@ -1,6 +1,53 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!--
+アイコンの一部（移動・聞く・調べる・見せる・手帳）は Lucide（https://lucide.dev）の原画を使っています。
+
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+——-
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>最後のページ</title>
@@ -150,7 +197,7 @@ body.leaving::after{content:'開いています…';position:fixed;inset:0;z-ind
 #cmd #sq{grid-column:1/-1;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:inherit}
 #title .lock{color:var(--accent);margin:18px 0 6px}
 /* 音のオン・オフ */
-.pill.off{color:var(--sub);text-decoration:line-through}
+.pill.off{color:var(--sub)}.pill .ic{margin-right:.3em}.pill.off .ic{text-decoration:line-through}
 #title .pill.sndt{position:absolute;top:14px;right:14px;font-size:12px}  /* 音のボタンは右上の端に */
 #title .credit{color:var(--sub);font-size:11px;line-height:1.7;max-width:320px;margin-top:6px}
 #sndpop{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -271,6 +318,44 @@ body.look-darkgold #cmd button.done{background:transparent;color:var(--done,#9d9
 body.look-darkgold #cmd button.done::after{border-color:var(--line);color:var(--done,#9d9c9b)}
 body.look-darkgold #cmd .badge{background:var(--accent);color:var(--on-accent);font-weight:600}
 body.look-darkgold .pill.dbg{border-color:#e0a43a;color:#e0a43a}
+/* fixedLayout：1画面に収める。高さはツールバーの出入りに合わせる 100dvh。縮むのは場所の絵だけ（16:9 を上限に、足りない端末では絵を切り取る）。
+   文の枠（4行）・ボタンの位置と大きさは変えない。場所名は1行にして、入らなければ「…」 */
+body.fixed #wrap{height:100vh;height:100dvh;min-height:0}
+body.fixed #scene{flex:1 1 0;aspect-ratio:auto;min-height:64px;max-height:calc((min(100vw,560px) - 28px) * 9 / 16)}
+/* 見出しは2段：1段目に章の名前と丸ボタン、2段目に場所名（全幅・1行・省かない。長いときだけ fitLocName が文字を縮める） */
+body.fixed header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ch btn" "nm nm";align-items:center;column-gap:10px;row-gap:4px}
+body.fixed #locname{display:contents}
+body.fixed #locname small{grid-area:ch;margin:0;white-space:nowrap;overflow:hidden}
+body.fixed #locname .nm{grid-area:nm;display:block;min-width:0;white-space:nowrap;overflow:hidden;line-height:1.3}
+body.fixed #hdr-r{grid-area:btn}
+
+/* look:"darkgold" の枠の飾り（設計書 v3 第11節「枠の装飾の具体仕様」）：線と隅まで。面の塗り・大きな紋様は使わない。高さは増やさない
+   パネル（文の枠・コマンド帯）：角を小さくし、金の二重罫＋四隅の隅飾り（L字と小さな菱形） */
+body.look-darkgold #msgbox,body.look-darkgold #cmd{border-radius:3px;border:1px solid #c9a86a8c;outline:1px solid #c9a86a40;outline-offset:-5px}
+body.look-darkgold #msgbox::before,body.look-darkgold #cmd::before{content:'';position:absolute;inset:2px;pointer-events:none;z-index:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='rotate%280 11 11%29' fill='none' stroke='%23c9a86a' stroke-width='1.4'%3E%3Cpath d='M1.5 20V1.5H20'/%3E%3Cpath d='M4.5 13V4.5H13' stroke-opacity='.55'/%3E%3C/g%3E%3Cg transform='rotate%280 11 11%29'%3E%3Cpath d='M8 5.6 10.4 8 8 10.4 5.6 8z' fill='%23c9a86a'/%3E%3C/g%3E%3C/svg%3E") left top/22px 22px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='rotate%2890 11 11%29' fill='none' stroke='%23c9a86a' stroke-width='1.4'%3E%3Cpath d='M1.5 20V1.5H20'/%3E%3Cpath d='M4.5 13V4.5H13' stroke-opacity='.55'/%3E%3C/g%3E%3Cg transform='rotate%2890 11 11%29'%3E%3Cpath d='M8 5.6 10.4 8 8 10.4 5.6 8z' fill='%23c9a86a'/%3E%3C/g%3E%3C/svg%3E") right top/22px 22px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='rotate%28180 11 11%29' fill='none' stroke='%23c9a86a' stroke-width='1.4'%3E%3Cpath d='M1.5 20V1.5H20'/%3E%3Cpath d='M4.5 13V4.5H13' stroke-opacity='.55'/%3E%3C/g%3E%3Cg transform='rotate%28180 11 11%29'%3E%3Cpath d='M8 5.6 10.4 8 8 10.4 5.6 8z' fill='%23c9a86a'/%3E%3C/g%3E%3C/svg%3E") right bottom/22px 22px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='rotate%28270 11 11%29' fill='none' stroke='%23c9a86a' stroke-width='1.4'%3E%3Cpath d='M1.5 20V1.5H20'/%3E%3Cpath d='M4.5 13V4.5H13' stroke-opacity='.55'/%3E%3C/g%3E%3Cg transform='rotate%28270 11 11%29'%3E%3Cpath d='M8 5.6 10.4 8 8 10.4 5.6 8z' fill='%23c9a86a'/%3E%3C/g%3E%3C/svg%3E") left bottom/22px 22px no-repeat}
+body.look-darkgold #cmd{position:relative}
+body.look-darkgold #cmd>*{position:relative;z-index:1}
+/* 区切り線：金の細線の真ん中に小さな菱形 */
+body.look-darkgold #cmd .foot{border-top:none;position:relative}
+body.look-darkgold #cmd .foot::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#c9a86a99 12%,#c9a86a99 88%,transparent)}
+body.look-darkgold #cmd .foot::after{content:'';position:absolute;left:50%;top:-3px;width:7px;height:7px;background:var(--accent);transform:translateX(-50%) rotate(45deg)}
+/* コマンドボタン：角を四隅で小さく切り込んだ形（地＝縁の色、::before＝中の色）。ヘッダーの丸ボタンは丸のまま */
+body.look-darkgold #cmd button{--edge:#c9a86a8c;--fill:var(--panel2);background:var(--edge);border:none;border-radius:0;isolation:isolate;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+body.look-darkgold #cmd button::before{content:'';position:absolute;inset:1px;z-index:-1;background:var(--fill);clip-path:polygon(5.6px 0,calc(100% - 5.6px) 0,100% 5.6px,100% calc(100% - 5.6px),calc(100% - 5.6px) 100%,5.6px 100%,0 calc(100% - 5.6px),0 5.6px)}
+body.look-darkgold #cmd button:hover{--edge:var(--accent)}
+body.look-darkgold #cmd button:active{--fill:var(--panel)}
+body.look-darkgold #cmd button.primary{--edge:var(--accent)}
+body.look-darkgold #cmd button.done{--edge:#c9a86a40;--fill:#141c2e;background:var(--edge)}
+body.look-darkgold #cmd button.back{--edge:#c9a86a40;--fill:#141c2e;border:none;background:var(--edge)}
+/* 現場ノート：いちばん格を上げる。縁を濃い金にし、内側にもう1本の罫（二重罫）と、隅の小さな菱形 */
+body.look-darkgold #cmd button.nb,body.look-darkgold #cmd .foot button{border-radius:0}
+body.look-darkgold #cmd button.nb{--edge:var(--accent);border:none}
+body.look-darkgold #cmd button.nb::after{content:'';position:absolute;inset:4px;z-index:-1;pointer-events:none;border:1px solid #c9a86a99;clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px);
+  background:linear-gradient(var(--accent),var(--accent)) left 3px top 50%/0 0 no-repeat}
+body.look-darkgold #cmd .foot .badge{top:5px;right:8px}
+/* 見出し：場所名の左に小さな金の菱形 */
+body.look-darkgold #locname .nm::before{content:'';display:inline-block;width:.3em;height:.3em;background:var(--accent);transform:rotate(45deg);margin:0 .5em .18em .15em;vertical-align:middle}
 
 </style>
 </head>
@@ -645,7 +730,8 @@ function setScene(bgKey, place, small) {
     if (SIM)
         return;
     const src = (bgKey && D.assets && D.assets.bg && D.assets.bg[bgKey]) || '';
-    $('locname').innerHTML = `<small>${small || ''}</small>${place || ''}`;
+    $('locname').innerHTML = `<small>${small || ''}</small><span class="nm">${place || ''}</span>`;
+    fitLocName();
     if (src === bgNow)
         return;
     const el = $('bg'), first = bgNow === null;
@@ -670,14 +756,15 @@ function renderScene() {
     setScene(bgOf(L.bg), L.name, ch().label || '現在地');
     $('here').innerHTML = here(L).map(p => `<span>${person(p).name}</span>`).join('') + (DEBUG && curStepId() ? `<span class="dbg-step">${esc(curStepId())}</span>` : ''); // デバッグのときだけ、いまのステップを出す
 }
+// アイコン：移動・聞く・調べる・見せる・手帳は Lucide（https://lucide.dev 、lucide-static 1.87.0、ISC License。engine/LICENSE-lucide.txt）の原画。ほかは自作
 const IC = {
-    '移動': '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
-    '聞く': '<path d="M4 5h16v11H9l-5 4z"/>',
-    '調べる': '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
-    '見せる': '<rect x="3" y="8" width="11" height="13" rx="2"/><path d="M13 3h8v8M21 3l-9 9"/>',
+    '移動': '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+    '聞く': '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>',
+    '調べる': '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+    '見せる': '<path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
     '推理': '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',
     '考える': '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',
-    '手帳': '<path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18M10 8h5M10 12h5"/>',
+    '手帳': '<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/>',
 };
 // ボタンは2種類：中身が変わるもの（人・物・話題・場所・選択肢）と、いつも同じもの（記録・もどる）。
 // 一覧では、いつも同じもの（cls が nb / back）を線の下にまとめて、別の形で出す
@@ -745,6 +832,19 @@ function openDoc(id, onClose) {
     document.body.appendChild(v);
     snd.se('select');
 } // 文の続きのページがあれば、先にそれを出す
+// fixedLayout：場所名は見出しの2段目に1行で出す。省かずに、入らないときだけ文字を 0.85 倍 → 0.75 倍に縮める
+function fitLocName() {
+    const nm = document.querySelector('#locname .nm');
+    if (!nm || !document.body.classList.contains('fixed'))
+        return;
+    nm.style.fontSize = '';
+    for (const f of ['0.85em', '0.75em']) {
+        if (nm.scrollWidth <= nm.clientWidth)
+            break;
+        nm.style.fontSize = f;
+    }
+}
+window.addEventListener('resize', () => fitLocName());
 // ---------- 音 ----------
 // game.json の audio: {base, title, bgm, deduce, ending, step, amb: {場所id: 環境音}}。章は audio: {bgm, amb, hush, deduce}（deduce はその章の推理の曲）
 // イベントは "bgm"（そのイベントのあいだ流す。"bgmKeep": true でそのまま）と "hush"（いったん無音にする）
@@ -919,7 +1019,8 @@ function soundBtn(el) {
         el.remove();
         return;
     }
-    const draw = () => { el.textContent = snd.on ? '♪ 音' : '♪ 音なし'; el.classList.toggle('off', !snd.on); };
+    // 音なしのときの消し線は♪にだけ引く（文字に線がかからないように）
+    const draw = () => { el.innerHTML = `<span class="ic">♪</span>${snd.on ? '音' : '音なし'}`; el.classList.toggle('off', !snd.on); };
     el.onclick = e => { e.stopPropagation(); soundPanel(draw); };
     el._draw = draw;
     draw();

@@ -94,7 +94,8 @@ let bgmHeld = false;   // "bgmKeep" のイベントで変えた曲を、章の�
 const locAmb = () => { const C = ch().audio && ch().audio.amb, G = D.audio && D.audio.amb; return (C && S.loc in C ? C[S.loc] : G && G[S.loc]) || null; };
 function soundBtn(el) {
   if (!snd.enabled) { el.remove(); return; }
-  const draw = () => { el.textContent = snd.on ? '♪ 音' : '♪ 音なし'; el.classList.toggle('off', !snd.on); };
+  // 音なしのときの消し線は♪にだけ引く（文字に線がかからないように）
+  const draw = () => { el.innerHTML = `<span class="ic">♪</span>${snd.on ? '音' : '音なし'}`; el.classList.toggle('off', !snd.on); };
   el.onclick = e => { e.stopPropagation(); soundPanel(draw); };
   el._draw = draw;
   draw();
