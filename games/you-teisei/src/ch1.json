@@ -49,15 +49,15 @@
       }
     ]
   },
+  "phone": {
+    "ao": "",
+    "kashiwagi": "flag:t_ao_ima"
+  },
   "locations": {
     "room": {
       "name": "陽の部屋",
       "bg": "you3-yo-room",
       "unlock": "step:s1",
-      "people": [
-        "ao",
-        "kashiwagi"
-      ],
       "objs": {
         "pc": "ノートパソコン",
         "kirinuki": "3枚目のコピー",
@@ -69,7 +69,6 @@
       "bg": "you3-shiomi-street",
       "unlock": "step:s2",
       "people": [
-        "ao",
         "himono"
       ],
       "objs": {
@@ -93,9 +92,6 @@
       "name": "汐見港",
       "bg": "you3-harbor",
       "unlock": "step:s2",
-      "people": [
-        "ao"
-      ],
       "objs": {
         "kamomejima": "沖の島",
         "ganpeki": "岸壁"
@@ -117,9 +113,6 @@
       "name": "港の倉庫の前",
       "bg": "you3-warehouse-out",
       "unlock": "step:s2",
-      "people": [
-        "ao"
-      ],
       "objs": {
         "omote": "倉庫の表",
         "uraguchi": "倉庫の裏手"
@@ -142,7 +135,6 @@
       "bg": "you3-shikyo",
       "unlock": "step:s3 || (step:s2 && flag:l_soko && flag:l_uraguchi && flag:t_himono_ima)",
       "people": [
-        "ao",
         {
           "id": "sakakibara",
           "if": "step:s3"
@@ -305,7 +297,7 @@
         ],
         "kirinuki": [
           {
-            "if": "step:s1 && flag:l_kirinuki",
+            "if": "step:s1 && flag:l_kirinuki && flag:t_ao_ima",
             "text": "蒼「三枚目の赤、名前に線が一本だけなんですよね。一枚目も二枚目も、赤い字で何か書いてあったのに」\n\n陽「書きかけ、なのかもしれない」\n\n蒼「…書けなかった、のかも」",
             "do": [
               "flag:t_ao_kirinuki"
@@ -314,6 +306,7 @@
         ],
         "hint": [
           {
+            "if": "flag:t_ao_ima",
             "hints": [
               "蒼「汐見のこと、ちゃんと調べてから動いたほうがいいと思います」",
               "蒼「三島さん、焦らなくていいですよ」"
@@ -331,9 +324,6 @@
             "do": [
               "flag:t_kashiwagi_ima"
             ]
-          },
-          {
-            "text": "柏木さんに連絡するのは、何を書くのかが見えてからにしよう。陽は、スマホを置いた。"
           }
         ]
       }
@@ -400,12 +390,6 @@
     }
   },
   "show": {
-    "ao": {
-      "kirinuki3": "陽は、コピーを写真に撮って蒼に送った。\n\n蒼「…見ました。名前、ふつうに出てるんですね。23歳で」"
-    },
-    "kashiwagi": {
-      "kirinuki3": "陽は、コピーの写真を柏木に送った。\n\n柏木「実名に、断定。…法務に見せたら、顔をしかめると思う」"
-    },
     "himono": {
       "kirinuki3": "女将は、コピーをのぞきこんで、すぐに目をそらした。\n\n女将「ああ…その記事。みんな読んだよ。汐見じゃ、新聞はこれしかないからね」\n\n女将「あとで違ったって話も聞いたけど…小さく出ただけだったからねえ」"
     },

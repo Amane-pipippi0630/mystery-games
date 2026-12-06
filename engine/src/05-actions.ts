@@ -4,6 +4,7 @@ function main() {
   if (docQueue.length) return flushDocs(main);
   snd.deduce(false);
   const cmds = [['移動', moveMenu], ['聞く', askMenu], ['調べる', lookMenu], ['見せる', showMenu]];
+  if (usesPhone()) cmds.push(['電話', phoneMenu]);   // 電話を使う作品では、ボタンの位置が変わらないよう、どの場面でも出す
   if (ch().think) cmds.push(['考える', think]);
   if (ch().accuse) cmds.push(['推理', accuseMenu]);
   cmds.push([nbLabel(), () => openNotebook(), 'nb main']);
@@ -46,12 +47,12 @@ function resumeMenu(rs) {
   if (!rs || SIM || S.done) return main();
   snd.deduce(false);
   if (rs === 'look') return objsHere().length ? lookMenu() : main();
-  const ps = here();
+  const ps = talkFrom === 'phone' ? callable() : here();
   if (rs.startsWith('topic:')) {
     const who = rs.slice(6);
     if (ps.includes(who) && (topicsOf(who) || []).length) return talk(who);
   }
-  if (ps.length) return askMenu();
+  if (ps.length) return talkFrom === 'phone' ? phoneMenu() : askMenu();
   main();
 }
 function after() {
@@ -141,7 +142,17 @@ function hasNewTalk(p, heard) {
 }
 const heardSet = () => new Set(S.log.map(e => e.t));
 // 聞いている途中でも手帳を開けるようにする（増えた証言カードの数も見える）
-function askMenu() { btns([...here().map(p => [person(p).name, () => talk(p)]), nbB(), back], 'だれに聞く？'); updateNbBadge(); }
+// 電話：章の "phone": {人: 条件} に書いた人は、その場にいなくても「電話」から話せる（名前の札には出さない）
+const usesPhone = () => Object.values(D.chapters).some(C => C && C.phone);
+const callable = () => Object.entries(ch().phone || {}).filter(([, c]) => cond(c)).map(([p]) => p);
+let talkFrom = 'ask';
+function phoneMenu() {
+  talkFrom = 'phone';
+  const ps = callable();
+  if (!ps.length) { say('いまは、電話をかける用事がない。'); return main(); }
+  btns([...ps.map(p => [person(p).name, () => talk(p)]), nbB(), back], 'だれに電話する？'); updateNbBadge();
+}
+function askMenu() { talkFrom = 'ask'; btns([...here().map(p => [person(p).name, () => talk(p)]), nbB(), back], 'だれに聞く？'); updateNbBadge(); }
 // 助手（game.json の assistant）に聞くと、この場所でまだ大事な話を聞いていない人を教えてくれる
 function assistantHint(tmpl?) {
   const sh = stepHint();
@@ -172,7 +183,7 @@ function talk(p) {
   if (hint) { bumpTalk(p); S.v.hints = (S.v.hints || 0) + 1; backTo = 'ask'; return act(hint, { p }); }
   if (e && e.topics) {
     const ts = topicsOf(p);
-    btns([...ts.map(t => [(D.topics && D.topics[t]) || t, () => talkTopic(p, t), doneCls(p === AS() && t === HT() ? null : peekEntry(e.topics[t], 'talk:' + p + ':' + t))]), nbB(), ['もどる', askMenu, 'back']], person(p).name + 'に、何を聞く？');
+    btns([...ts.map(t => [(D.topics && D.topics[t]) || t, () => talkTopic(p, t), doneCls(p === AS() && t === HT() ? null : peekEntry(e.topics[t], 'talk:' + p + ':' + t))]), nbB(), ['もどる', talkFrom === 'phone' ? phoneMenu : askMenu, 'back']], person(p).name + (talkFrom === 'phone' ? 'と、何を話す？' : 'に、何を聞く？'));
     return updateNbBadge();
   }
   backTo = 'ask';

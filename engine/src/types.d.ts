@@ -74,6 +74,8 @@ interface ChapterDef {
   locations: Record<string, LocationDef>;
   /** 試遊ボットで「意図どおり」とする検出（"bgm"：章を通して同じ曲）。一覧から外し、件数だけ出す */
   botOk?: "bgm"[];
+  /** 電話で話せる人：{人のid: 条件}。その場にいなくても「電話」から話せる（名前の札には出さない） */
+  phone?: Record<string, string>;
   look?: Record<string, any>;
   talk?: Record<string, any>;
   show?: Record<string, Record<string, RuleSet>>;

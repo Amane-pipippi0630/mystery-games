@@ -430,6 +430,11 @@ def check(g):
             if o not in all_objs:
                 c.warn(f"{w}.look.{o}", "どの場所の objs にもないので、調べられません")
         present = {(p["id"] if isinstance(p, dict) else p) for L in ch["locations"].values() for p in L.get("people", [])}
+        present |= set(ch.get("phone") or {})   # 電話で話せる人
+        for p, cnd in (ch.get("phone") or {}).items():
+            if p not in (g.get("people") or {}):
+                c.err(f"{w}.phone.{p}", "people にいない人です")
+            c.cond(f"{w}.phone.{p}", cnd, ch)
         for p in ch.get("talk", {}):
             if p not in present:
                 c.warn(f"{w}.talk.{p}", "この章のどの場所にもいないので、話を聞けません")
