@@ -67,7 +67,7 @@ const sim = {
     const a = [];
     Object.keys(ch().locations).forEach(k => { if (k !== S.loc && avail(k)) a.push({ t: 'move', k }); });
     if (ch().think) a.push({ t: 'think' });
-    here().forEach(p => { const ts = topicsOf(p); if (ts) ts.forEach(tp => a.push({ t: 'topic', p, tp })); else a.push({ t: 'talk', p }); });
+    [...here(), ...callable().filter(p => !here().includes(p))].forEach(p => { const ts = topicsOf(p); if (ts) ts.forEach(tp => a.push({ t: 'topic', p, tp })); else a.push({ t: 'talk', p }); });
     objsHere().forEach(([o]) => a.push({ t: 'look', o }));
     S.items.forEach(i => here().forEach(p => a.push({ t: 'show', i, p })));
     if (ch().accuse) accusable().forEach(p => a.push({ t: 'accuse', p }));

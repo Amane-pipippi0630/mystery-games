@@ -1074,12 +1074,18 @@ def teisei_ch1(b):
     S = lambda: state(pg)
     bgm = lambda: pg.evaluate("window.__mg.sound")["bgm"]
     assert bgm() is None                                       # 部屋は無音寄り
-    click(pg, "聞く", "宮下蒼", "いまのこと"); advance(pg)
+    assert "宮下蒼" not in pg.inner_text("#here") and "柏木" not in pg.inner_text("#here")   # 電話の相手は名前の札に出さない
+    click(pg, "電話")
+    assert "柏木礼子" not in pg.inner_text("#cmd")              # 柏木は蒼と話したあと
+    click(pg, "宮下蒼")
+    t = pg.inner_text("#cmd")
+    assert "相談する" not in t and "3枚目の記事" not in t, t    # 電話がつながる前は、相談も先の話題も開かない
+    click(pg, "いまのこと"); advance(pg)
     assert not S()["f"].get("t_ao_ima")                        # 先にニュースとコピーを見る
     click(pg, "調べる", "ノートパソコン"); advance(pg)
     click(pg, "調べる", "3枚目のコピー"); advance(pg)
     assert "kirinuki3" in S()["items"]
-    click(pg, "聞く", "宮下蒼", "いまのこと")
+    click(pg, "電話", "宮下蒼", "いまのこと")
     advance(pg)
     assert "柏木さんに、まだ連絡" in msg(pg)                    # 準必須（柏木）の確かめ
     pg.locator("#cmd button", has_text="進む").click(); advance(pg)
@@ -1106,6 +1112,19 @@ def teisei_ch1(b):
         pg.wait_for_timeout(100)
     assert "第一章「汐見へ」　ここまで" in pg.inner_text("body"), pg.inner_text("body")[-300:]
     assert len(S()["cards"]) >= 5, S()["cards"]
+    return []
+
+
+@test
+def step_debug_label(b):
+    """デバッグのときだけ、いまのステップを「進み具合」のボタンに出す（人の名札には混ぜない）。ふだんは出ない"""
+    pg = page(b, STEPS + "?debug")
+    pg.click("#title >> text=はじめから")
+    assert "s1" in pg.inner_text(".pill.dbg") and "s1" not in pg.inner_text("#here"), (pg.inner_text(".pill.dbg"), pg.inner_text("#here"))
+    pg.context.close()
+    pg = page(b, STEPS)
+    pg.click("#title >> text=はじめから")
+    assert pg.locator(".pill.dbg").count() == 0 and "s1" not in pg.inner_text("#here")
     return []
 
 
