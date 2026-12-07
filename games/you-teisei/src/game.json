@@ -7,7 +7,8 @@
     "ch1",
     "ch2",
     "ch3",
-    "ch4"
+    "ch4",
+    "ch5"
   ],
   "requires": [
     {
@@ -124,6 +125,14 @@
     "shiraishi": {
       "name": "白石澪",
       "short": "白石"
+    },
+    "shun": {
+      "name": "井上駿",
+      "short": "井上"
+    },
+    "ren": {
+      "name": "真柴商店の若い店主",
+      "short": "蓮"
     }
   },
   "topics": {
@@ -147,7 +156,13 @@
     "shinohara": "篠原克己のこと",
     "wakaranai": "表のこと",
     "haiki": "廃棄業者のこと",
-    "jikken": "白石先生の測定"
+    "jikken": "白石先生の測定",
+    "chichi": "篠原さんのメモ",
+    "desk": "2023年のデスク",
+    "rule": "破損の決まり",
+    "uni": "ウニの瓶のこと",
+    "kaitori": "買った日のこと",
+    "kanban": "看板のこと"
   },
   "talkPause": true,
   "fixedLayout": true,
@@ -194,22 +209,24 @@
       "office": "amb_room",
       "eigyosho": "amb_room",
       "shiryo": "amb_room",
-      "yado": "amb_room"
+      "yado": "amb_room",
+      "mashiba_out": "amb_you_street",
+      "mashiba": "amb_room"
     }
   },
   "endings": {
     "wip": {
       "place": "汐見",
-      "small": "第四章　ここまで",
+      "small": "第五章　ここまで",
       "pages": [
-        "――第四章「蒼の照合」はここまで。第五章は制作中です。"
+        "――第五章「検証の記録」はここまで。第六章は制作中です。"
       ],
       "ranks": [
         {
           "label": "制作中"
         }
       ],
-      "result": "第四章「蒼の照合」　ここまで\n\nプレイ時間：{time}\n行動回数：{turns}\n蒼への相談：{hints}回\n\n第五章は制作中です。"
+      "result": "第五章「検証の記録」　ここまで\n\nプレイ時間：{time}\n行動回数：{turns}\n蒼への相談：{hints}回\n\n第六章は制作中です。"
     }
   }
 }
