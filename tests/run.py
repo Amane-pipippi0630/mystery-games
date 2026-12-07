@@ -1258,6 +1258,69 @@ def teisei_ch3(b):
 
 
 @test
+def teisei_ch7(b):
+    """第3作 第7章：梓の「見ないふり」と、開けていなかった箱。梓が自分で電話して早苗の家へ。克己の手紙を読む（曲を止める）。蒼の帰還、デジタコの夜で「駿が運んで売った」読みを崩す（矛盾をつく）。蓮と梓の、その場にいない者同士の応酬"""
+    pg = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
+    pg.select_option(".dbg-jump select", "ch7"); pg.click(".dbg-jump button")
+    pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch7' && document.getElementById('title').classList.contains('hide')", timeout=200000)
+    advance(pg)
+    if pg.locator("#card").is_visible(): pg.click("#card")
+    S = lambda: state(pg)
+    bgm = lambda: pg.evaluate("window.__mg.sound")["bgm"]
+    def through(stop, collect=None):
+        for _ in range(80):
+            if stop(): return
+            if pg.locator("#docview").count(): pg.click("#docview button"); continue
+            if overlay(pg): pg.locator("#card, #modal").first.click(); continue
+            if collect is not None: collect.append(msg(pg))
+            if pg.locator("#cmd button", has_text="進む").count(): pg.locator("#cmd button", has_text="進む").click(); continue
+            if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+            pg.wait_for_timeout(100)
+    def talk(person, topic):
+        if pg.locator("#cmd button", has_text=topic).count(): click(pg, topic)
+        else:
+            for _ in range(3):
+                if pg.locator("#cmd button", has_text="聞く").count(): break
+                if pg.locator("#cmd button", has_text="もどる").count(): pg.locator("#cmd button", has_text="もどる").first.click(); pg.wait_for_timeout(100)
+            click(pg, "聞く", person, topic)
+        advance(pg)
+    assert bgm() == "you_memory"
+    click(pg, "調べる", "棚の箱"); advance(pg)
+    talk("篠原梓", "箱のこと")
+    talk("篠原梓", "一緒に行くか")
+    through(lambda: S()["loc"] == "sanae" and not pg.locator("#cmd button", has_text="つぎへ").count())
+    talk("戸田早苗", "いまのこと")
+    click(pg, "調べる", "克己の手紙")
+    seen = []
+    through(lambda: not pg.locator("#cmd button", has_text="つぎへ").count() and S()["f"].get("l7_tegami"), seen)
+    assert any("どちらも、私の記事です" in x for x in seen)
+    talk("戸田早苗", "お父さんのこと")
+    talk("篠原梓", "手紙をどうするか")
+    through(lambda: S()["loc"] == "street" and not pg.locator("#cmd button", has_text="つぎへ").count())
+    assert bgm() == "you_daily"
+    talk("宮下蒼", "いまのこと")
+    for o in ["振動の実測の記録", "デジタコの記録", "デジタコの夜の記録"]:
+        click(pg, "調べる", o); advance(pg)
+    assert S()["f"].get("__step_ch7") == "s3"
+    contra(pg, "真柴商店の買取日", "デジタコ（夜）"); advance(pg)
+    assert S()["f"].get("contra_yoru")
+    click(pg, "電話", "真柴", "帳簿のこと"); advance(pg)
+    assert "梓さんにまだ伝えていない" in msg(pg)                # 準必須（梓への伝言）の確かめ
+    pg.locator("#cmd button", has_text="もう少し聞く").click()
+    talk("篠原梓", "真柴からの伝言")
+    seen = []
+    for _ in range(60):
+        if "プレイ時間" in pg.inner_text("body"): break
+        if overlay(pg): pg.locator("#card, #modal").first.click(); continue
+        seen.append(msg(pg))
+        if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+        pg.wait_for_timeout(100)
+    assert "第七章「二つの家族」　ここまで" in pg.inner_text("body")
+    assert {"tegami7", "shindo2", "digi_shogeki", "digi_yoru", "ren_yakusoku"} <= {c.get("id") for c in S()["cards"]}, S()["cards"]
+    return []
+
+
+@test
 def teisei_ch6(b):
     """第3作 第6章：梓が並べた克己の2023年の手帳で、9月の訪問と早苗のはがき（三枚の紙と同じ字）。早苗の家で、送り主だと認める理由と、梓に渡したい手紙。対面は曲を止める"""
     pg = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
@@ -1292,13 +1355,13 @@ def teisei_ch6(b):
     else: click(pg, "聞く", "戸田早苗", "頼みのこと")
     seen = ""
     for _ in range(60):
-        if "プレイ時間" in pg.inner_text("body"): break
+        if S().get("chapter") == "ch7": break
         if overlay(pg): pg.locator("#card, #modal").first.click(); continue
         seen += msg(pg)
         if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
         pg.wait_for_timeout(100)
     assert "少し、考えさせてください" in seen, seen[-300:]
-    assert "第六章「早苗」　ここまで" in pg.inner_text("body")
+    assert S().get("chapter") == "ch7"
     assert {"houmon", "hagaki", "sanae", "okuri", "tegami"} <= {c.get("id") for c in S()["cards"]}, S()["cards"]
     return []
 

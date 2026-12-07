@@ -202,6 +202,10 @@
 - 検出なし
 - 曲：you_memory（sanae・shiryo）、（なし）（sanae）
 
+### ch7（第七章 二つの家族）  状態 46
+- 検出なし
+- 曲：you_memory（sanae・shiryo）、you_daily（street）
+
 小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 0 章／曲の要確認 0 章（意図どおりの印 0 章）
 
 ## 転落の重心（you-tenraku）
