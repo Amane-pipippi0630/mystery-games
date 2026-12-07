@@ -1,3 +1,7 @@
+// ---------- 拡大を止める ----------
+// ダブルタップは engine.css の touch-action で止める。iOS の Safari は viewport の user-scalable=no を無視するので、ピンチ拡大は gesturestart で止める
+addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+
 // ---------- プレイ時間 ----------
 // 画面が見えていて、最後の操作から2分以内のあいだだけ数える（放置した時間は入れない）
 let lastInput = Date.now();

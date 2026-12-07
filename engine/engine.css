@@ -1,6 +1,8 @@
 :root{--on-accent:#1a1405;--glow:#24304a;--bg:#0e1117;--panel:#171b24;--panel2:#1f2430;--line:#2b3140;--text:#e8e6e1;--sub:#9aa1ae;--accent:#d9a441;--accent2:#c2553f;--blue:#7fa7d6}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;height:100%;-webkit-tap-highlight-color:transparent}
+/* ダブルタップでの拡大を止める（タップの反応の遅れも消える）。ボタン類にも明示する */
+html,body,button,a,input,select,textarea,label{touch-action:manipulation}
 body{display:flex;justify-content:center}
 button{font-family:inherit;color:inherit}
 #wrap{width:100%;max-width:560px;padding:14px 14px 20px;display:flex;flex-direction:column;gap:12px;min-height:100%}
