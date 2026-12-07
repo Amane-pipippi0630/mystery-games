@@ -190,13 +190,17 @@
 - 検出なし
 - 曲：（なし）（shikyoku・shiryo）、you_archive（shiryo）
 
-### ch4（第四章 蒼の照合）  状態 35
+### ch4（第四章 蒼の照合）  状態 41
 - 検出なし
 - 曲：common_deduce（yado）、you_archive（shiryo）、（なし）（shikyoku）
 
-### ch5（第五章 検証の記録）  状態 107
+### ch5（第五章 検証の記録）  状態 203
 - 検出なし
 - 曲：you_memory（shiryo）、you_daily（eigyosho・mashiba・mashiba_out）
+
+### ch6（第六章 早苗）  状態 25
+- 検出なし
+- 曲：you_memory（sanae・shiryo）、（なし）（sanae）
 
 小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 0 章／曲の要確認 0 章（意図どおりの印 0 章）
 

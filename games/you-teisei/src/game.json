@@ -8,7 +8,8 @@
     "ch2",
     "ch3",
     "ch4",
-    "ch5"
+    "ch5",
+    "ch6"
   ],
   "requires": [
     {
@@ -133,6 +134,10 @@
     "ren": {
       "name": "真柴商店の若い店主",
       "short": "蓮"
+    },
+    "sanae": {
+      "name": "戸田早苗",
+      "short": "早苗"
     }
   },
   "topics": {
@@ -162,7 +167,13 @@
     "rule": "破損の決まり",
     "uni": "ウニの瓶のこと",
     "kaitori": "買った日のこと",
-    "kanban": "看板のこと"
+    "kanban": "看板のこと",
+    "toda": "戸田さんのこと",
+    "iku": "一緒に行くか",
+    "okuri": "送った理由",
+    "tegami": "手紙のこと",
+    "tanomi": "頼みのこと",
+    "techo": "篠原さんの手帳"
   },
   "talkPause": true,
   "fixedLayout": true,
@@ -211,22 +222,23 @@
       "shiryo": "amb_room",
       "yado": "amb_room",
       "mashiba_out": "amb_you_street",
-      "mashiba": "amb_room"
+      "mashiba": "amb_room",
+      "sanae": "amb_room"
     }
   },
   "endings": {
     "wip": {
       "place": "汐見",
-      "small": "第五章　ここまで",
+      "small": "第六章　ここまで",
       "pages": [
-        "――第五章「検証の記録」はここまで。第六章は制作中です。"
+        "――第六章「早苗」はここまで。第七章は制作中です。"
       ],
       "ranks": [
         {
           "label": "制作中"
         }
       ],
-      "result": "第五章「検証の記録」　ここまで\n\nプレイ時間：{time}\n行動回数：{turns}\n蒼への相談：{hints}回\n\n第六章は制作中です。"
+      "result": "第六章「早苗」　ここまで\n\nプレイ時間：{time}\n行動回数：{turns}\n蒼への相談：{hints}回\n\n第七章は制作中です。"
     }
   }
 }
