@@ -192,7 +192,7 @@ JS_EXPLORE = r"""
       sim.set(ns); const post = sim.probe();
       const why = ns.simEnd ? '章の終わり' : post.step !== pre.step ? 'ステップ ' + pre.step + ' → ' + post.step : (a.t !== 'move' && ns.loc !== st.loc) ? '場面の移動 ' + st.loc + ' → ' + ns.loc : null;
       if (why) {
-        const left = pre.looks.filter(l => !l.optional && l.text && !read.has(l.text) && !told.has(l.loc + ':' + l.o + ':' + l.text)).map(l => (told.add(l.loc + ':' + l.o + ':' + l.text), l.loc + ':' + l.o));
+        const left = pre.looks.filter(l => !l.optional && l.text && !read.has(l.text) && !told.has(l.loc + ':' + l.o + ':' + l.text) && !(a.t === 'move' && l.loc === a.k)).map(l => (told.add(l.loc + ':' + l.o + ':' + l.text), l.loc + ':' + l.o));   // 移った先の物は、次のステップで読む
         if (left.length) skipped.push({ i, action: a, why, left });
       }
       st = ns;

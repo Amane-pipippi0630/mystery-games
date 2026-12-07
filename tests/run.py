@@ -1106,12 +1106,50 @@ def teisei_ch1(b):
     assert "2023年の記事のこと" in msg(pg)
     pg.locator("#cmd button", has_text="進む").click()
     for _ in range(40):
+        if S().get("chapter") == "ch2": break
+        if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+        elif overlay(pg): pg.locator("#card, #modal").first.click()
+        pg.wait_for_timeout(100)
+    assert S().get("chapter") == "ch2"                          # 章の終わりの整理のあと、第2章へ
+    assert len(S()["cards"]) >= 5, S()["cards"]
+    return []
+
+
+@test
+def teisei_ch2(b):
+    """第3作 第2章：西岡の案内で倉庫に入り、なくなった品・破損の偏り・保管庫で営業所が開く。所長の話とデジタコで、駿の拒絶と章の終わりの整理へ"""
+    pg = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
+    pg.select_option(".dbg-jump select", "ch2"); pg.click(".dbg-jump button")
+    pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch2' && document.getElementById('title').classList.contains('hide')", timeout=60000)
+    advance(pg)
+    if pg.locator("#card").is_visible(): pg.click("#card")
+    S = lambda: state(pg)
+    assert "倉庫の中" not in pg.inner_text("#cmd")              # 中に入るのは、西岡が通してから
+    click(pg, "聞く", "西岡", "いまのこと"); advance(pg)
+    assert S()["loc"] == "office"
+    click(pg, "聞く", "西岡", "なくなった品"); advance(pg)
+    click(pg, "聞く", "西岡", "破損のこと"); advance(pg)
+    click(pg, "移動", "保管庫の前"); advance(pg)
+    click(pg, "調べる", "鍵付きのケージ"); advance(pg)
+    click(pg, "移動", "配送会社の営業所")
+    assert "あの記事のこと" in msg(pg)                         # 準必須（杉本さんにコピーを見せる）の確かめ
+    pg.locator("#cmd button", has_text="進む").click(); advance(pg)
+    assert S()["f"].get("__step_ch2") == "s2"
+    click(pg, "聞く", "営業所長", "いまのこと"); advance(pg)
+    click(pg, "調べる", "事務所のモニター")
+    advance(pg)
+    assert "ドライバーの人の話" in msg(pg)
+    pg.locator("#cmd button", has_text="進む").click()
+    seen = ""
+    for _ in range(60):
+        seen += msg(pg)
         if "プレイ時間" in pg.inner_text("body"): break
         if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
         elif overlay(pg): pg.locator("#card, #modal").first.click()
         pg.wait_for_timeout(100)
-    assert "第一章「汐見へ」　ここまで" in pg.inner_text("body"), pg.inner_text("body")[-300:]
-    assert len(S()["cards"]) >= 5, S()["cards"]
+    assert "前も、やってない" in seen, seen[-300:]              # 駿の拒絶（章のフック）
+    assert "第二章「前にもやった男」　ここまで" in pg.inner_text("body")
+    assert {"gaiyo", "hason", "cage", "shocho"} <= {c.get("id") for c in S()["cards"]}, S()["cards"]
     return []
 
 

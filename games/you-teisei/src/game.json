@@ -4,7 +4,8 @@
   "hub": "../../index.html?s=you",
   "start": "ch1",
   "chapters": [
-    "ch1"
+    "ch1",
+    "ch2"
   ],
   "requires": [
     {
@@ -81,6 +82,22 @@
     "sakakibara": {
       "name": "支局長の榊原",
       "short": "榊原"
+    },
+    "nishioka": {
+      "name": "倉庫の管理責任者・西岡",
+      "short": "西岡"
+    },
+    "sugimoto": {
+      "name": "倉庫の杉本さん",
+      "short": "杉本"
+    },
+    "shocho": {
+      "name": "営業所長",
+      "short": "所長"
+    },
+    "kawai": {
+      "name": "ドライバーの河合",
+      "short": "河合"
     }
   },
   "topics": {
@@ -91,7 +108,11 @@
     "soko": "倉庫のこと",
     "machi": "町のこと",
     "kiji": "2023年の記事",
-    "hint": "相談する"
+    "hint": "相談する",
+    "gaiyo": "なくなった品のこと",
+    "hason": "破損のこと",
+    "hokanko": "保管庫のこと",
+    "unko": "山のルートのこと"
   },
   "talkPause": true,
   "fixedLayout": true,
@@ -132,22 +153,26 @@
       "street": "amb_you_street",
       "harbor": "amb_harbor_now",
       "soko": "amb_harbor_now",
-      "shikyoku": "amb_room"
+      "shikyoku": "amb_room",
+      "soko_in": "amb_room",
+      "hokanko": "amb_room",
+      "office": "amb_room",
+      "eigyosho": "amb_room"
     }
   },
   "endings": {
     "wip": {
       "place": "汐見",
-      "small": "第一章　ここまで",
+      "small": "第二章　ここまで",
       "pages": [
-        "――第一章「汐見へ」はここまで。第二章は制作中です。"
+        "――第二章「前にもやった男」はここまで。第三章は制作中です。"
       ],
       "ranks": [
         {
           "label": "制作中"
         }
       ],
-      "result": "第一章「汐見へ」　ここまで\n\nプレイ時間：{time}\n行動回数：{turns}\n蒼への相談：{hints}回\n\n第二章は制作中です。"
+      "result": "第二章「前にもやった男」　ここまで\n\nプレイ時間：{time}\n行動回数：{turns}\n蒼への相談：{hints}回\n\n第三章は制作中です。"
     }
   }
 }
