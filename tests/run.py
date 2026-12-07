@@ -1157,6 +1157,23 @@ def teisei_ch2(b):
 
 
 @test
+def no_double_tap_zoom(b):
+    """ダブルタップで拡大しない：ゲームと作品選択の body・ボタンに touch-action: manipulation。ゲームはピンチ（gesturestart）も止める"""
+    pg = page(b, TEI)
+    ta = pg.evaluate("[getComputedStyle(document.body).touchAction, getComputedStyle(document.querySelector('button')).touchAction]")
+    assert ta == ["manipulation", "manipulation"], ta
+    stopped = pg.evaluate("(() => { const e = new Event('gesturestart', {cancelable: true}); dispatchEvent(e); return e.defaultPrevented; })()")
+    assert stopped
+    # 入力欄・選択は16px以上（iOSのフォーカス時の自動拡大を防ぐ）。手帳の検索欄と絞り込みで確かめる
+    pg2 = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
+    small = pg2.evaluate("[...document.querySelectorAll('input, select, textarea')].filter(e => !['checkbox','range','radio'].includes(e.type) && parseFloat(getComputedStyle(e).fontSize) < 16).map(e => e.outerHTML.slice(0, 60))")
+    assert not small, small
+    pg.goto((ROOT / "index.html").as_uri())
+    assert pg.evaluate("getComputedStyle(document.body).touchAction") == "manipulation"
+    return []
+
+
+@test
 def step_semi_hold(b):
     """「もう少し聞く」を選ぶと、場所の指定のないステップは待つ。助手に相談すると次へ進む（第3作 第3章のステップ2で確かめる）"""
     pg = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
