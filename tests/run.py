@@ -1164,6 +1164,10 @@ def no_double_tap_zoom(b):
     assert ta == ["manipulation", "manipulation"], ta
     stopped = pg.evaluate("(() => { const e = new Event('gesturestart', {cancelable: true}); dispatchEvent(e); return e.defaultPrevented; })()")
     assert stopped
+    # 入力欄・選択は16px以上（iOSのフォーカス時の自動拡大を防ぐ）。手帳の検索欄と絞り込みで確かめる
+    pg2 = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
+    small = pg2.evaluate("[...document.querySelectorAll('input, select, textarea')].filter(e => !['checkbox','range','radio'].includes(e.type) && parseFloat(getComputedStyle(e).fontSize) < 16).map(e => e.outerHTML.slice(0, 60))")
+    assert not small, small
     pg.goto((ROOT / "index.html").as_uri())
     assert pg.evaluate("getComputedStyle(document.body).touchAction") == "manipulation"
     return []
