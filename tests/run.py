@@ -1140,6 +1140,91 @@ def teisei_ch2(b):
     advance(pg)
     assert "ドライバーの人の話" in msg(pg)
     pg.locator("#cmd button", has_text="進む").click()
+    seen, here_in_lot = "", None
+    for _ in range(60):
+        if S().get("chapter") == "ch3": break
+        if overlay(pg): pg.locator("#card, #modal").first.click(); continue
+        seen += msg(pg)
+        if "駐車場" in pg.inner_text("#locname") and here_in_lot is None: here_in_lot = pg.inner_text("#here")
+        if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+        elif overlay(pg): pg.locator("#card, #modal").first.click()
+        pg.wait_for_timeout(100)
+    assert "前も、やってない" in seen, seen[-300:]              # 駿の拒絶（章のフック）
+    assert here_in_lot == "", here_in_lot                      # 駐車場の場面に、営業所の人の名札を出さない
+    assert S().get("chapter") == "ch3"                         # 第3章へ続く
+    assert {"gaiyo", "hason", "cage", "shocho"} <= {c.get("id") for c in S()["cards"]}, S()["cards"]
+    return []
+
+
+@test
+def step_semi_hold(b):
+    """「もう少し聞く」を選ぶと、場所の指定のないステップは待つ。助手に相談すると次へ進む（第3作 第3章のステップ2で確かめる）"""
+    pg = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
+    pg.select_option(".dbg-jump select", "ch3"); pg.click(".dbg-jump button")
+    pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch3' && document.getElementById('title').classList.contains('hide')", timeout=90000)
+    advance(pg)
+    if pg.locator("#card").is_visible(): pg.click("#card")
+    S = lambda: state(pg)
+    for a in [("聞く", "榊原", "いまのこと"), ("聞く", "榊原", "篠原梓のこと"), ("移動", "支局の資料室"), ("聞く", "篠原梓", "いまのこと"), ("調べる", "机の上の年表"), ("聞く", "篠原梓", "載り方のこと")]:
+        if a[1] == "榊原" and a[2] == "篠原梓のこと": continue   # 梓に会う前は話題がない
+        click(pg, *a); advance(pg)
+    if pg.locator("#cmd button", has_text="進む").count(): pg.locator("#cmd button", has_text="進む").click(); advance(pg)
+    assert S()["f"].get("__step_ch3") == "s2", S()["f"].get("__step_ch3")
+    click(pg, "調べる", "篠原克己の記事の綴り"); advance(pg)
+    click(pg, "聞く", "篠原梓", "克己さんの書き方"); advance(pg)
+    pg.locator("#cmd button", has_text="もう少し聞く").click()
+    click(pg, "調べる", "壁の棚"); advance(pg)
+    assert S()["f"].get("__step_ch3") == "s2"
+    click(pg, "電話", "宮下蒼", "相談する")
+    for _ in range(20):
+        if S()["f"].get("__step_ch3") == "s3": break
+        if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+        pg.wait_for_timeout(100)
+    assert S()["f"].get("__step_ch3") == "s3"
+    return []
+
+
+@test
+def teisei_ch3(b):
+    """第3作 第3章：榊原の許しで資料室へ。梓の年表で「載り方」、克己の記事を並べて「書き方」、宇野の話（準必須）、夕方に検証の打ち切りと梓の頼み。資料室だけ専用の曲"""
+    pg = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
+    pg.select_option(".dbg-jump select", "ch3"); pg.click(".dbg-jump button")
+    pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch3' && document.getElementById('title').classList.contains('hide')", timeout=90000)
+    advance(pg)
+    if pg.locator("#card").is_visible(): pg.click("#card")
+    S = lambda: state(pg)
+    bgm = lambda: pg.evaluate("window.__mg.sound")["bgm"]
+    assert bgm() is None                                       # 支局の編集部は無音寄り
+    assert "支局の資料室" not in pg.inner_text("#cmd")          # 資料室は、榊原に申し込んでから
+    click(pg, "聞く", "榊原", "いまのこと"); advance(pg)
+    click(pg, "移動", "支局の資料室"); advance(pg)
+    assert bgm() == "you_archive"                              # 資料室の曲
+    click(pg, "聞く", "篠原梓", "いまのこと"); advance(pg)
+    click(pg, "調べる", "机の上の年表"); advance(pg)
+    click(pg, "聞く", "篠原梓", "載り方のこと")
+    advance(pg)
+    assert "梓さんのこと" in msg(pg)                            # 準必須（榊原に梓のことを聞く）の確かめ
+    pg.locator("#cmd button", has_text="進む").click(); advance(pg)
+    assert S()["f"].get("__step_ch3") == "s2"
+    assert "宇野" in pg.inner_text("#here")                     # 元支局員が閲覧に来る
+    click(pg, "調べる", "篠原克己の記事の綴り"); advance(pg)
+    click(pg, "聞く", "篠原梓", "克己さんの書き方")
+    advance(pg)
+    assert "昔の支局の人" in msg(pg)                            # 準必須（宇野の話）の確かめ。ここでは聞いてから進む
+    pg.locator("#cmd button", has_text="もう少し聞く").click()
+    click(pg, "聞く", "宇野", "いまのこと"); advance(pg)
+    assert S()["f"].get("__step_ch3") == "s2"                  # 「もう少し聞く」のあとは、準必須がそろうまで待つ（1手で進まない）
+    if pg.locator("#cmd button", has_text="篠原克己のこと").count(): click(pg, "篠原克己のこと")
+    else: click(pg, "聞く", "宇野", "篠原克己のこと")
+    advance(pg)
+    assert S()["f"].get("__step_ch3") == "s3" and bgm() is None   # 夕方は曲を止める
+    assert "宇野" not in pg.inner_text("#here")
+    click(pg, "聞く", "篠原梓", "検証のこと"); advance(pg)
+    click(pg, "調べる", "社内通知の綴り"); advance(pg)
+    click(pg, "聞く", "篠原梓", "検証の資料のこと")
+    advance(pg)
+    assert "検証のこと" in msg(pg)                              # 準必須（榊原に検証のことを聞く）の確かめ
+    pg.locator("#cmd button", has_text="進む").click()
     seen = ""
     for _ in range(60):
         seen += msg(pg)
@@ -1147,9 +1232,9 @@ def teisei_ch2(b):
         if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
         elif overlay(pg): pg.locator("#card, #modal").first.click()
         pg.wait_for_timeout(100)
-    assert "前も、やってない" in seen, seen[-300:]              # 駿の拒絶（章のフック）
-    assert "第二章「前にもやった男」　ここまで" in pg.inner_text("body")
-    assert {"gaiyo", "hason", "cage", "shocho"} <= {c.get("id") for c in S()["cards"]}, S()["cards"]
+    assert "直さなかった間違い" in seen, seen[-300:]           # 章末の整理（誤りは2層）
+    assert "第三章「支局」　ここまで" in pg.inner_text("body")
+    assert {"norikata", "kakikata", "uno", "kensho", "tsuchi"} <= {c.get("id") for c in S()["cards"]}, S()["cards"]
     return []
 
 

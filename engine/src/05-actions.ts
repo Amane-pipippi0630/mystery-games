@@ -76,12 +76,14 @@ function after() {
   if (!p.event && !p.ending && !p.chapter && !p.puzzle && !p.choice && !p.search) {
     const st = curStep();
     if (st && cond(st.need) && (!st.at || (moved && S.loc === st.at))) {
-      if (!SIM && st.semi && !cond(st.semi) && !S.seq['semiask:' + S.chapter + ':' + st.id]) {
-        S.seq['semiask:' + S.chapter + ':' + st.id] = 1; autosave();
-        const ask = () => { say(st.semiAsk || ch().semiAsk || D.semiAsk || 'まだ聞けそうな話がありそうだ。…先へ進む？', { p: AS() || null }); btns([['進む', () => { pending = {}; nextStep(st); actSaid = false; after(); }, 'primary'], ['もう少し聞く', () => main()]], null, 'list'); };
+      const sk = 'semiask:' + S.chapter + ':' + st.id;
+      if (!SIM && st.semi && !cond(st.semi) && !S.seq[sk]) {
+        S.seq[sk] = 1; autosave();
+        // 「もう少し聞く」：場所の指定がないステップは、準必須がそろうか、助手に相談するまで待つ（2）。指定があれば、もう一度その場所へ移れば進む
+        const ask = () => { say(st.semiAsk || ch().semiAsk || D.semiAsk || 'まだ聞けそうな話がありそうだ。…先へ進む？', { p: AS() || null }); btns([['進む', () => { pending = {}; nextStep(st); actSaid = false; after(); }, 'primary'], ['もう少し聞く', () => { if (!st.at) S.seq[sk] = 2; autosave(); main(); }]], null, 'list'); };
         return said ? nextBtn(ask) : ask();
       }
-      pending = {}; nextStep(st); Object.assign(p, pending); pending = {};
+      if (SIM || !(S.seq[sk] === 2 && st.semi && !cond(st.semi))) { pending = {}; nextStep(st); Object.assign(p, pending); pending = {}; }
     }
   }
   autosave();
@@ -265,6 +267,7 @@ function playEvent(id) {
   const E = ch().events[id];
   if (SIM) { E.pages.forEach(t => say(t)); pending = {}; openBefore = openLocs(); run(E.do); return after(); }
   if (E.bg || E.place) setScene('bg' in E ? E.bg : bgOf(loc().bg), E.place || loc().name, ch().label || '現在地');   // "bg": null で絵なし（暗い画面）
+  if (E.place && E.place !== loc().name) $('here').innerHTML = '';   // ほかの場所の場面では、いまの場所の人の名札を出さない
   if (E.hush) snd.hush(typeof E.hush === 'number' ? E.hush : undefined);
   if ('bgm' in E) snd.bgm(E.bgm);   // null なら、そのイベントのあいだ曲を止める
   if ('amb' in E) snd.amb(E.amb);
@@ -434,7 +437,11 @@ function nextStep(st) {
 function stepHint() {
   const st = curStep();
   if (!st) return null;
-  if (cond(st.need)) return st.ready ? { text: st.ready } : null;
+  if (cond(st.need)) {
+    const sk = 'semiask:' + S.chapter + ':' + st.id;
+    if (S.seq[sk] === 2) S.seq[sk] = 3;   // 「もう少し聞く」で待っていたステップは、相談したら次へ進む
+    return st.ready ? { text: st.ready } : null;
+  }
   const unmet = ((st.need || '').match(/flag:[A-Za-z0-9_\-]+/g) || []).map(x => x.slice(5)).filter(f => !S.f[f]);
   for (const f of unmet) {
     const hit = findSource(f);
