@@ -26,7 +26,7 @@ for f in sorted(glob.glob(f'games/{g}/src/ch*.json')):
         if re.search(r'\n ', t): out.append(f'[空白] {p}: 改行のあとに空白')
         if re.search(r'。。|、、|」」(?!」)|\?\?', t): out.append(f'[記号] {p}: {t[:50]}')
         for m in re.findall(r'\{(\w+)\}',t):
-            if m not in ('name','code','q','time','hints','turns','miss','rank','day','searches','notes'): out.append(f'[置換] {p}: {{{m}}}')
+            if m not in ('name','code','q','time','hints','turns','miss','rank','day','searches','notes','place'): out.append(f'[置換] {p}: {{{m}}}')
         if '.hint' in p or '.think' in p or 'hints' in p:
             for m in re.findall(r'『([^』]+)』',t):
                 if m not in names and not any(m in n or n in m for n in names):

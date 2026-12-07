@@ -190,6 +190,10 @@
 - 検出なし
 - 曲：（なし）（shikyoku・shiryo）、you_archive（shiryo）
 
+### ch4（第四章 蒼の照合）  状態 35
+- 検出なし
+- 曲：common_deduce（yado）、you_archive（shiryo）、（なし）（shikyoku）
+
 小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 0 章／曲の要確認 0 章（意図どおりの印 0 章）
 
 ## 転落の重心（you-tenraku）

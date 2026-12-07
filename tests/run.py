@@ -1225,16 +1225,72 @@ def teisei_ch3(b):
     advance(pg)
     assert "検証のこと" in msg(pg)                              # 準必須（榊原に検証のことを聞く）の確かめ
     pg.locator("#cmd button", has_text="進む").click()
-    seen = ""
+    seen, night_bg = "", None
     for _ in range(60):
+        if S().get("chapter") == "ch4": break
+        if overlay(pg): pg.locator("#card, #modal").first.click(); continue
         seen += msg(pg)
-        if "プレイ時間" in pg.inner_text("body"): break
+        if "汐見の宿" in pg.inner_text("#locname"): night_bg = pg.evaluate("getComputedStyle(document.getElementById('backdrop')).backgroundImage")
         if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
-        elif overlay(pg): pg.locator("#card, #modal").first.click()
         pg.wait_for_timeout(100)
     assert "直さなかった間違い" in seen, seen[-300:]           # 章末の整理（誤りは2層）
-    assert "第三章「支局」　ここまで" in pg.inner_text("body")
+    assert night_bg and "yado-night" in night_bg, night_bg     # 宿の夜は、夜の宿の絵
+    assert S().get("chapter") == "ch4"
     assert {"norikata", "kakikata", "uno", "kensho", "tsuchi"} <= {c.get("id") for c in S()["cards"]}, S()["cards"]
+    return []
+
+
+@test
+def teisei_ch4(b):
+    """第3作 第4章：蒼の視点で4つの記録を照合し、行き先のない58ケースを出す（選択式）。白石に連れて行かれ、陽が梓と並べ直す。廃棄業者は白（準必須）。夕方に梓のファイルと、蒼からの振動の実測の電話"""
+    pg = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
+    pg.select_option(".dbg-jump select", "ch4"); pg.click(".dbg-jump button")
+    pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch4' && document.getElementById('title').classList.contains('hide')", timeout=120000)
+    advance(pg)
+    if pg.locator("#card").is_visible(): pg.click("#card")
+    S = lambda: state(pg)
+    bgm = lambda: pg.evaluate("window.__mg.sound")["bgm"]
+    assert bgm() == "common_deduce"                            # 蒼の照合は推理の曲
+    assert "考える" in pg.inner_text("#cmd")                    # 助手のいない章は「考える」
+    click(pg, "調べる", "蒼のノート"); advance(pg)
+    assert "全部見てから" in msg(pg)
+    for o in ["配送の完了報告の束", "倉庫の入庫記録", "破損の申告の一覧", "廃棄の引取伝票"]:
+        click(pg, "調べる", o); advance(pg)
+    click(pg, "調べる", "蒼のノート"); advance(pg)
+    pg.locator("#cmd button", has_text="84ケース").click(); advance(pg)   # まちがい → もう一度
+    pg.locator("#cmd button", has_text="58ケース").click()
+    for _ in range(40):
+        if pg.locator("#docview").count(): pg.click("#docview button"); continue
+        if overlay(pg): pg.locator("#card, #modal").first.click(); continue
+        if S()["f"].get("__step_ch4") == "s2" and S()["loc"] == "shiryo" and not pg.locator("#cmd button", has_text="つぎへ").count(): break
+        if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+        pg.wait_for_timeout(100)
+    assert S()["loc"] == "shiryo" and bgm() == "you_archive", (S()["loc"], bgm())
+    click(pg, "聞く", "篠原梓", "いまのこと"); advance(pg)
+    click(pg, "調べる", "梓が並べた表"); advance(pg)
+    click(pg, "聞く", "篠原梓", "表のこと")
+    advance(pg)
+    assert "廃棄業者" in msg(pg)                                # 準必須（廃棄業者）の確かめ
+    pg.locator("#cmd button", has_text="もう少し聞く").click()
+    click(pg, "聞く", "篠原梓", "廃棄業者のこと")
+    for _ in range(30):
+        if S()["f"].get("__step_ch4") == "s3": break
+        if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+        pg.wait_for_timeout(100)
+    assert S()["f"].get("__step_ch4") == "s3"
+    advance(pg)
+    click(pg, "調べる", "梓のファイル"); advance(pg)
+    click(pg, "電話", "宮下蒼", "白石先生の測定")
+    seen = ""
+    for _ in range(60):
+        if "プレイ時間" in pg.inner_text("body"): break
+        if overlay(pg): pg.locator("#card, #modal").first.click(); continue
+        seen += msg(pg)
+        if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+        pg.wait_for_timeout(100)
+    assert "申告は、誰が書いた" in seen, seen[-300:]
+    assert "第四章「蒼の照合」　ここまで" in pg.inner_text("body")
+    assert {"shogo1", "shogo2", "katayori", "haiki", "shindo"} <= {c.get("id") for c in S()["cards"]}, S()["cards"]
     return []
 
 
