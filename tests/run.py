@@ -1241,6 +1241,62 @@ def teisei_ch3(b):
 
 
 @test
+def teisei_ch5(b):
+    """第3作 第5章：梓が並べた検証メモ（初稿は匿名・取材メモ・見分の結果）。宇野の話を見分の結果で崩す（宇野を聞いていれば）。駿が納品書の控えを出す。真柴蓮に情報料を払って買取日を知る"""
+    pg = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
+    pg.select_option(".dbg-jump select", "ch5"); pg.click(".dbg-jump button")
+    pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch5' && document.getElementById('title').classList.contains('hide')", timeout=150000)
+    advance(pg)
+    if pg.locator("#card").is_visible(): pg.click("#card")
+    S = lambda: state(pg)
+    bgm = lambda: pg.evaluate("window.__mg.sound")["bgm"]
+    def through(stop):
+        for _ in range(60):
+            if stop(): return
+            if pg.locator("#docview").count(): pg.click("#docview button"); continue
+            if overlay(pg): pg.locator("#card, #modal").first.click(); continue
+            if pg.locator("#cmd button", has_text="進む").count(): pg.locator("#cmd button", has_text="進む").click(); continue
+            if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+            pg.wait_for_timeout(100)
+    assert bgm() == "you_memory"                               # 検証メモは回想の曲
+    click(pg, "聞く", "篠原梓", "いまのこと"); advance(pg)
+    for o in ["初稿のコピー", "克己の取材メモ", "見分の結果の写し"]:
+        click(pg, "調べる", o); advance(pg)
+    had_uno = any(c.get("id") == "uno" for c in S()["cards"])
+    if had_uno:
+        assert S()["f"].get("__step_ch5") in (None, "s1") and S()["loc"] == "shiryo"   # 宇野の話を聞いていたら、崩すまで進まない
+        contra(pg, "宇野", "見分の結果"); advance(pg)
+        assert S()["f"].get("contra_uno")
+    through(lambda: S()["f"].get("__step_ch5") == "s2" and S()["loc"] == "eigyosho" and not pg.locator("#cmd button", has_text="つぎへ").count())
+    assert bgm() == "you_daily"
+    click(pg, "聞く", "井上駿", "いまのこと"); advance(pg)
+    click(pg, "調べる", "駿の納品書控えのファイル"); advance(pg)
+    click(pg, "聞く", "井上駿", "破損の決まり"); advance(pg)
+    through(lambda: S()["loc"] == "mashiba_out" and not pg.locator("#cmd button", has_text="つぎへ").count())
+    click(pg, "移動", "真柴商店の店内"); advance(pg)
+    click(pg, "聞く", "真柴商店", "いまのこと"); advance(pg)
+    click(pg, "聞く", "真柴商店", "ウニの瓶のこと"); advance(pg)
+    click(pg, "聞く", "真柴商店", "買った日のこと"); advance(pg)
+    pg.locator("#cmd button", has_text="やめておく").click(); advance(pg)
+    assert not S()["f"].get("c5_kaitori")
+    click(pg, "聞く", "真柴商店", "買った日のこと"); advance(pg)
+    pg.locator("#cmd button", has_text="値切ってみる").click()
+    seen = ""
+    for _ in range(60):
+        if "プレイ時間" in pg.inner_text("body"): break
+        if pg.locator("#docview").count(): pg.click("#docview button"); continue
+        if overlay(pg): pg.locator("#card, #modal").first.click(); continue
+        seen += msg(pg)
+        if pg.locator("#cmd button", has_text="進む").count(): pg.locator("#cmd button", has_text="進む").click(); continue
+        if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+        pg.wait_for_timeout(100)
+    assert "3月6日" in seen and "二通りに読める" in seen, seen[-300:]
+    assert "第五章「検証の記録」　ここまで" in pg.inner_text("body")
+    assert {"shoko", "lot", "kenbun", "hikae", "rule", "ren", "kaitoribi"} <= {c.get("id") for c in S()["cards"]}, S()["cards"]
+    return []
+
+
+@test
 def teisei_ch4(b):
     """第3作 第4章：蒼の視点で4つの記録を照合し、行き先のない58ケースを出す（選択式）。白石に連れて行かれ、陽が梓と並べ直す。廃棄業者は白（準必須）。夕方に梓のファイルと、蒼からの振動の実測の電話"""
     pg = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
@@ -1283,13 +1339,13 @@ def teisei_ch4(b):
     click(pg, "電話", "宮下蒼", "白石先生の測定")
     seen = ""
     for _ in range(60):
-        if "プレイ時間" in pg.inner_text("body"): break
+        if S().get("chapter") == "ch5": break
         if overlay(pg): pg.locator("#card, #modal").first.click(); continue
         seen += msg(pg)
         if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
         pg.wait_for_timeout(100)
     assert "申告は、誰が書いた" in seen, seen[-300:]
-    assert "第四章「蒼の照合」　ここまで" in pg.inner_text("body")
+    assert S().get("chapter") == "ch5"
     assert {"shogo1", "shogo2", "katayori", "haiki", "shindo"} <= {c.get("id") for c in S()["cards"]}, S()["cards"]
     return []
 
