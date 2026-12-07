@@ -1258,6 +1258,52 @@ def teisei_ch3(b):
 
 
 @test
+def teisei_ch6(b):
+    """第3作 第6章：梓が並べた克己の2023年の手帳で、9月の訪問と早苗のはがき（三枚の紙と同じ字）。早苗の家で、送り主だと認める理由と、梓に渡したい手紙。対面は曲を止める"""
+    pg = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
+    pg.select_option(".dbg-jump select", "ch6"); pg.click(".dbg-jump button")
+    pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch6' && document.getElementById('title').classList.contains('hide')", timeout=180000)
+    advance(pg)
+    if pg.locator("#card").is_visible(): pg.click("#card")
+    S = lambda: state(pg)
+    bgm = lambda: pg.evaluate("window.__mg.sound")["bgm"]
+    def through(stop):
+        for _ in range(60):
+            if stop(): return
+            if pg.locator("#docview").count(): pg.click("#docview button"); continue
+            if overlay(pg): pg.locator("#card, #modal").first.click(); continue
+            if pg.locator("#cmd button", has_text="進む").count(): pg.locator("#cmd button", has_text="進む").click(); continue
+            if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+            pg.wait_for_timeout(100)
+    assert bgm() == "you_memory"
+    click(pg, "聞く", "篠原梓", "いまのこと"); advance(pg)
+    click(pg, "調べる", "9月の頁"); advance(pg)
+    click(pg, "調べる", "手帳に挟まっていたはがき"); advance(pg)
+    through(lambda: S()["loc"] == "sanae" and not pg.locator("#cmd button", has_text="つぎへ").count())
+    assert bgm() is None                                       # 早苗との対面は曲を止める
+    click(pg, "聞く", "戸田早苗", "いまのこと"); advance(pg)
+    click(pg, "聞く", "戸田早苗", "篠原さんの手帳"); advance(pg)
+    click(pg, "聞く", "戸田早苗", "送った理由"); advance(pg)
+    assert S()["f"].get("__step_ch6") in (None, "s1", "s2")   # 仏壇に手を合わせるまで進まない（初出の調べ物は必須）
+    click(pg, "調べる", "仏壇"); advance(pg)
+    through(lambda: S()["f"].get("__step_ch6") == "s3" and not pg.locator("#cmd button", has_text="つぎへ").count())
+    click(pg, "聞く", "戸田早苗", "手紙のこと"); advance(pg)
+    if pg.locator("#cmd button", has_text="頼みのこと").count(): click(pg, "頼みのこと")
+    else: click(pg, "聞く", "戸田早苗", "頼みのこと")
+    seen = ""
+    for _ in range(60):
+        if "プレイ時間" in pg.inner_text("body"): break
+        if overlay(pg): pg.locator("#card, #modal").first.click(); continue
+        seen += msg(pg)
+        if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+        pg.wait_for_timeout(100)
+    assert "少し、考えさせてください" in seen, seen[-300:]
+    assert "第六章「早苗」　ここまで" in pg.inner_text("body")
+    assert {"houmon", "hagaki", "sanae", "okuri", "tegami"} <= {c.get("id") for c in S()["cards"]}, S()["cards"]
+    return []
+
+
+@test
 def teisei_ch5(b):
     """第3作 第5章：梓が並べた検証メモ（初稿は匿名・取材メモ・見分の結果）。宇野の話を見分の結果で崩す（宇野を聞いていれば）。駿が納品書の控えを出す。真柴蓮に情報料を払って買取日を知る"""
     pg = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
@@ -1300,7 +1346,7 @@ def teisei_ch5(b):
     pg.locator("#cmd button", has_text="値切ってみる").click()
     seen = ""
     for _ in range(60):
-        if "プレイ時間" in pg.inner_text("body"): break
+        if S().get("chapter") == "ch6": break
         if pg.locator("#docview").count(): pg.click("#docview button"); continue
         if overlay(pg): pg.locator("#card, #modal").first.click(); continue
         seen += msg(pg)
@@ -1308,7 +1354,7 @@ def teisei_ch5(b):
         if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
         pg.wait_for_timeout(100)
     assert "3月6日" in seen and "二通りに読める" in seen, seen[-300:]
-    assert "第五章「検証の記録」　ここまで" in pg.inner_text("body")
+    assert S().get("chapter") == "ch6"
     assert {"shoko", "lot", "kenbun", "hikae", "rule", "ren", "kaitoribi"} <= {c.get("id") for c in S()["cards"]}, S()["cards"]
     return []
 

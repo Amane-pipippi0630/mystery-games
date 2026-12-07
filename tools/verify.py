@@ -40,7 +40,7 @@ JS_EXPLORE = r"""
   const countRefs = o => {
     if (Array.isArray(o)) return o.forEach(countRefs);
     if (o && typeof o === 'object') {
-      for (const f of ['if', 'unlock']) if (typeof o[f] === 'string') for (const m of o[f].matchAll(/flag:([A-Za-z0-9_\-]+)/g)) refs[m[1]] = (refs[m[1]] || 0) + 1;
+      for (const f of ['if', 'unlock', 'need', 'semi']) if (typeof o[f] === 'string') for (const m of o[f].matchAll(/flag:([A-Za-z0-9_\-]+)/g)) refs[m[1]] = (refs[m[1]] || 0) + 1;
       for (const k in o) countRefs(o[k]);
     }
   };
