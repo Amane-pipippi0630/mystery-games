@@ -1258,6 +1258,60 @@ def teisei_ch3(b):
 
 
 @test
+def teisei_ch8(b):
+    """第3作 第8章：西岡の言い分を3段で崩す（揺れ→振動の実測とデジタコ、入力しただけ→控え、処理漏れ→廃棄の計量票、58→蓮の帳簿）。認める場面は曲を止める"""
+    pg = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
+    pg.select_option(".dbg-jump select", "ch8"); pg.click(".dbg-jump button")
+    pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch8' && document.getElementById('title').classList.contains('hide')", timeout=220000)
+    advance(pg)
+    if pg.locator("#card").is_visible(): pg.click("#card")
+    S = lambda: state(pg)
+    bgm = lambda: pg.evaluate("window.__mg.sound")["bgm"]
+    def through(stop):
+        for _ in range(80):
+            if stop(): return
+            if pg.locator("#docview").count(): pg.click("#docview button"); continue
+            if overlay(pg): pg.locator("#card, #modal").first.click(); continue
+            if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+            pg.wait_for_timeout(100)
+    def talk(person, topic):
+        if pg.locator("#cmd button", has_text=topic).count(): click(pg, topic)
+        else:
+            for _ in range(3):
+                if pg.locator("#cmd button", has_text="聞く").count(): break
+                if pg.locator("#cmd button", has_text="もどる").count(): pg.locator("#cmd button", has_text="もどる").first.click(); pg.wait_for_timeout(100)
+            click(pg, "聞く", person, topic)
+        advance(pg)
+    assert bgm() == "common_deduce"
+    talk("西岡", "いまのこと")
+    contra(pg, "西岡：到着時の破損", "振動の実測の記録"); advance(pg)
+    assert S()["f"].get("__step_ch8") in (None, "s1")         # 揺れだけでは、まだ崩しきれない
+    contra(pg, "西岡：到着時の破損", "デジタコ（衝撃）"); advance(pg)
+    through(lambda: S()["f"].get("__step_ch8") == "s2" and not pg.locator("#cmd button", has_text="つぎへ").count())
+    talk("西岡", "破損の申告のこと")
+    contra(pg, "西岡の言い分（2）", "駿の納品書控え"); advance(pg)
+    through(lambda: S()["loc"] == "hokanko" and S()["f"].get("at8_ren") and not pg.locator("#cmd button", has_text="つぎへ").count())
+    assert "真柴" in pg.inner_text("#here") or "店主" in pg.inner_text("#here")   # 蓮が搬出口から来る
+    talk("西岡", "保管庫の不足のこと")
+    if not any(c.get("id") == "haiki" for c in S()["cards"]): talk("宮下蒼", "廃棄の記録")
+    contra(pg, "西岡の言い分（3）", "廃棄は白"); advance(pg)
+    talk("真柴", "帳簿のこと")
+    contra(pg, "西岡の言い分（3）", "真柴蓮の帳簿"); advance(pg)
+    talk("西岡", "どうして")
+    assert pg.evaluate("window.__mg.sim.probe().bgm") is None or bgm() == "you_ending"   # 認める場面は曲を止める（章の終わりまで進んでいれば結果画面の曲）
+    seen = []
+    for _ in range(60):
+        if "プレイ時間" in pg.inner_text("body"): break
+        if overlay(pg): pg.locator("#card, #modal").first.click(); continue
+        seen.append(msg(pg))
+        if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+        pg.wait_for_timeout(100)
+    assert "第八章「西岡」　ここまで" in pg.inner_text("body")
+    assert {"nyuryoku", "shori", "choubo", "jihaku"} <= {c.get("id") for c in S()["cards"]}, S()["cards"]
+    return []
+
+
+@test
 def teisei_ch7(b):
     """第3作 第7章：梓の「見ないふり」と、開けていなかった箱。梓が自分で電話して早苗の家へ。克己の手紙を読む（曲を止める）。蒼の帰還、デジタコの夜で「駿が運んで売った」読みを崩す（矛盾をつく）。蓮と梓の、その場にいない者同士の応酬"""
     pg = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
@@ -1310,12 +1364,12 @@ def teisei_ch7(b):
     talk("篠原梓", "真柴からの伝言")
     seen = []
     for _ in range(60):
-        if "プレイ時間" in pg.inner_text("body"): break
+        if S().get("chapter") == "ch8": break
         if overlay(pg): pg.locator("#card, #modal").first.click(); continue
         seen.append(msg(pg))
         if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
         pg.wait_for_timeout(100)
-    assert "第七章「二つの家族」　ここまで" in pg.inner_text("body")
+    assert S().get("chapter") == "ch8"
     assert {"tegami7", "shindo2", "digi_shogeki", "digi_yoru", "ren_yakusoku"} <= {c.get("id") for c in S()["cards"]}, S()["cards"]
     return []
 
