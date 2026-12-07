@@ -30,6 +30,7 @@
 | `you_confront` | [FORBIDDEN](https://opentracks.com/bgm/detail/7096) | ma-kun | 署名のない記事：第7章 |
 | `you_memory` | [手紙のさよなら](https://opentracks.com/bgm/detail/1773) | もっぴーさうんど | 署名のない記事：克己の箱、大野の手記、タエが戸田のその後を話す場面 |
 | `you_ending` | [ワスレナグサ](https://opentracks.com/bgm/detail/9562) | まんぼう二等兵 | 署名のない記事：2通目の封書とエンディング（作曲者が示すループ区間 0:40〜4:45 を切り出し） |
+| `you_archive` | [お気に入り図書館](https://opentracks.com/bgm/detail/16534) | MAKOOTO | 最後の訂正：支局の資料室（第3章から） |
 
 蒲鉾さちこさん・ハモおたさんは独自の利用条件（AI学習・再配布・大幅な改変の禁止）があり、この使い方はその範囲内です。
 
