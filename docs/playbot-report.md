@@ -176,6 +176,22 @@
 
 小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 1 章／曲の要確認 0 章（意図どおりの印 1 章）
 
+## 最後の訂正（you-teisei）
+
+### ch1（第一章 汐見へ）  状態 10760
+- 検出なし
+- 曲：（なし）（room・shikyoku）、you_daily（harbor・soko・street）
+
+### ch2（第二章 前にもやった男）  状態 15649
+- 検出なし
+- 曲：you_daily（eigyosho・hokanko・office・soko・soko_in）
+
+### ch3（第三章 支局）  状態 1896
+- 検出なし
+- 曲：（なし）（shikyoku・shiryo）、you_archive（shiryo）
+
+小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 0 章／曲の要確認 0 章（意図どおりの印 0 章）
+
 ## 転落の重心（you-tenraku）
 
 ### ch1（第一章 最後の航路）  状態 120001（打ち切り）
