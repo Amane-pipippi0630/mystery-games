@@ -1259,7 +1259,7 @@ def teisei_ch3(b):
 
 @test
 def teisei_ch9(b):
-    """第3作 第9章：支局長室は曲なし。梓が話し、陽は紙を渡す（矛盾をつく3回）→榊原が「私です」と認める。宿で訂正記事の軸を選ぶと最終回の文が変わる。四日後、一面の検証記事・梓の綴じ方・榊原の三行・駿の控え。結果画面まで"""
+    """第3作 第9章：支局長室は曲なし。梓が話し、紙を選ぶのは梓で、陽は心の声と一言だけ（矛盾をつく3回）→榊原が「私です」と認める。宿で訂正記事の軸を選ぶと最終回の文が変わる。四日後、一面の検証記事・梓の綴じ方・榊原の三行・駿の控え。結果画面まで"""
     for pick, lead in (("名前を出された三人", "名前は、記事が終わっても"), ("デスクと裏取り", "記事は、一人では出ない")):
         pg = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
         pg.select_option(".dbg-jump select", "ch9"); pg.click(".dbg-jump button")
@@ -1293,7 +1293,7 @@ def teisei_ch9(b):
         assert S()["f"].get("__step_ch9") in (None, "s1")
         talk("榊原", "2023年のデスク")
         log = pg.evaluate("window.__mg.state.log.map(e => e.t).join('\\n')")
-        assert "君の父さんは、ちゃんと書いていた" in log
+        assert "君の父さんは、ちゃんと書いていた" in log and "この人は、もう、自分で選べる" in log   # 紙を選ぶのは梓、陽は手を引っこめる
         through(lambda: S()["loc"] == "yado" and not pg.locator("#cmd button", has_text="つぎへ").count())
         assert bgm() == "you_ending"
         click(pg, "調べる", "ノートパソコン"); advance(pg)
