@@ -1303,7 +1303,7 @@ def teisei_ch10(b):
         click(pg, "調べる", "梓の紙袋")
         through(lambda: "プレイ時間" in pg.inner_text("body"))
         log = pg.evaluate("window.__mg.state.log.map(e => e.t).join('\\n')")
-        assert "紙に手を伸ばしかけて、やめたんです" in log and "この件で、傷ついた人は、誰ですか" in log and "陽さんの分です" in log and "書き手は、俺じゃない" in log
+        assert "紙に手を伸ばしかけて、やめたんです" in log and "この件で、傷ついた人は、誰ですか" in log and "陽さんの分です" in log and "書き手は、もう私じゃない" in log
         assert "最後の訂正 完" in pg.inner_text("body")
         assert "you-teisei" in pg.evaluate("localStorage.getItem('mg:cleared') || ''")
         assert {"sanae4", "kikaku4", "kisoku"} <= {c.get("id") for c in S()["cards"]}
