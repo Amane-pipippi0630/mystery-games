@@ -2559,6 +2559,39 @@ def item_info(b):
     return pg.errs
 
 
+@test
+def item_doc_link(b):
+    """もちものと同じ id の資料を持っていれば、説明に「全文を読む」が出る。資料を一枚ずつ開く作品は資料の画面、一覧で見せる作品は資料のタブの該当の場所へ"""
+    errs = []
+    pg = page(b, TEI, cleared=["you-shomei", "you-tenraku"])
+    dismiss(pg); pg.click("text=はじめから"); pg.click("#bGo"); advance(pg)
+    if overlay(pg): pg.click("#card")
+    pg.evaluate("() => { const m = window.__mg; m.state.items.push('kirinuki3', 'kirinuki4'); m.openNotebook(); }")
+    pg.click("#nbook >> text=もちもの")
+    it = pg.locator("#nbook details.item", has_text="3枚目"); it.locator("summary").click()
+    assert not it.locator(".item-doc").count()                 # 資料をまだ持っていなければ出さない
+    pg.locator("#nbook .nb-x").click()
+    pg.evaluate("() => { const m = window.__mg; (m.state.docs = m.state.docs || []).push('kirinuki3'); m.openNotebook(); }")
+    pg.click("#nbook >> text=もちもの")
+    it = pg.locator("#nbook details.item", has_text="3枚目")
+    assert it.locator(".desc").is_visible()                     # 開いたまま
+    assert not pg.locator("#nbook details.item", has_text="4枚目").locator(".item-doc").count()   # 資料のない物には出さない
+    it.locator(".item-doc").click()
+    assert pg.locator("#docview").is_visible() and "派遣作業員" in pg.inner_text("#docview")
+    pg.click("#docview button")
+    errs += pg.errs; pg.close()
+    pg = page(b, YOU1)                                          # 第1作は資料を一覧で見せる
+    dismiss(pg); pg.click("text=はじめから"); pg.click("#bGo"); advance(pg)
+    if overlay(pg): pg.click("#card")
+    pg.evaluate("() => { const m = window.__mg; m.state.items.push('satei'); (m.state.docs = m.state.docs || []).push('sokuhou', 'satei'); m.openNotebook(); }")
+    pg.click("#nbook >> text=もちもの")
+    pg.locator("#nbook details.item", has_text="査定").locator("summary").click()
+    pg.locator("#nbook .item-doc").click()
+    assert pg.locator("#nbook").get_attribute("data-tab") == "docs"
+    assert pg.locator('#nbook [data-doc="satei"]').is_visible()
+    errs += pg.errs; pg.close()
+    return errs
+
 if __name__ == "__main__":
     import subprocess
     for f in ["tests/fixtures/mini", "tests/fixtures/deadend", "tests/fixtures/extras", "tests/fixtures/steps", "tests/fixtures/playbot"]:

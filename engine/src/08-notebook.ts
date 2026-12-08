@@ -156,9 +156,18 @@ function nbItems(body) {
   // 押すと説明が開く（開いたものは、タブを切り替えても開いたまま）
   body.innerHTML = S.items.length ? S.items.map(i => { const t = itemInfo(i), img = itemImgSrc(i);
     const thumb = img ? `<img class="item-thumb" src="${img}" alt="">` : '';
-    return (t || img) ? `<details class="nb-entry item" data-i="${esc(i)}"${nbOpenItems.has(i) ? ' open' : ''}><summary class="txt">${thumb}${esc(D.items[i])}</summary><div class="desc">${img ? `<img class="item-img" src="${img}" alt="">` : ''}${esc(t)}</div></details>`
+    // 同じ id の資料を持っていれば「全文を読む」（もちもの＝見せる物、資料＝読む文。同じ物が二か所にある理由を、ここでつなぐ）
+    const doc = D.docs && D.docs[i] && (S.docs || []).includes(i) ? `<button class="item-doc" data-doc="${esc(i)}">全文を読む</button>` : '';
+    return (t || img) ? `<details class="nb-entry item" data-i="${esc(i)}"${nbOpenItems.has(i) ? ' open' : ''}><summary class="txt">${thumb}${esc(D.items[i])}</summary><div class="desc">${img ? `<img class="item-img" src="${img}" alt="">` : ''}${esc(t)}${doc}</div></details>`
              : `<div class="nb-entry"><div class="txt">${esc(D.items[i])}</div></div>`; }).join('') : '<p class="nb-empty">まだ何も持っていない。</p>';
   body.querySelectorAll('details.item').forEach(d => d.addEventListener('toggle', () => { d.open ? nbOpenItems.add(d.dataset.i) : nbOpenItems.delete(d.dataset.i); }));
+  body.querySelectorAll('.item-doc').forEach((btn: HTMLElement) => btn.onclick = e => {
+    e.preventDefault(); const id = btn.dataset.doc;
+    if (D.docView) return openDoc(id);
+    openNotebook('docs');                                   // 資料を一覧で見せる作品は、資料のタブの該当の場所へ
+    const el = document.querySelector<HTMLElement>(`#nbook [data-doc="${id}"]`);
+    if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); }
+  });
 }
 const nbOpenItems = new Set();
 function nbMemo(body) {

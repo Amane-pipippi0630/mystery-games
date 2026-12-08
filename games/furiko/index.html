@@ -157,6 +157,9 @@ header{display:flex;align-items:center;justify-content:space-between}
 .nb-entry.item .desc{padding:0 14px 12px;font-size:13px;line-height:1.75;color:var(--sub);white-space:pre-wrap}
 .nb-entry.item summary .item-thumb{width:38px;height:38px;object-fit:cover;border-radius:9px;vertical-align:-11px;margin-right:9px}
 .nb-entry.item .desc .item-img{display:block;width:100%;border-radius:10px;margin-bottom:8px}
+.nb-entry.item .desc .item-doc{display:block;margin-top:10px;padding:8px 14px;font-size:13px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
+.nb-entry.doc.flash{animation:docflash 1.2s ease-out}
+@keyframes docflash{from{background:rgba(255,214,102,.45)}to{background:transparent}}
 .nb-entry .pin{position:absolute;right:8px;top:8px;background:transparent;border:0;font-size:20px;color:var(--sub);cursor:pointer;padding:2px 6px}
 .nb-entry .pin.on{color:var(--accent)}
 .nb-bar,.nb-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:13px;color:var(--sub)}
@@ -2527,10 +2530,24 @@ function nbItems(body) {
     body.innerHTML = S.items.length ? S.items.map(i => {
         const t = itemInfo(i), img = itemImgSrc(i);
         const thumb = img ? `<img class="item-thumb" src="${img}" alt="">` : '';
-        return (t || img) ? `<details class="nb-entry item" data-i="${esc(i)}"${nbOpenItems.has(i) ? ' open' : ''}><summary class="txt">${thumb}${esc(D.items[i])}</summary><div class="desc">${img ? `<img class="item-img" src="${img}" alt="">` : ''}${esc(t)}</div></details>`
+        // 同じ id の資料を持っていれば「全文を読む」（もちもの＝見せる物、資料＝読む文。同じ物が二か所にある理由を、ここでつなぐ）
+        const doc = D.docs && D.docs[i] && (S.docs || []).includes(i) ? `<button class="item-doc" data-doc="${esc(i)}">全文を読む</button>` : '';
+        return (t || img) ? `<details class="nb-entry item" data-i="${esc(i)}"${nbOpenItems.has(i) ? ' open' : ''}><summary class="txt">${thumb}${esc(D.items[i])}</summary><div class="desc">${img ? `<img class="item-img" src="${img}" alt="">` : ''}${esc(t)}${doc}</div></details>`
             : `<div class="nb-entry"><div class="txt">${esc(D.items[i])}</div></div>`;
     }).join('') : '<p class="nb-empty">まだ何も持っていない。</p>';
     body.querySelectorAll('details.item').forEach(d => d.addEventListener('toggle', () => { d.open ? nbOpenItems.add(d.dataset.i) : nbOpenItems.delete(d.dataset.i); }));
+    body.querySelectorAll('.item-doc').forEach((btn) => btn.onclick = e => {
+        e.preventDefault();
+        const id = btn.dataset.doc;
+        if (D.docView)
+            return openDoc(id);
+        openNotebook('docs'); // 資料を一覧で見せる作品は、資料のタブの該当の場所へ
+        const el = document.querySelector(`#nbook [data-doc="${id}"]`);
+        if (el) {
+            el.scrollIntoView({ block: 'start' });
+            el.classList.add('flash');
+        }
+    });
 }
 const nbOpenItems = new Set();
 function nbMemo(body) {
