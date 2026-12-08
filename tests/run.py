@@ -1258,8 +1258,63 @@ def teisei_ch3(b):
 
 
 @test
+def teisei_ch10(b):
+    """第3作 第10章：早苗の便りと4枚目。柏木の第4回の企画は、どちらを選んでも降りる。予告なしに資料室へ→新しい綴じ方。陽が手を引っこめたことを梓に話し、4枚目を見せて託す（話す前は渡さない）。梓は自分で決めていた。駅で「陽さんの分」。クリアで完結"""
+    for pick in ("十日で、書きます", "この件は、書きません"):
+        pg = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
+        pg.select_option(".dbg-jump select", "ch10"); pg.click(".dbg-jump button")
+        pg.wait_for_function("window.__mg.state && window.__mg.state.chapter === 'ch10' && document.getElementById('title').classList.contains('hide')", timeout=300000)
+        advance(pg)
+        if pg.locator("#card").is_visible(): pg.click("#card")
+        S = lambda: state(pg)
+        def talk(person, topic):
+            for _ in range(3):
+                if pg.locator("#cmd button", has_text="聞く").count(): break
+                if pg.locator("#cmd button", has_text="もどる").count(): pg.locator("#cmd button", has_text="もどる").first.click(); pg.wait_for_timeout(100)
+            click(pg, "聞く", person, topic); advance(pg)
+        def through(stop):
+            for _ in range(80):
+                if stop(): return
+                if pg.locator("#docview").count(): pg.click("#docview button"); continue
+                if overlay(pg): pg.locator("#card, #modal").first.click(); continue
+                if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+                pg.wait_for_timeout(100)
+        assert pg.evaluate("window.__mg.sound")["bgm"] == "you_ending"
+        click(pg, "調べる", "早苗からの封筒"); advance(pg)
+        assert "kirinuki4" in S()["items"]
+        click(pg, "電話", "蒼", "いまのこと"); advance(pg)
+        click(pg, "電話", "柏木", "次の企画"); advance(pg)
+        pg.locator("#cmd button", has_text=pick).first.click(); advance(pg)
+        through(lambda: S()["loc"] == "shiryo" and not pg.locator("#cmd button", has_text="つぎへ").count())
+        log = pg.evaluate("window.__mg.state.log.map(e => e.t).join('\\n')")
+        assert "記者を辞めようと思います" in log and "裏は、載ってから取ればいい" in log, pick
+        click(pg, "調べる", "机の上のファイル"); advance(pg)
+        talk("篠原梓", "いまのこと")
+        through(lambda: not pg.locator("#cmd button", has_text="つぎへ").count())
+        assert S()["f"].get("__step_ch10") == "s3"
+        click(pg, "見せる", "4枚目", "篠原梓"); advance(pg)
+        assert "kirinuki4" in S()["items"] and not S()["f"].get("takushita")   # 話す前は渡さない
+        talk("篠原梓", "話しておきたいこと")
+        click(pg, "見せる", "4枚目", "篠原梓"); advance(pg)
+        assert "kirinuki4" not in S()["items"] and S()["f"].get("takushita")
+        talk("篠原梓", "これからのこと")
+        through(lambda: S()["loc"] == "station" and not pg.locator("#cmd button", has_text="つぎへ").count())
+        talk("篠原梓", "いまのこと")
+        click(pg, "調べる", "梓の紙袋")
+        through(lambda: "プレイ時間" in pg.inner_text("body"))
+        log = pg.evaluate("window.__mg.state.log.map(e => e.t).join('\\n')")
+        assert "紙に手を伸ばしかけて、やめたんです" in log and "この件で、傷ついた人は、誰ですか" in log and "陽さんの分です" in log and "書き手は、もう私じゃない" in log
+        assert "最後の訂正 完" in pg.inner_text("body")
+        assert "you-teisei" in pg.evaluate("localStorage.getItem('mg:cleared') || ''")
+        assert {"sanae4", "kikaku4", "kisoku"} <= {c.get("id") for c in S()["cards"]}
+        assert pg.errs == [], pg.errs
+        pg.close()
+    return []
+
+
+@test
 def teisei_ch9(b):
-    """第3作 第9章：支局長室は曲なし。梓が話し、紙を選ぶのは梓で、陽は心の声と一言だけ（矛盾をつく3回）→榊原が「私です」と認める。宿で訂正記事の軸を選ぶと最終回の文が変わる。四日後、一面の検証記事・梓の綴じ方・榊原の三行・駿の控え。結果画面まで"""
+    """第3作 第9章：支局長室は曲なし。梓が話し、紙を選ぶのは梓で、陽は心の声と一言だけ（矛盾をつく3回）→榊原が「私です」と認める。宿で訂正記事の軸を選ぶと最終回の文が変わる。四日後、一面の検証記事・梓の綴じ方・榊原の三行・駿の控え。第10章へ"""
     for pick, lead in (("名前を出された三人", "名前は、記事が終わっても"), ("デスクと裏取り", "記事は、一人では出ない")):
         pg = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
         pg.select_option(".dbg-jump select", "ch9"); pg.click(".dbg-jump button")
@@ -1313,11 +1368,11 @@ def teisei_ch9(b):
             pg.locator("#cmd button", has_text="もう少し聞く").click()
             click(pg, "電話", "真柴", "新聞のこと"); advance(pg)
         for _ in range(60):
-            if "プレイ時間" in pg.inner_text("body"): break
+            if S().get("chapter") == "ch10": break
             if overlay(pg): pg.locator("#card, #modal").first.click(); continue
             if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
             pg.wait_for_timeout(100)
-        assert "第九章「最後の訂正」　ここまで" in pg.inner_text("body")
+        assert S().get("chapter") == "ch10"                   # 章の終わりから第10章へ
         assert {"sakaki_genko", "sakaki_keisatsu", "sakaki_kensho", "sakaki_mitome"} <= {c.get("id") for c in S()["cards"]}, S()["cards"]
         assert pg.errs == [], pg.errs
         pg.close()
