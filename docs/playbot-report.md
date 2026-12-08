@@ -206,7 +206,19 @@
 - 検出なし
 - 曲：you_memory（sanae・shiryo）、you_daily（street）
 
-小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 0 章／曲の要確認 0 章（意図どおりの印 0 章）
+### ch8（第八章 西岡）  状態 29
+- 検出なし
+- 曲：common_deduce（hokanko・office）、（なし）（hokanko）
+
+### ch9（第九章 最後の訂正）  状態 993
+- 検出なし
+- 曲：（なし）（shikyocho・shikyoku）、you_ending（shikyocho・shiryo・soko・yado）
+
+### ch10（第十章 託す）  状態 24
+- 検出なし
+- 曲：you_ending（room・shiryo・station）
+
+小計：詰み 0 章／未済のまま進める 0 件／コマンドが開いている疑い 0 章／曲の要確認 0 章（意図どおりの印 1 章）
 
 ## 転落の重心（you-tenraku）
 
