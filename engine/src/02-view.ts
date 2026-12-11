@@ -94,13 +94,14 @@ function setScene(bgKey, place, small) {
 }
 // 場所の bg は名前か、条件つきのリスト [{if, bg}]（最初に合うもの）
 const bgOf = b => Array.isArray(b) ? ((b.find(r => cond(r.if)) || {}).bg) : b;
-function renderScene() {
+// keepBg：このあとすぐ別の絵に変わる（終わり・次の章・絵のあるイベント）ときは、場所の絵に戻さない
+function renderScene(keepBg = false) {
   if (SIM) return;
   const L = loc();
   updateNbBadge();
   snd.amb(locAmb());
   if (!bgmHeld) snd.bgm(chapterBgm());   // 条件つきの章の曲は、進み具合で切り替わる
-  setScene(bgOf(L.bg), L.name, ch().label || '現在地');
+  if (!keepBg) setScene(bgOf(L.bg), L.name, ch().label || '現在地');
   $('here').innerHTML = here(L).map(p => `<span>${person(p).name}</span>`).join('');
   const fb = document.querySelector('.pill.dbg'); if (fb) fb.textContent = '進み具合' + (curStepId() ? '・' + curStepId() : '');   // デバッグのときだけ、いまのステップを「進み具合」のボタンに出す（人の名札には混ぜない）
 }

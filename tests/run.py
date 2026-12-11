@@ -391,7 +391,7 @@ def hub(b):
     assert pg.locator(".series-card").count() == 2 and pg.locator(".game[data-id]").count() == 0
     assert pg.locator("h1").count() == 0
     assert pg.title() == "汐見ミステリー・陽の名で"
-    assert "0 / 5" in pg.locator(".stat").inner_text()   # 汐見の4作＋エピローグ。準備中の3作は数えない
+    assert "0 / 9" in pg.locator(".stat").inner_text()   # 汐見の4作＋エピローグ、陽の名での3作＋エピローグ（すべて公開）
     pg.click(".series-card:has-text('汐見ミステリー')")
     assert pg.title() == "汐見ミステリー" and pg.locator("h1").inner_text() == "汐見ミステリー"
     assert pg.locator(".game[data-id]").count() == 4
@@ -409,7 +409,7 @@ def hub(b):
     pg.evaluate("localStorage.setItem('mg:cleared', JSON.stringify(['shiomi-port']))"); pg.reload()
     assert pg.locator(".game[data-id=shiomi-port] .clear").count() == 1
     assert "1 / 5" in pg.locator(".stat").inner_text()
-    pg.click(".back"); assert "1 / 5" in pg.locator(".stat").inner_text()
+    pg.click(".back"); assert "1 / 9" in pg.locator(".stat").inner_text()
     return pg.errs
 
 
@@ -432,7 +432,7 @@ def hub_you(b):
     assert "転落の重心』をクリア" in pg.locator(".game[data-id=you-teisei]").inner_text()
     assert "20年前の火災" in pg.locator(".game[data-id=you-shomei]").inner_text()
     assert "廃止が決まったフェリー航路" in t.inner_text()              # 鍵がかかっていても紹介文は見せる
-    assert pg.locator(".stat").inner_text().strip() == "制作中"        # 遊べる作品がないシリーズは数えない
+    assert "0 / 4" in pg.locator(".stat").inner_text()                # 3作＋隠しエピローグ（公開済み）
     # 汐見を1作でもクリアしていれば、案内は出ない
     pg.evaluate("localStorage.setItem('mg:cleared', JSON.stringify(['shiomi-port']))"); pg.goto(HUB)
     pg.click(".series-card:has-text('陽の名で')")
@@ -441,13 +441,10 @@ def hub_you(b):
     pg.evaluate("localStorage.setItem('mg:cleared', JSON.stringify(['you-shomei']))"); pg.goto(HUB + "?s=you")
     assert "locked" not in pg.locator(".game[data-id=you-tenraku]").get_attribute("class")
     assert "locked" in pg.locator(".game[data-id=you-teisei]").get_attribute("class")
-    # 第一作は status が debug：ふだんは準備中、?debug のときだけ開ける
-    assert "soon" in pg.locator(".game[data-id=you-shomei]").get_attribute("class")
-    assert "soon" in pg.locator(".game[data-id=you-tenraku]").get_attribute("class")
-    pg.goto(HUB + "?s=you&debug")
-    assert "soon" not in pg.locator(".game[data-id=you-shomei]").get_attribute("class")
-    assert "soon" not in pg.locator(".game[data-id=you-tenraku]").get_attribute("class")   # 第二作も status が debug
-    pg.click(".game[data-id=you-shomei]"); pg.wait_for_url("**/you-shomei/index.html?debug")
+    # 3作とも公開（準備中の札は出ない）
+    assert pg.locator(".game.soon").count() == 0
+    if pg.locator("#openpop .ok").count(): pg.click("#openpop .ok")   # 第二作が開いた知らせを閉じる
+    pg.click(".game[data-id=you-shomei]"); pg.wait_for_url("**/you-shomei/index.html")
     return pg.errs
 
 
@@ -2601,15 +2598,23 @@ def you_epilogue(b):
     assert "最後の訂正" in pg.inner_text("#title")          # まだ開いていない（足りない作品の名前が出る）
     errs += pg.errs; pg.close()
     pg = page(b, YEPI, cleared=["you-shomei", "you-tenraku", "you-teisei"])
-    pg.click("text=はじめから"); pg.click("#bGo")
+    pg.click("text=はじめから")
+    # 背景の移り変わりを記録する（探偵事務所の最後の頁で、一瞬墓地の絵に戻っていた不具合の確認）
+    pg.evaluate("""(() => { window.__bgseq = [];
+      new MutationObserver(() => { const i = document.querySelector('#bg img'); const k = i ? i.getAttribute('src').slice(0, 80) : '-';
+        if (window.__bgseq[window.__bgseq.length - 1] !== k) window.__bgseq.push(k); }).observe(document.getElementById('bg'), { childList: true }); })()""")
+    pg.click("#bGo")
     for _ in range(60):
-        if "プレイ時間" in pg.inner_text("body"): break
+        if "プレイ時間" in pg.inner_text("body"): pg.wait_for_timeout(600); break
         if overlay(pg): pg.locator("#card, #modal").first.click(); continue
         if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
-        pg.wait_for_timeout(80)
+        pg.wait_for_timeout(300)   # 暗転（0.25秒）が終わるまで待つ。待たないと背景の戻りが見えない
     log = pg.evaluate("window.__mg.state.log.map(e => e.t).join('\\n')")
     assert "二十一年、かかった" in log and "見ないふりは、もう、しないことにしたので" in log
     assert "陽の名で 完" in pg.inner_text("body")
+    names = {v[:80]: k for k, v in pg.evaluate("window.__mg.D.assets.bg").items()}
+    seq = [names.get(x, x[:30]) for x in pg.evaluate("window.__bgseq")]
+    assert seq == ["you3-bochi", "you3-tantei"], seq          # 探偵事務所のあとに墓地へ戻らない
     assert "you-epilogue" in pg.evaluate("localStorage.getItem('mg:cleared') || ''")
     errs += pg.errs; pg.close()
     ctx = b.new_context(viewport={"width": 390, "height": 844})

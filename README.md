@@ -10,9 +10,10 @@
 | 冬の汐見 | [games/fuyu-shiomi](games/fuyu-shiomi/) | 『汐見ミステリー』第三作。1959年冬。品川の安宿で見つかった身元不明の男と、汐見行きの切符の半券 |
 | 最後のページ | [games/epilogue](games/epilogue/) | 『汐見ミステリー』隠しエピローグ。3作すべてをクリアすると開く |
 | 汐見港殺人事件 | [games/shiomi-port](games/shiomi-port/) | 番外編。港町の水産会社社長が密室の書斎で死んでいた。コマンド選択式の推理アドベンチャー |
-| 署名のない記事 | [games/you-shomei](games/you-shomei/) | 新シリーズ『陽の名で』第一作（公開前。作品選択では「準備中」と表示され、`?debug` をつけたときだけ遊べる）。温泉町の老舗旅館で起きた、20年前の火災と、現在の死 |
-| 転落の重心 | [games/you-tenraku](games/you-tenraku/) | 『陽の名で』第二作（公開前。作品選択では「準備中」と表示され、`?debug` をつけたときだけ遊べる）。廃止が決まったフェリー航路で起きた、船員の転落死 |
-| 最後の訂正 | （未着手） | 『陽の名で』第三作。シリーズの設計は [docs/you](docs/you/) |
+| 署名のない記事 | [games/you-shomei](games/you-shomei/) | 新シリーズ『陽の名で』第一作。温泉町の老舗旅館で起きた、20年前の火災と、現在の死 |
+| 転落の重心 | [games/you-tenraku](games/you-tenraku/) | 『陽の名で』第二作。廃止が決まったフェリー航路で起きた、船員の転落死 |
+| 最後の訂正 | [games/you-teisei](games/you-teisei/) | 『陽の名で』第三作。汐見への帰還。再び疑われる男と、書き終えられなかった赤字。シリーズの設計は [docs/you](docs/you/) |
+| 次のページ | [games/you-epilogue](games/you-epilogue/) | 『陽の名で』隠しエピローグ。3作すべてをクリアすると開く。読むだけの後日談 |
 
 それぞれのゲームは `index.html` 1枚で動きます（ブラウザで開くだけで遊べます）。
 攻略は各フォルダの `WALKTHROUGH.md` にあります（ネタバレ注意）。

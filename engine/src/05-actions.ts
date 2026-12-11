@@ -277,7 +277,9 @@ function playEvent(id) {
     if ('bgm' in E && !E.bgmKeep) snd.bgm(chapterBgm());
     if (E.bgmKeep) bgmHeld = true;
     pending = {}; openBefore = openLocs(); run(E.do);
-    renderScene(); after();
+    // 次に終わり・章・絵のあるイベントが来るなら、場所の絵に一度戻さない（戻すと、つぎへを待つあいだ前の場所の絵が見える）
+    const nx = pending.event && ch().events[pending.event];
+    renderScene(!!(pending.ending || pending.chapter || (nx && 'bg' in nx))); after();
   };
   next();
 }

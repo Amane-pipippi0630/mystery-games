@@ -74,7 +74,7 @@
       "era": "2028年晩秋",
       "lead": "温泉町の老舗旅館で起きた、20年前の火災と、現在の死。誤報の訂正に挑む。",
       "path": "games/you-shomei/index.html",
-      "status": "debug",
+      "status": "play",
       "trilogy": true
     },
     {
@@ -85,7 +85,7 @@
       "era": "2029年冬",
       "lead": "廃止が決まったフェリー航路。船員の転落死は、本当に「飲酒」だったのか。",
       "path": "games/you-tenraku/index.html",
-      "status": "debug",
+      "status": "play",
       "trilogy": true,
       "requires": "you-shomei"
     },
@@ -97,7 +97,7 @@
       "era": "2029年",
       "lead": "汐見への帰還。再び疑われる男と、書き終えられなかった赤字。",
       "path": "games/you-teisei/index.html",
-      "status": "soon",
+      "status": "play",
       "trilogy": true,
       "requires": "you-tenraku"
     }
@@ -117,7 +117,7 @@
       "title": "次のページ",
       "lead": "3作すべてを解いた人へ。",
       "path": "games/you-epilogue/index.html",
-      "status": "soon"
+      "status": "play"
     }
   ]
 }
