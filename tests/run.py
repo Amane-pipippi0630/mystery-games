@@ -2601,15 +2601,23 @@ def you_epilogue(b):
     assert "最後の訂正" in pg.inner_text("#title")          # まだ開いていない（足りない作品の名前が出る）
     errs += pg.errs; pg.close()
     pg = page(b, YEPI, cleared=["you-shomei", "you-tenraku", "you-teisei"])
-    pg.click("text=はじめから"); pg.click("#bGo")
+    pg.click("text=はじめから")
+    # 背景の移り変わりを記録する（探偵事務所の最後の頁で、一瞬墓地の絵に戻っていた不具合の確認）
+    pg.evaluate("""(() => { window.__bgseq = [];
+      new MutationObserver(() => { const i = document.querySelector('#bg img'); const k = i ? i.getAttribute('src').slice(0, 80) : '-';
+        if (window.__bgseq[window.__bgseq.length - 1] !== k) window.__bgseq.push(k); }).observe(document.getElementById('bg'), { childList: true }); })()""")
+    pg.click("#bGo")
     for _ in range(60):
-        if "プレイ時間" in pg.inner_text("body"): break
+        if "プレイ時間" in pg.inner_text("body"): pg.wait_for_timeout(600); break
         if overlay(pg): pg.locator("#card, #modal").first.click(); continue
         if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
-        pg.wait_for_timeout(80)
+        pg.wait_for_timeout(300)   # 暗転（0.25秒）が終わるまで待つ。待たないと背景の戻りが見えない
     log = pg.evaluate("window.__mg.state.log.map(e => e.t).join('\\n')")
     assert "二十一年、かかった" in log and "見ないふりは、もう、しないことにしたので" in log
     assert "陽の名で 完" in pg.inner_text("body")
+    names = {v[:80]: k for k, v in pg.evaluate("window.__mg.D.assets.bg").items()}
+    seq = [names.get(x, x[:30]) for x in pg.evaluate("window.__bgseq")]
+    assert seq == ["you3-bochi", "you3-tantei"], seq          # 探偵事務所のあとに墓地へ戻らない
     assert "you-epilogue" in pg.evaluate("localStorage.getItem('mg:cleared') || ''")
     errs += pg.errs; pg.close()
     ctx = b.new_context(viewport={"width": 390, "height": 844})
