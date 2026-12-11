@@ -21,6 +21,7 @@ EPI = (ROOT / "games/epilogue/index.html").as_uri()
 YOU1 = (ROOT / "games/you-shomei/index.html").as_uri()
 TEN = (ROOT / "games/you-tenraku/index.html").as_uri()
 TEI = (ROOT / "games/you-teisei/index.html").as_uri()
+YEPI = (ROOT / "games/you-epilogue/index.html").as_uri()
 results = []
 
 
@@ -31,7 +32,7 @@ def test(fn):
 
 def page(b, url, cleared=None):
     ctx = b.new_context(viewport={"width": 390, "height": 844})
-    if cleared is None and any(k in url for k in ("furiko", "fuyu-shiomi", "epilogue")):
+    if cleared is None and any(k in url for k in ("games/furiko/", "games/fuyu-shiomi/", "games/epilogue/")):
         cleared = ["kamomejima", "furiko", "fuyu-shiomi"]   # 前の作品をクリアした状態で遊ぶ
     if cleared:
         ctx.add_init_script(f"if (!localStorage.getItem('mg:cleared')) localStorage.setItem('mg:cleared', '{json.dumps(cleared)}')")
@@ -2590,6 +2591,37 @@ def item_doc_link(b):
     assert pg.locator("#nbook").get_attribute("data-tab") == "docs"
     assert pg.locator('#nbook [data-doc="satei"]').is_visible()
     errs += pg.errs; pg.close()
+    return errs
+
+@test
+def you_epilogue(b):
+    """陽の名で・隠しエピローグ：3作をクリアしていないと開かない。読むだけで、早苗の墓参り→梓の探偵事務所→クリア。作品選択には2つのシリーズのエピローグが並ぶ"""
+    errs = []
+    pg = page(b, YEPI, cleared=["you-shomei"])
+    assert "最後の訂正" in pg.inner_text("#title")          # まだ開いていない（足りない作品の名前が出る）
+    errs += pg.errs; pg.close()
+    pg = page(b, YEPI, cleared=["you-shomei", "you-tenraku", "you-teisei"])
+    pg.click("text=はじめから"); pg.click("#bGo")
+    for _ in range(60):
+        if "プレイ時間" in pg.inner_text("body"): break
+        if overlay(pg): pg.locator("#card, #modal").first.click(); continue
+        if pg.locator("#cmd button", has_text="つぎへ").count(): pg.locator("#cmd button", has_text="つぎへ").first.click()
+        pg.wait_for_timeout(80)
+    log = pg.evaluate("window.__mg.state.log.map(e => e.t).join('\\n')")
+    assert "二十一年、かかった" in log and "見ないふりは、もう、しないことにしたので" in log
+    assert "陽の名で 完" in pg.inner_text("body")
+    assert "you-epilogue" in pg.evaluate("localStorage.getItem('mg:cleared') || ''")
+    errs += pg.errs; pg.close()
+    ctx = b.new_context(viewport={"width": 390, "height": 844})
+    ctx.add_init_script("localStorage.setItem('mg:cleared', JSON.stringify(['kamomejima','furiko','fuyu-shiomi','you-shomei','you-tenraku','you-teisei']))")
+    hp = ctx.new_page()
+    hp.goto(HUB + "?s=you"); hp.wait_for_timeout(300)
+    if hp.locator("#openpop .ok").count(): hp.click("#openpop .ok")
+    assert "次のページ" in hp.inner_text("body") and "最後のページ" not in hp.inner_text("body")
+    hp.goto(HUB + "?s=shiomi"); hp.wait_for_timeout(300)
+    if hp.locator("#openpop .ok").count(): hp.click("#openpop .ok")
+    assert "最後のページ" in hp.inner_text("body") and "次のページ" not in hp.inner_text("body")
+    ctx.close()
     return errs
 
 if __name__ == "__main__":
