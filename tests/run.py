@@ -443,6 +443,9 @@ def hub_you(b):
     assert "locked" in pg.locator(".game[data-id=you-teisei]").get_attribute("class")
     # 3作とも公開（準備中の札は出ない）
     assert pg.locator(".game.soon").count() == 0
+    # 公開した作品には、作品選択の絵（hub.json の thumb）がある
+    for gid in ("you-shomei", "you-tenraku", "you-teisei"):
+        assert "background-image" in (pg.locator(f".game[data-id={gid}] .img").get_attribute("style") or ""), gid
     if pg.locator("#openpop .ok").count(): pg.click("#openpop .ok")   # 第二作が開いた知らせを閉じる
     pg.click(".game[data-id=you-shomei]"); pg.wait_for_url("**/you-shomei/index.html")
     return pg.errs
