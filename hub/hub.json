@@ -102,12 +102,22 @@
       "requires": "you-tenraku"
     }
   ],
-  "epilogue": {
-    "id": "epilogue",
-    "series": "shiomi",
-    "title": "最後のページ",
-    "lead": "3作すべてを解いた人へ。",
-    "path": "games/epilogue/index.html",
-    "status": "play"
-  }
+  "epilogue": [
+    {
+      "id": "epilogue",
+      "series": "shiomi",
+      "title": "最後のページ",
+      "lead": "3作すべてを解いた人へ。",
+      "path": "games/epilogue/index.html",
+      "status": "play"
+    },
+    {
+      "id": "you-epilogue",
+      "series": "you",
+      "title": "次のページ",
+      "lead": "3作すべてを解いた人へ。",
+      "path": "games/you-epilogue/index.html",
+      "status": "soon"
+    }
+  ]
 }

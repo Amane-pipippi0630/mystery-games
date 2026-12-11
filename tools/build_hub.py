@@ -25,7 +25,12 @@ def main():
         errs += [f"hub.json {'.'.join(str(x) for x in e.path) or '(全体)'}: 形が合いません（{e.message}）" for e in jsonschema.Draft7Validator(sch).iter_errors(h)]
     except ImportError:
         pass
-    ids = [g["id"] for g in h["games"]] + ([h["epilogue"]["id"]] if h.get("epilogue") else [])
+    epis = h.get("epilogue") or []
+    if isinstance(epis, dict):
+        epis = [epis]
+    ids = [g["id"] for g in h["games"]] + [e["id"] for e in epis]
+    if len({e.get("series") for e in epis}) != len(epis):
+        errs.append("hub.json：隠しエピローグは1シリーズに1つまでです")
     if len(set(ids)) != len(ids):
         errs.append("hub.json：作品の id が重なっています")
     for g in h["games"]:
@@ -34,14 +39,14 @@ def main():
     series_ids = [s["id"] for s in h.get("series", [])]
     if not series_ids:
         errs.append("hub.json に series がありません")
-    for g in h["games"] + ([h["epilogue"]] if h.get("epilogue") else []):
+    for g in h["games"] + epis:
         if g.get("series") not in series_ids:
             errs.append(f"{g['id']}: series '{g.get('series')}' が series 一覧にありません")
     thumbs = HUB / "thumbs"
     thumbs.mkdir(exist_ok=True)
     for f in thumbs.glob("*.webp"):
         f.unlink()
-    for g in h["games"] + [h["epilogue"]]:
+    for g in h["games"] + epis:
         if not re.match(r"^[a-z0-9-]+$", g["id"]):
             errs.append(f"{g['id']}: id は英小文字・数字・ハイフン")
         if g.get("status") in ("play", "debug") and not (ROOT / g["path"]).exists():

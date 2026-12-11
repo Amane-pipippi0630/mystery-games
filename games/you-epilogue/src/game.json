@@ -1,0 +1,100 @@
+{
+  "nbLabel": "メモ",
+  "id": "you-epilogue",
+  "title": "次のページ",
+  "hub": "../../index.html?s=you",
+  "start": "ch1",
+  "chapters": [
+    "ch1"
+  ],
+  "nbTitle": "メモ",
+  "titleScreen": {
+    "eyebrow": "陽の名で　隠しエピローグ",
+    "title": "次の<br>ページ",
+    "lead": "訂正が載ったあとの、二つの場面。"
+  },
+  "prologue": {
+    "eyebrow": "EPILOGUE",
+    "title": "あらすじ",
+    "paragraphs": [
+      "2029年の春、嶺北新聞は、篠原克己の署名がある三つの記事の誤りを、一面で検証し、おわびした。",
+      "連載「訂正」を書いたフリー記者の<b>三島陽</b>は、記者を辞め、書き終えられなかった四枚目の切り抜きを、克己の娘・<b>篠原梓</b>に託した。",
+      "これは、そのあとの話。読むだけの、短い後日談です。"
+    ],
+    "cast": [
+      [
+        "戸田 早苗",
+        "戸田圭介の母"
+      ],
+      [
+        "篠原 梓",
+        "篠原克己の娘。嶺北新聞の資料室にいた"
+      ]
+    ],
+    "button": "読む"
+  },
+  "resumeText": "続きから読もう。",
+  "assistant": null,
+  "talkDefault": "{name}は、黙ってうなずいた。",
+  "items": {},
+  "itemInfo": {},
+  "people": {
+    "sanae": {
+      "name": "戸田早苗",
+      "short": "早苗"
+    },
+    "azusa": {
+      "name": "篠原梓",
+      "short": "梓"
+    }
+  },
+  "topics": {
+    "ima": "いまのこと"
+  },
+  "docs": {},
+  "requires": [
+    {
+      "id": "you-shomei",
+      "title": "署名のない記事"
+    },
+    {
+      "id": "you-tenraku",
+      "title": "転落の重心"
+    },
+    {
+      "id": "you-teisei",
+      "title": "最後の訂正"
+    }
+  ],
+  "audio": {
+    "base": "../../audio/",
+    "credit": "音楽：OpenTracks（旧DOVA-SYNDROME）。音源の抜き出し・転用・再配布は禁止です。",
+    "title": "you_title",
+    "bgm": "you_ending",
+    "ending": "you_ending",
+    "step": "wood",
+    "amb": {
+      "bochi": "amb_temple"
+    }
+  },
+  "endings": {
+    "end": {
+      "bg": "you3-tantei",
+      "place": "探偵事務所",
+      "small": "次のページ",
+      "pages": [
+        "白い紙ばさみの表紙には、まだ、何も書いていない。\n\n題は、分かってから書く。",
+        "誰の名前が、どこで、間違えられたのか。それを確かめるのは、これからの仕事になる。"
+      ],
+      "finalPlace": "陽の名で",
+      "finalSmall": "完",
+      "clear": true,
+      "ranks": [
+        {
+          "label": "最後まで見届けた人"
+        }
+      ],
+      "result": "～ 陽の名で 完 ～\n\nプレイ時間：{time}\n\n誤報の訂正をめぐる三島陽の物語は、ここで終わります。\n\n最後まで遊んでくれて、ありがとう！"
+    }
+  }
+}

@@ -169,7 +169,8 @@ interface HubData {
   order?: string;
   series: HubSeries[];
   games: HubGame[];
-  epilogue?: HubGame;
+  /** 隠しエピローグ。シリーズごとに1つ（1つだけなら配列にしなくてよい） */
+  epilogue?: HubGame | HubGame[];
   [k: string]: any;
 }
 

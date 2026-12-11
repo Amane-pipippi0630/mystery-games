@@ -79,11 +79,13 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 let toastT;
 const toast = t => { const e = document.getElementById('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2200); };
 
-const allGames = H.games.concat(H.epilogue ? [H.epilogue] : []);
+// 隠しエピローグはシリーズごとに1つ（hub.json の epilogue は1つでも配列でもよい）
+const EPIS = Array.isArray(H.epilogue) ? H.epilogue : (H.epilogue ? [H.epilogue] : []);
+const allGames = H.games.concat(EPIS);
 const TOP_TITLE = H.series.map(x => x.name).join('・');
 const gamesOf = sid => H.games.filter(g => g.series === sid);
 const trilogyOf = sid => gamesOf(sid).filter(g => g.trilogy);
-const epiOf = sid => (H.epilogue && H.epilogue.series === sid) ? H.epilogue : null;
+const epiOf = sid => EPIS.find(e => e.series === sid) || null;
 const hasAuto = id => { const a = get('mg:' + id + ':auto'); return !!(a && a.state); };
 // プレイ記録（セーブかクリア）がどちらかのシリーズに1つでもあるか
 const hasAnyRecord = () => cleared.length > 0 || allGames.some(g => hasAuto(g.id));
