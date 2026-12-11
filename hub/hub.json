@@ -68,6 +68,7 @@
     },
     {
       "id": "you-shomei",
+      "thumb": "games/you-shomei/src/bg/you-street.jpg",
       "series": "you",
       "tag": "第一作",
       "title": "署名のない記事",
@@ -79,6 +80,7 @@
     },
     {
       "id": "you-tenraku",
+      "thumb": "games/you-tenraku/src/bg/you-minato.jpg",
       "series": "you",
       "tag": "第二作",
       "title": "転落の重心",
@@ -91,6 +93,7 @@
     },
     {
       "id": "you-teisei",
+      "thumb": "games/you-teisei/src/bg/you3-shiomi-street.jpg",
       "series": "you",
       "tag": "第三作",
       "title": "最後の訂正",
@@ -113,6 +116,7 @@
     },
     {
       "id": "you-epilogue",
+      "thumb": "games/you-epilogue/src/bg/you3-bochi.jpg",
       "series": "you",
       "title": "次のページ",
       "lead": "3作すべてを解いた人へ。",
