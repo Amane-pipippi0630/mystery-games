@@ -49,7 +49,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 -->
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>最後のページ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -58,7 +58,16 @@ SOFTWARE.
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;height:100%;-webkit-tap-highlight-color:transparent}
 /* ダブルタップでの拡大を止める（タップの反応の遅れも消える）。ボタン類にも明示する */
-html,body,button,a,input,select,textarea,label{touch-action:manipulation}
+/* ダブルタップ拡大を止める。touch-action はスクロールする箱の中では親から効かないので、すべての要素に付ける */
+*,*::before,*::after{touch-action:manipulation}
+/* 横画面（スマホ・タブレットを横にしたとき）は遊べない。縦にするよう案内だけ出す。PC（マウス）は対象外 */
+#rotate{display:none}
+@media (orientation:landscape) and (pointer:coarse) and (hover:none){
+  #rotate{display:flex;position:fixed;inset:0;z-index:2147483647;background:#0b0f1a;color:#e8e6e1;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font-family:'Noto Sans JP',sans-serif}
+  #rotate .ico{font-size:40px;line-height:1}
+  #rotate p{font-size:15px;line-height:1.8;color:#e8e6e1}
+  body>*:not(#rotate){visibility:hidden}
+}
 /* iOS は16px未満の入力欄にフォーカスすると自動で拡大し、戻しても直らない。入力欄・選択は16px以上にする */
 body{display:flex;justify-content:center}
 button{font-family:inherit;color:inherit}
@@ -391,6 +400,7 @@ body.look-darkgold #locname .nm::before{content:'';display:inline-block;width:.3
 </style>
 </head>
 <body>
+<div id="rotate" role="alert"><div class="ico" aria-hidden="true">📱</div><p>画面を縦にしてください。<br>横画面では遊べません。</p></div>
 <div id="backdrop"></div>
 <div id="loading" class="screen"><div class="eyebrow">LOADING</div><div class="bar"><i id="loadbar"></i></div><p id="loadtxt">読み込み中…</p></div>
 <div id="title" class="screen hide"></div>
@@ -2606,7 +2616,7 @@ function showRecap() {
     document.body.appendChild(m);
 }
 // ---------- 拡大を止める ----------
-// ダブルタップは engine.css の touch-action で止める。iOS の Safari は viewport の user-scalable=no を無視するので、ピンチ拡大は gesturestart で止める
+// ダブルタップは engine.css の touch-action（すべての要素）と viewport の maximum-scale=1 で止める。iOS の Safari は user-scalable=no を無視するので、ピンチ拡大は gesturestart で止める
 addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
 // ---------- プレイ時間 ----------
 // 画面が見えていて、最後の操作から2分以内のあいだだけ数える（放置した時間は入れない）

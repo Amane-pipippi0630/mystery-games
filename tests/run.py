@@ -2561,6 +2561,32 @@ def item_info(b):
 
 
 @test
+def portrait_only(b):
+    """全作品と作品選択：スマホ・タブレットの横画面では遊べず「縦にしてください」を出す（PC は対象外）。ダブルタップ拡大を止める（すべての要素が touch-action: manipulation、viewport は maximum-scale=1）"""
+    errs = []
+    urls = [("hub", HUB)] + [(g, (ROOT / f"games/{g}/index.html").as_uri()) for g in sorted(p.name for p in (ROOT / "games").iterdir() if (p / "src/game.json").exists())]
+    cl = json.dumps(["shiomi-port", "kamomejima", "furiko", "fuyu-shiomi", "you-shomei", "you-tenraku", "you-teisei"])
+    def vis(pg):
+        return pg.evaluate("(() => { const r = document.getElementById('rotate'); if (!r) return 'なし'; const c = getComputedStyle(r); return c.display !== 'none' && document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('#rotate') ? 'on' : 'off'; })()")
+    for name, url in urls:
+        for label, opt, want in (("スマホ縦", dict(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True), "off"),
+                                 ("スマホ横", dict(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True), "on"),
+                                 ("タブレット横", dict(viewport={"width": 1180, "height": 820}, is_mobile=True, has_touch=True), "on"),
+                                 ("PC", dict(viewport={"width": 1280, "height": 800}), "off")):
+            ctx = b.new_context(**opt); ctx.add_init_script(f"localStorage.setItem('mg:cleared', '{cl}')")
+            pg = ctx.new_page(); pg.route("**/fonts.*/**", lambda r: r.abort()); pg.goto(url); pg.wait_for_timeout(300)
+            v = vis(pg)
+            if v != want: errs.append(f"{name} {label}：縦にしてくださいの表示が {v}（{want} のはず）")
+            if label == "スマホ縦":
+                vp = pg.evaluate("document.querySelector('meta[name=viewport]').content")
+                if "maximum-scale=1" not in vp or "user-scalable=no" not in vp: errs.append(f"{name}：viewport {vp}")
+                bad = pg.evaluate("[...document.querySelectorAll('body *')].filter(e => getComputedStyle(e).touchAction !== 'manipulation').map(e => e.id || e.className || e.tagName).slice(0, 5)")
+                if bad: errs.append(f"{name}：touch-action が manipulation でない要素 {bad}")
+            ctx.close()
+    return errs
+
+
+@test
 def title_bg(b):
     """タイトル画面に titleScreen.bg の絵を敷く（暗いグラデーション＋彩度を落とす）。絵がなければ無地。鍵の表示にも敷く。ボタンは押せる"""
     errs = []

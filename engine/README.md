@@ -66,6 +66,12 @@ python3 tools/build.py tests/fixtures/mini && python3 tests/run.py
 
 起動時の読み込み画面で、背景をすべてと、ゲームで使う文字のフォント（Google Fonts）を先に読み込む。そのため、遊んでいる間は通信しない。`--inline` を付けると背景もHTMLに埋め込み、1ファイルにできる。
 
+## 画面の向きと拡大（全作品・作品選択で共通）
+
+- スマホ・タブレットの横画面では遊べない。`#rotate`（「画面を縦にしてください」）が全面に出て、ほかは隠れる。条件は `orientation: landscape` かつ `pointer: coarse` かつ `hover: none`（マウスの PC は対象外）
+- ダブルタップ拡大は止める。すべての要素に `touch-action: manipulation`（スクロールする箱の中は親の指定が効かないため）、viewport は `maximum-scale=1, user-scalable=no`。iOS の Safari はピンチを viewport で止められないので `gesturestart` で止める
+- テストは `tests/run.py portrait_only`
+
 ## 背景画像のルール
 
 | 項目 | ルール |

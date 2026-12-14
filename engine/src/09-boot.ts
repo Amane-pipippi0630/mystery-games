@@ -1,5 +1,5 @@
 // ---------- 拡大を止める ----------
-// ダブルタップは engine.css の touch-action で止める。iOS の Safari は viewport の user-scalable=no を無視するので、ピンチ拡大は gesturestart で止める
+// ダブルタップは engine.css の touch-action（すべての要素）と viewport の maximum-scale=1 で止める。iOS の Safari は user-scalable=no を無視するので、ピンチ拡大は gesturestart で止める
 addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
 
 // ---------- プレイ時間 ----------

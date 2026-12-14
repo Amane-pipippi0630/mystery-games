@@ -2,7 +2,16 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;height:100%;-webkit-tap-highlight-color:transparent}
 /* ダブルタップでの拡大を止める（タップの反応の遅れも消える）。ボタン類にも明示する */
-html,body,button,a,input,select,textarea,label{touch-action:manipulation}
+/* ダブルタップ拡大を止める。touch-action はスクロールする箱の中では親から効かないので、すべての要素に付ける */
+*,*::before,*::after{touch-action:manipulation}
+/* 横画面（スマホ・タブレットを横にしたとき）は遊べない。縦にするよう案内だけ出す。PC（マウス）は対象外 */
+#rotate{display:none}
+@media (orientation:landscape) and (pointer:coarse) and (hover:none){
+  #rotate{display:flex;position:fixed;inset:0;z-index:2147483647;background:#0b0f1a;color:#e8e6e1;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font-family:'Noto Sans JP',sans-serif}
+  #rotate .ico{font-size:40px;line-height:1}
+  #rotate p{font-size:15px;line-height:1.8;color:#e8e6e1}
+  body>*:not(#rotate){visibility:hidden}
+}
 /* iOS は16px未満の入力欄にフォーカスすると自動で拡大し、戻しても直らない。入力欄・選択は16px以上にする */
 body{display:flex;justify-content:center}
 button{font-family:inherit;color:inherit}

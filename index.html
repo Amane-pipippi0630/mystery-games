@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>汐見ミステリー・陽の名で</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@700;800&display=swap" rel="stylesheet">
@@ -10,7 +10,14 @@
 :root{--bg:#0e1117;--panel:#171b24;--panel2:#1f2430;--line:#2b3140;--text:#e8e6e1;--sub:#9aa1ae;--accent:#d9a441;--accent2:#c2553f;--blue:#7fa7d6}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;min-height:100%}
-html,body,button,a{touch-action:manipulation}
+*,*::before,*::after{touch-action:manipulation}   /* ダブルタップ拡大を止める（作品と同じ） */
+#rotate{display:none}
+@media (orientation:landscape) and (pointer:coarse) and (hover:none){
+  #rotate{display:flex;position:fixed;inset:0;z-index:2147483647;background:#0b0f1a;color:#e8e6e1;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+  #rotate .ico{font-size:40px;line-height:1}
+  #rotate p{font-size:15px;line-height:1.8}
+  body>*:not(#rotate){visibility:hidden}
+}
 body{background:radial-gradient(ellipse at 50% 0%,#24304a 0%,var(--bg) 60%) no-repeat;display:flex;justify-content:center}
 #wrap{width:100%;max-width:560px;padding:34px 16px 40px}
 .eyebrow{color:var(--accent);font-size:12px;letter-spacing:.35em;text-align:center}
@@ -66,11 +73,14 @@ footer{color:#5c6370;font-size:11px;text-align:center;margin-top:24px}
 </style>
 </head>
 <body>
+<div id="rotate" role="alert"><div class="ico" aria-hidden="true">📱</div><p>画面を縦にしてください。<br>横画面では遊べません。</p></div>
 <div id="toast"></div>
 <div id="wrap"></div>
 <script type="application/json" id="hub-data">{"eyebrow": "MYSTERY ADVENTURE SERIES", "lead": "ブラウザで遊べる推理アドベンチャー。シリーズを選んでください。", "order": "", "series": [{"id": "shiomi", "name": "汐見ミステリー", "lead": "港町・汐見と、1冊の古い手帳をめぐる推理アドベンチャー。", "note": "第一作から順に遊びます。前の作品をクリアすると、次の作品が開きます。番外編はいつでも遊べます。"}, {"id": "you", "name": "陽の名で", "lead": "フリー記者の三島陽が、誤報の訂正をめぐって奔走する新シリーズ。", "note": "第一作から順に遊びます。前の作品をクリアすると、次の作品が開きます。『汐見ミステリー』を遊んでいると、登場人物や出来事がより分かります。"}], "games": [{"id": "kamomejima", "series": "shiomi", "tag": "第一作", "title": "鴎島館の論理", "era": "2026年夏", "lead": "嵐で孤立した島の洋館。閂のかかった書庫で、弁護士が死んでいた。", "thumb": "games/kamomejima/src/bg/island.jpg", "path": "games/kamomejima/index.html", "status": "play", "trilogy": true, "thumbUrl": "hub/thumbs/kamomejima.webp"}, {"id": "furiko", "series": "shiomi", "tag": "第二作", "title": "振り子の止まる夜", "era": "2027年冬", "lead": "下町の川沿いに停められた車の中で、男が冷たくなっていた。", "thumb": "games/furiko/src/bg/shop.jpg", "path": "games/furiko/index.html", "status": "play", "trilogy": true, "requires": "kamomejima", "thumbUrl": "hub/thumbs/furiko.webp"}, {"id": "fuyu-shiomi", "series": "shiomi", "tag": "第三作", "title": "冬の汐見", "era": "1959年冬", "lead": "品川の安宿で見つかった身元不明の男。手がかりは、汐見行きの切符の半券。", "thumb": "games/fuyu-shiomi/src/bg/beach.jpg", "path": "games/fuyu-shiomi/index.html", "status": "play", "trilogy": true, "requires": "furiko", "thumbUrl": "hub/thumbs/fuyu-shiomi.webp"}, {"id": "shiomi-port", "series": "shiomi", "tag": "番外編", "title": "汐見港殺人事件", "era": "2025年秋", "lead": "鍵のかかった書斎で、水産会社の社長が死んでいた。30分ほどで遊べる短編。", "thumb": "games/shiomi-port/src/bg/study.jpg", "path": "games/shiomi-port/index.html", "status": "play", "thumbUrl": "hub/thumbs/shiomi-port.webp"}, {"id": "you-shomei", "thumb": "games/you-shomei/src/bg/you-street.jpg", "series": "you", "tag": "第一作", "title": "署名のない記事", "era": "2028年晩秋", "lead": "温泉町の老舗旅館で起きた、20年前の火災と、現在の死。誤報の訂正に挑む。", "path": "games/you-shomei/index.html", "status": "play", "trilogy": true, "thumbUrl": "hub/thumbs/you-shomei.webp"}, {"id": "you-tenraku", "thumb": "games/you-tenraku/src/bg/you-minato.jpg", "series": "you", "tag": "第二作", "title": "転落の重心", "era": "2029年冬", "lead": "廃止が決まったフェリー航路。船員の転落死は、本当に「飲酒」だったのか。", "path": "games/you-tenraku/index.html", "status": "play", "trilogy": true, "requires": "you-shomei", "thumbUrl": "hub/thumbs/you-tenraku.webp"}, {"id": "you-teisei", "thumb": "games/you-teisei/src/bg/you3-shiomi-street.jpg", "series": "you", "tag": "第三作", "title": "最後の訂正", "era": "2029年", "lead": "汐見への帰還。再び疑われる男と、書き終えられなかった赤字。", "path": "games/you-teisei/index.html", "status": "play", "trilogy": true, "requires": "you-tenraku", "thumbUrl": "hub/thumbs/you-teisei.webp"}], "epilogue": [{"id": "epilogue", "thumb": "games/epilogue/src/bg/room-notebook.jpg", "series": "shiomi", "title": "最後のページ", "lead": "3作すべてを解いた人へ。", "path": "games/epilogue/index.html", "status": "play", "thumbUrl": "hub/thumbs/epilogue.webp"}, {"id": "you-epilogue", "thumb": "games/you-epilogue/src/bg/you3-bochi.jpg", "series": "you", "title": "次のページ", "lead": "3作すべてを解いた人へ。", "path": "games/you-epilogue/index.html", "status": "play", "thumbUrl": "hub/thumbs/you-epilogue.webp"}]}</script>
 <script>
 'use strict';
+// ピンチ拡大を止める（iOS の Safari は viewport の user-scalable=no を無視する。作品と同じ）
+addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
 (() => {
 const H = JSON.parse(document.getElementById('hub-data').textContent);
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
