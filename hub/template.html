@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{TITLE}}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@700;800&display=swap" rel="stylesheet">
@@ -10,7 +10,7 @@
 :root{--bg:#0e1117;--panel:#171b24;--panel2:#1f2430;--line:#2b3140;--text:#e8e6e1;--sub:#9aa1ae;--accent:#d9a441;--accent2:#c2553f;--blue:#7fa7d6}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;min-height:100%}
-*,*::before,*::after{touch-action:manipulation}   /* ダブルタップ拡大を止める（作品と同じ） */
+*,*::before,*::after{touch-action:manipulation}   /* ダブルタップ拡大だけ止める。ピンチ拡大はできる（作品と同じ） */
 #rotate{display:none}
 @media (orientation:landscape) and (pointer:coarse) and (hover:none){
   #rotate{display:flex;position:fixed;inset:0;z-index:2147483647;background:#0b0f1a;color:#e8e6e1;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
@@ -79,8 +79,6 @@ footer{color:#5c6370;font-size:11px;text-align:center;margin-top:24px}
 <script type="application/json" id="hub-data">{{DATA}}</script>
 <script>
 'use strict';
-// ピンチ拡大を止める（iOS の Safari は viewport の user-scalable=no を無視する。作品と同じ）
-addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
 (() => {
 const H = JSON.parse(document.getElementById('hub-data').textContent);
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };

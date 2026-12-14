@@ -69,7 +69,7 @@ python3 tools/build.py tests/fixtures/mini && python3 tests/run.py
 ## 画面の向きと拡大（全作品・作品選択で共通）
 
 - スマホ・タブレットの横画面では遊べない。`#rotate`（「画面を縦にしてください」）が全面に出て、ほかは隠れる。条件は `orientation: landscape` かつ `pointer: coarse` かつ `hover: none`（マウスの PC は対象外）
-- ダブルタップ拡大は止める。すべての要素に `touch-action: manipulation`（スクロールする箱の中は親の指定が効かないため）、viewport は `maximum-scale=1, user-scalable=no`。iOS の Safari はピンチを viewport で止められないので `gesturestart` で止める
+- ダブルタップ拡大は止める。すべての要素に `touch-action: manipulation`（スクロールする箱の中は親の指定が効かないため）。ピンチ拡大は、字や絵を大きくして見たい人のために止めない（viewport に maximum-scale・user-scalable は書かない、gesturestart も止めない）
 - テストは `tests/run.py portrait_only`
 
 ## 背景画像のルール

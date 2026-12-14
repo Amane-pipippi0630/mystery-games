@@ -1,6 +1,5 @@
-// ---------- 拡大を止める ----------
-// ダブルタップは engine.css の touch-action（すべての要素）と viewport の maximum-scale=1 で止める。iOS の Safari は user-scalable=no を無視するので、ピンチ拡大は gesturestart で止める
-addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+// ---------- 拡大 ----------
+// ダブルタップ拡大は engine.css の touch-action: manipulation（すべての要素）で止める。ピンチ拡大は、字や絵を大きくして見たい人のために止めない
 
 // ---------- プレイ時間 ----------
 // 画面が見えていて、最後の操作から2分以内のあいだだけ数える（放置した時間は入れない）

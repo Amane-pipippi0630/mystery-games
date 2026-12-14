@@ -1159,12 +1159,12 @@ def teisei_ch2(b):
 
 @test
 def no_double_tap_zoom(b):
-    """ダブルタップで拡大しない：ゲームと作品選択の body・ボタンに touch-action: manipulation。ゲームはピンチ（gesturestart）も止める"""
+    """ダブルタップで拡大しない：ゲームと作品選択の body・ボタンに touch-action: manipulation。ピンチ拡大（gesturestart）は止めない"""
     pg = page(b, TEI)
     ta = pg.evaluate("[getComputedStyle(document.body).touchAction, getComputedStyle(document.querySelector('button')).touchAction]")
     assert ta == ["manipulation", "manipulation"], ta
     stopped = pg.evaluate("(() => { const e = new Event('gesturestart', {cancelable: true}); dispatchEvent(e); return e.defaultPrevented; })()")
-    assert stopped
+    assert not stopped   # 字や絵を大きくして見たい人のために、ピンチは止めない
     # 入力欄・選択は16px以上（iOSのフォーカス時の自動拡大を防ぐ）。手帳の検索欄と絞り込みで確かめる
     pg2 = page(b, TEI + "?debug", cleared=["you-shomei", "you-tenraku"])
     small = pg2.evaluate("[...document.querySelectorAll('input, select, textarea')].filter(e => !['checkbox','range','radio'].includes(e.type) && parseFloat(getComputedStyle(e).fontSize) < 16).map(e => e.outerHTML.slice(0, 60))")
@@ -2562,7 +2562,7 @@ def item_info(b):
 
 @test
 def portrait_only(b):
-    """全作品と作品選択：スマホ・タブレットの横画面では遊べず「縦にしてください」を出す（PC は対象外）。ダブルタップ拡大を止める（すべての要素が touch-action: manipulation、viewport は maximum-scale=1）"""
+    """全作品と作品選択：スマホ・タブレットの横画面では遊べず「縦にしてください」を出す（PC は対象外）。ダブルタップ拡大は止め（すべての要素が touch-action: manipulation）、ピンチ拡大は止めない"""
     errs = []
     urls = [("hub", HUB)] + [(g, (ROOT / f"games/{g}/index.html").as_uri()) for g in sorted(p.name for p in (ROOT / "games").iterdir() if (p / "src/game.json").exists())]
     cl = json.dumps(["shiomi-port", "kamomejima", "furiko", "fuyu-shiomi", "you-shomei", "you-tenraku", "you-teisei"])
@@ -2579,7 +2579,8 @@ def portrait_only(b):
             if v != want: errs.append(f"{name} {label}：縦にしてくださいの表示が {v}（{want} のはず）")
             if label == "スマホ縦":
                 vp = pg.evaluate("document.querySelector('meta[name=viewport]').content")
-                if "maximum-scale=1" not in vp or "user-scalable=no" not in vp: errs.append(f"{name}：viewport {vp}")
+                if "maximum-scale" in vp or "user-scalable" in vp: errs.append(f"{name}：viewport でピンチ拡大を止めている {vp}")
+                if pg.evaluate("(() => { const e = new Event('gesturestart', { cancelable: true }); dispatchEvent(e); return e.defaultPrevented; })()"): errs.append(f"{name}：gesturestart でピンチ拡大を止めている")
                 bad = pg.evaluate("[...document.querySelectorAll('body *')].filter(e => getComputedStyle(e).touchAction !== 'manipulation').map(e => e.id || e.className || e.tagName).slice(0, 5)")
                 if bad: errs.append(f"{name}：touch-action が manipulation でない要素 {bad}")
             ctx.close()

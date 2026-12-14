@@ -2,7 +2,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;height:100%;-webkit-tap-highlight-color:transparent}
 /* ダブルタップでの拡大を止める（タップの反応の遅れも消える）。ボタン類にも明示する */
-/* ダブルタップ拡大を止める。touch-action はスクロールする箱の中では親から効かないので、すべての要素に付ける */
+/* ダブルタップ拡大を止める（ピンチ拡大はできる）。touch-action はスクロールする箱の中では親から効かないので、すべての要素に付ける */
 *,*::before,*::after{touch-action:manipulation}
 /* 横画面（スマホ・タブレットを横にしたとき）は遊べない。縦にするよう案内だけ出す。PC（マウス）は対象外 */
 #rotate{display:none}
