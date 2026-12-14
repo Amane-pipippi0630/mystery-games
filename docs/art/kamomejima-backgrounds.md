@@ -20,7 +20,11 @@
 
 ---
 
-## 取り込み状況（2026-11-23）
+## 取り込み状況（2026-12-11）
+
+14枚すべて本番。8枚（library-safe・butler・corridor・drying・cliff・island・exterior・terrace）は Gemini（1344×756）、5枚（hall・dining・salon・guestroom・library）は Muse（2048×1152）。library は library-safe の絵を編集して金庫を本に替えたもので、構図が同じ。salon のチェス盤は「途中の局面」の雰囲気までで、正確な局面ではない。経緯は Issue #14。
+
+## 取り込み状況（2026-11-23・旧）
 
 `games/kamomejima/src/bg/` に14枚すべて取り込み済み。ただし `pier` 以外は**仮**。
 
