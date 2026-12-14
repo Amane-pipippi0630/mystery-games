@@ -47,6 +47,15 @@ header{display:flex;align-items:center;justify-content:space-between}
 .eyebrow{color:var(--accent);font-size:12px;letter-spacing:.35em}
 #title h1{font-family:'Shippori Mincho',serif;font-weight:800;font-size:44px;line-height:1.25;letter-spacing:.08em;text-shadow:0 4px 30px var(--shade,#000)}
 #title p{color:var(--sub);font-size:14px;line-height:1.9}
+/* タイトル画面の背景（titleScreen.bg）。::before に絵と暗いグラデーションを重ねる。backdrop-filter は使わない（切り替えが重くなる） */
+#title.has-bg{background:var(--bg)}
+#title.has-bg::before{content:'';position:fixed;inset:-6px;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,var(--tdim1,.41)) 0%,rgba(0,0,0,var(--tdim2,.8)) 100%),var(--tbg) center/cover no-repeat;
+  filter:saturate(.82) blur(1px)}
+#title.has-bg h1{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6)}
+#title.has-bg p,#title.has-bg .eyebrow,#title.has-bg .credit,#title.has-bg .dbg-jump .lb,#title.has-bg .dbg-jump .st{text-shadow:0 1px 6px rgba(0,0,0,.9)}
+#title.has-bg p:not(.lock),#title.has-bg .credit{color:color-mix(in srgb,var(--sub) 70%,#fff)}
+#title.has-bg .dbg-jump{background:rgba(0,0,0,.45)}
 .big{width:240px;padding:14px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);font-size:15px;font-weight:500;cursor:pointer}
 .big.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
 #prologue{justify-content:flex-start}

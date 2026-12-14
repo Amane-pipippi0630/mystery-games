@@ -103,6 +103,39 @@
         "title": {
           "type": "string"
         },
+        "titleScreen": {
+          "additionalProperties": false,
+          "description": "タイトル画面（はじめから／つづきから が出る画面）",
+          "properties": {
+            "bg": {
+              "description": "敷く背景（src/bg の名前）。絵の上に暗いグラデーションを重ね、彩度を落として敷く。なければ無地",
+              "type": "string"
+            },
+            "bgDim": {
+              "description": "背景の暗さ [上, 下]（0〜1。重ねる黒の濃さ）。省略時は [0.41, 0.80]",
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "eyebrow": {
+              "type": "string"
+            },
+            "lead": {
+              "type": "string"
+            },
+            "title": {
+              "description": "題（<br> 可）",
+              "type": "string"
+            }
+          },
+          "required": [
+            "title"
+          ],
+          "type": "object"
+        },
         "topics": {
           "additionalProperties": {
             "type": "string"

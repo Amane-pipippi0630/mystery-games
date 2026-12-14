@@ -358,6 +358,13 @@ def check(g):
     if nodesc:
         c.warn("itemInfo", "説明のないもちもの：" + "、".join(nodesc))
     bgs = g["assets"]["bg"]
+    ts = g.get("titleScreen") or {}
+    if ts.get("bg") and ts["bg"] not in bgs:
+        c.err("titleScreen.bg", f"背景 {ts['bg']} が src/bg にありません")
+    if "bgDim" in ts:
+        d = ts["bgDim"]
+        if not (isinstance(d, list) and len(d) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) and 0 <= x <= 1 for x in d)):
+            c.err("titleScreen.bgDim", "0〜1 の数を2つ並べてください（[上, 下]）")
     for eid, e in g.get("endings", {}).items():
         for k in ("bg", "finalBg"):
             if e.get(k) and e[k] not in bgs:

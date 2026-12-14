@@ -11,7 +11,9 @@
   "titleScreen": {
     "eyebrow": "陽の名で　隠しエピローグ",
     "title": "次の<br>ページ",
-    "lead": "訂正が載ったあとの、二つの場面。"
+    "lead": "訂正が載ったあとの、二つの場面。",
+    "bg": "you3-bochi",
+    "bgDim": [0.57, 0.84]
   },
   "prologue": {
     "eyebrow": "EPILOGUE",

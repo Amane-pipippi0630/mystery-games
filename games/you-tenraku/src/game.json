@@ -19,7 +19,9 @@
   "titleScreen": {
     "eyebrow": "陽の名で　第二作",
     "title": "転落の<br>重心",
-    "lead": "廃止の決まった航路の、<br>最後の夜の船で。"
+    "lead": "廃止の決まった航路の、<br>最後の夜の船で。",
+    "bg": "you-deck-night",
+    "bgDim": [0.29, 0.73]
   },
   "prologue": {
     "eyebrow": "PROLOGUE",

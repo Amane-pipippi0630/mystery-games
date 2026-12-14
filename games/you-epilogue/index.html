@@ -103,6 +103,15 @@ header{display:flex;align-items:center;justify-content:space-between}
 .eyebrow{color:var(--accent);font-size:12px;letter-spacing:.35em}
 #title h1{font-family:'Shippori Mincho',serif;font-weight:800;font-size:44px;line-height:1.25;letter-spacing:.08em;text-shadow:0 4px 30px var(--shade,#000)}
 #title p{color:var(--sub);font-size:14px;line-height:1.9}
+/* タイトル画面の背景（titleScreen.bg）。::before に絵と暗いグラデーションを重ねる。backdrop-filter は使わない（切り替えが重くなる） */
+#title.has-bg{background:var(--bg)}
+#title.has-bg::before{content:'';position:fixed;inset:-6px;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,var(--tdim1,.41)) 0%,rgba(0,0,0,var(--tdim2,.8)) 100%),var(--tbg) center/cover no-repeat;
+  filter:saturate(.82) blur(1px)}
+#title.has-bg h1{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6)}
+#title.has-bg p,#title.has-bg .eyebrow,#title.has-bg .credit,#title.has-bg .dbg-jump .lb,#title.has-bg .dbg-jump .st{text-shadow:0 1px 6px rgba(0,0,0,.9)}
+#title.has-bg p:not(.lock),#title.has-bg .credit{color:color-mix(in srgb,var(--sub) 70%,#fff)}
+#title.has-bg .dbg-jump{background:rgba(0,0,0,.45)}
 .big{width:240px;padding:14px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);font-size:15px;font-weight:500;cursor:pointer}
 .big.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
 #prologue{justify-content:flex-start}
@@ -393,7 +402,7 @@ body.look-darkgold #locname .nm::before{content:'';display:inline-block;width:.3
   <div id="msgbox"><div id="who"></div><div id="msg"></div></div>
   <div id="cmd"></div>
 </div>
-<script type="application/json" id="game-data">{"nbLabel":"メモ","id":"you-epilogue","title":"次のページ","hub":"../../index.html?s=you","start":"ch1","chapters":{"ch1":{"id":"ch1","label":"後日談","title":"次のページ","assistant":null,"start":{"loc":"bochi","text":"2029年、秋。湯ノ原。","do":["event:bochi"]},"locations":{"bochi":{"name":"湯ノ原・山の墓地","bg":"you3-bochi","people":[],"objs":{}}},"look":{},"talk":{},"events":{"bochi":{"place":"湯ノ原・山の墓地","bg":"you3-bochi","small":"2029年 秋","pages":["山の斜面の墓地に、戸田早苗は、ひとりで来ていた。\n\n墓石を洗って、花を替えて、線香に火をつけた。","それから、鞄から新聞を出した。四月の、嶺北新聞。一面の、一番上の記事。\n\n何度も畳んだせいで、折り目が白くなっていた。","早苗「圭介。…読むね」\n\n――2008年11月、湯ノ原町の旅館の火事で、従業員の戸田圭介さんに火の不始末の疑いがあると報じました。\n\n――いずれも、事実ではありませんでした。","早苗「二十一年、かかった」\n\n早苗「あんたが、いなくなってから、三年」","早苗「訂正なんて、本人に届かなきゃ、意味がないと思ってた。…今でも、そう思ってる」\n\n早苗「でもね。町の人から、電話が何本か来たの。あんたの名前を、ちゃんと呼んで、謝ってくれた人もいた」","早苗「三島さんの雑誌も、持ってきたけど。…これは、読まない。あんた、長い字を読むと、すぐ寝たから」","早苗は、新聞を、墓前には置かなかった。\n\n雨が降れば、字が流れる。流れて消えるのは、もう、たくさんだった。\n\n新聞を、また丁寧に畳んで、鞄に戻した。","早苗「また来るね。…今度は、梓さんの話を、持ってくる」\n\n訂正は、圭介には届かなかった。\n\n届いたのは、圭介を覚えている人のところまでだった。"],"do":["event:tantei"]},"tantei":{"place":"ある街の雑居ビル","bg":"you3-tantei","small":"十一月","pages":["十一月。\n\n雑居ビルの三階の、すりガラスの扉の前に、篠原梓は立っていた。\n\n胸に、白い紙ばさみを一冊、抱えている。中には、四枚目のコピーが一枚だけ。","梓は、扉を二度、叩いた。\n\n声「開いてるよ。…ノックなんかするな。客じゃないんだろう」\n\n低い、少しかすれた声だった。姿は、すりガラスの向こうで、ぼやけて見えない。","梓「今日から、お世話になります。篠原です」\n\n声「…ああ。紙ばさみを抱えて来た助手は、あんたが初めてだ」","梓「調べたいことが、一つあります」\n\n声「初日からか」\n\n梓「はい。…見ないふりは、もう、しないことにしたので」\n\n扉の向こうで、短く笑う声がした。","梓は、扉を開けた。"],"do":["ending:end"]}}}},"nbTitle":"メモ","titleScreen":{"eyebrow":"陽の名で　隠しエピローグ","title":"次の<br>ページ","lead":"訂正が載ったあとの、二つの場面。"},"prologue":{"eyebrow":"EPILOGUE","title":"あらすじ","paragraphs":["2029年の春、嶺北新聞は、篠原克己の署名がある三つの記事の誤りを、一面で検証し、おわびした。","連載「訂正」を書いたフリー記者の<b>三島陽<\/b>は、記者を辞め、書き終えられなかった四枚目の切り抜きを、克己の娘・<b>篠原梓<\/b>に託した。","これは、そのあとの話。読むだけの、短い後日談です。"],"cast":[["戸田 早苗","戸田圭介の母"],["篠原 梓","篠原克己の娘。嶺北新聞の資料室にいた"]],"button":"読む"},"resumeText":"続きから読もう。","assistant":null,"talkDefault":"{name}は、黙ってうなずいた。","items":{},"itemInfo":{},"people":{"sanae":{"name":"戸田早苗","short":"早苗"},"azusa":{"name":"篠原梓","short":"梓"}},"topics":{"ima":"いまのこと"},"docs":{},"requires":[{"id":"you-shomei","title":"署名のない記事"},{"id":"you-tenraku","title":"転落の重心"},{"id":"you-teisei","title":"最後の訂正"}],"audio":{"base":"../../audio/","credit":"音楽：OpenTracks（旧DOVA-SYNDROME）。音源の抜き出し・転用・再配布は禁止です。","title":"you_title","bgm":"you_ending","ending":"you_ending","step":"wood","amb":{"bochi":"amb_temple"},"v":"70430240"},"endings":{"end":{"bg":"you3-tantei","place":"探偵事務所","small":"次のページ","pages":["白い紙ばさみの表紙には、まだ、何も書いていない。\n\n題は、分かってから書く。","誰の名前が、どこで、間違えられたのか。それを確かめるのは、これからの仕事になる。"],"finalPlace":"陽の名で","finalSmall":"完","clear":true,"ranks":[{"label":"最後まで見届けた人"}],"result":"～ 陽の名で 完 ～\n\nプレイ時間：{time}\n\n誤報の訂正をめぐる三島陽の物語は、ここで終わります。\n\n最後まで遊んでくれて、ありがとう！"}},"_schema_errors":[],"assets":{"bg":{"you3-bochi":"bg/you3-bochi.webp","you3-tantei":"bg/you3-tantei.webp"},"item":{}}}</script>
+<script type="application/json" id="game-data">{"nbLabel":"メモ","id":"you-epilogue","title":"次のページ","hub":"../../index.html?s=you","start":"ch1","chapters":{"ch1":{"id":"ch1","label":"後日談","title":"次のページ","assistant":null,"start":{"loc":"bochi","text":"2029年、秋。湯ノ原。","do":["event:bochi"]},"locations":{"bochi":{"name":"湯ノ原・山の墓地","bg":"you3-bochi","people":[],"objs":{}}},"look":{},"talk":{},"events":{"bochi":{"place":"湯ノ原・山の墓地","bg":"you3-bochi","small":"2029年 秋","pages":["山の斜面の墓地に、戸田早苗は、ひとりで来ていた。\n\n墓石を洗って、花を替えて、線香に火をつけた。","それから、鞄から新聞を出した。四月の、嶺北新聞。一面の、一番上の記事。\n\n何度も畳んだせいで、折り目が白くなっていた。","早苗「圭介。…読むね」\n\n――2008年11月、湯ノ原町の旅館の火事で、従業員の戸田圭介さんに火の不始末の疑いがあると報じました。\n\n――いずれも、事実ではありませんでした。","早苗「二十一年、かかった」\n\n早苗「あんたが、いなくなってから、三年」","早苗「訂正なんて、本人に届かなきゃ、意味がないと思ってた。…今でも、そう思ってる」\n\n早苗「でもね。町の人から、電話が何本か来たの。あんたの名前を、ちゃんと呼んで、謝ってくれた人もいた」","早苗「三島さんの雑誌も、持ってきたけど。…これは、読まない。あんた、長い字を読むと、すぐ寝たから」","早苗は、新聞を、墓前には置かなかった。\n\n雨が降れば、字が流れる。流れて消えるのは、もう、たくさんだった。\n\n新聞を、また丁寧に畳んで、鞄に戻した。","早苗「また来るね。…今度は、梓さんの話を、持ってくる」\n\n訂正は、圭介には届かなかった。\n\n届いたのは、圭介を覚えている人のところまでだった。"],"do":["event:tantei"]},"tantei":{"place":"ある街の雑居ビル","bg":"you3-tantei","small":"十一月","pages":["十一月。\n\n雑居ビルの三階の、すりガラスの扉の前に、篠原梓は立っていた。\n\n胸に、白い紙ばさみを一冊、抱えている。中には、四枚目のコピーが一枚だけ。","梓は、扉を二度、叩いた。\n\n声「開いてるよ。…ノックなんかするな。客じゃないんだろう」\n\n低い、少しかすれた声だった。姿は、すりガラスの向こうで、ぼやけて見えない。","梓「今日から、お世話になります。篠原です」\n\n声「…ああ。紙ばさみを抱えて来た助手は、あんたが初めてだ」","梓「調べたいことが、一つあります」\n\n声「初日からか」\n\n梓「はい。…見ないふりは、もう、しないことにしたので」\n\n扉の向こうで、短く笑う声がした。","梓は、扉を開けた。"],"do":["ending:end"]}}}},"nbTitle":"メモ","titleScreen":{"eyebrow":"陽の名で　隠しエピローグ","title":"次の<br>ページ","lead":"訂正が載ったあとの、二つの場面。","bg":"you3-bochi","bgDim":[0.57,0.84]},"prologue":{"eyebrow":"EPILOGUE","title":"あらすじ","paragraphs":["2029年の春、嶺北新聞は、篠原克己の署名がある三つの記事の誤りを、一面で検証し、おわびした。","連載「訂正」を書いたフリー記者の<b>三島陽<\/b>は、記者を辞め、書き終えられなかった四枚目の切り抜きを、克己の娘・<b>篠原梓<\/b>に託した。","これは、そのあとの話。読むだけの、短い後日談です。"],"cast":[["戸田 早苗","戸田圭介の母"],["篠原 梓","篠原克己の娘。嶺北新聞の資料室にいた"]],"button":"読む"},"resumeText":"続きから読もう。","assistant":null,"talkDefault":"{name}は、黙ってうなずいた。","items":{},"itemInfo":{},"people":{"sanae":{"name":"戸田早苗","short":"早苗"},"azusa":{"name":"篠原梓","short":"梓"}},"topics":{"ima":"いまのこと"},"docs":{},"requires":[{"id":"you-shomei","title":"署名のない記事"},{"id":"you-tenraku","title":"転落の重心"},{"id":"you-teisei","title":"最後の訂正"}],"audio":{"base":"../../audio/","credit":"音楽：OpenTracks（旧DOVA-SYNDROME）。音源の抜き出し・転用・再配布は禁止です。","title":"you_title","bgm":"you_ending","ending":"you_ending","step":"wood","amb":{"bochi":"amb_temple"},"v":"70430240"},"endings":{"end":{"bg":"you3-tantei","place":"探偵事務所","small":"次のページ","pages":["白い紙ばさみの表紙には、まだ、何も書いていない。\n\n題は、分かってから書く。","誰の名前が、どこで、間違えられたのか。それを確かめるのは、これからの仕事になる。"],"finalPlace":"陽の名で","finalSmall":"完","clear":true,"ranks":[{"label":"最後まで見届けた人"}],"result":"～ 陽の名で 完 ～\n\nプレイ時間：{time}\n\n誤報の訂正をめぐる三島陽の物語は、ここで終わります。\n\n最後まで遊んでくれて、ありがとう！"}},"_schema_errors":[],"assets":{"bg":{"you3-bochi":"bg/you3-bochi.webp","you3-tantei":"bg/you3-tantei.webp"},"item":{}}}</script>
 <script>
 // mystery-games 共通エンジン（engine/src/*.ts から組み立てたもの。直すときは engine/src を直す）
 // シナリオは <script id="game-data"> の JSON から読む（tools/build.py が埋め込む）。
@@ -2195,6 +2204,7 @@ function toTitle() {
     $('prologue').classList.add('hide');
     const a = store.get('auto');
     t.innerHTML = `<div class="eyebrow">${T.eyebrow || ''}</div><h1>${T.title}</h1><p>${T.lead || ''}</p>`;
+    titleBg(t, T);
     snd.deduce(false);
     snd.amb(null);
     snd.bgm(D.audio && D.audio.title);
@@ -2231,6 +2241,20 @@ function toTitle() {
     if (D.audio && D.audio.credit)
         t.insertAdjacentHTML('beforeend', `<p class="credit">${esc(D.audio.credit)}</p>`);
     t.classList.remove('hide');
+}
+// タイトル画面の背景（titleScreen.bg・bgDim）。絵は雰囲気で、題とボタンが主役。
+// 絵は #title の ::before に敷く（スクロールしても動かない・読み上げない・タップを邪魔しない）。絵がなければ無地のまま
+function titleBg(t, T) {
+    const src = T && T.bg && D.assets && D.assets.bg && D.assets.bg[T.bg];
+    t.classList.toggle('has-bg', !!src);
+    if (!src) {
+        t.style.removeProperty('--tbg');
+        return;
+    }
+    const d = Array.isArray(T.bgDim) && T.bgDim.length === 2 ? T.bgDim : [0.41, 0.80];
+    t.style.setProperty('--tbg', `url("${src}")`);
+    t.style.setProperty('--tdim1', String(d[0]));
+    t.style.setProperty('--tdim2', String(d[1]));
 }
 function newGame() {
     S = fresh();
@@ -2731,7 +2755,7 @@ const sim = {
     },
 };
 document.title = D.title;
-window.__mg = { get state() { return S; }, get said() { return said; }, get sound() { return snd.state; }, flow: cid => flowGraph(cid), openFlow, openBoard, openPuzzle, cond, D, openNotebook, toastLog, sim, startChapter: id => { $('wrap').classList.remove('hide'); startChapter(id); } };
+window.__mg = { get state() { return S; }, get said() { return said; }, get sound() { return snd.state; }, flow: cid => flowGraph(cid), openFlow, openBoard, openPuzzle, cond, D, openNotebook, toastLog, toTitle, sim, startChapter: id => { $('wrap').classList.remove('hide'); startChapter(id); } };
 preload().then(failed => {
     $('loading').classList.add('hide');
     toTitle();

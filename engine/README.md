@@ -91,7 +91,7 @@ python3 tools/build.py tests/fixtures/mini && python3 tests/run.py
 | `hub` | 作品選択ページへの相対パス（例：`../../index.html`）。あるとタイトル画面に「作品選択へ」が出る |
 | `start` | 最初の章のid |
 | `chapters` | 章のidを順番に並べた配列。`src/<id>.json` を読む |
-| `titleScreen` | `eyebrow`・`title`（`<br>` 可）・`lead` |
+| `titleScreen` | `eyebrow`・`title`（`<br>` 可）・`lead`。`bg`（src/bg の名前）を書くと、タイトル画面に背景を敷く（暗いグラデーションを重ね、彩度を落とす）。`bgDim: [上, 下]` は重ねる黒の濃さ（0〜1、省略時 `[0.41, 0.80]`）。`bg` がない・絵が見つからないときは無地 |
 | `prologue` | あらすじ画面。`paragraphs`（HTML可）・`cast`（`[名前, 説明]` の配列）・`button`。なければ省略 |
 | `items` | `{id: 表示名}` |
 | `itemInfo` | もちものの説明 `{id: "説明"}`。調べが進むと変えたいときは `{id: [{"if": "flag:x", "text": "進んだあとの説明"}, {"text": "はじめの説明"}]}`（上から最初に合うもの）。手帳の「もちもの」で押すと開く。ネタバレにならないよう、手に入れたときに分かっていることだけを書く |

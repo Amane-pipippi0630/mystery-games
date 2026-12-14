@@ -18,7 +18,9 @@
   "titleScreen": {
     "eyebrow": "陽の名で　第一作",
     "title": "署名の<br>ない記事",
-    "lead": "閉館を控えた温泉旅館で、<br>二十年前の火災を聞き直す。"
+    "lead": "閉館を控えた温泉旅館で、<br>二十年前の火災を聞き直す。",
+    "bg": "you-street",
+    "bgDim": [0.41, 0.80]
   },
   "prologue": {
     "eyebrow": "PROLOGUE",

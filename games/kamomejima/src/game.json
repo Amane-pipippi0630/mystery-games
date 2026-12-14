@@ -18,7 +18,9 @@
   "titleScreen": {
     "eyebrow": "汐見ミステリー 第一作",
     "title": "鴎島館の<br>論理",
-    "lead": "嵐で孤立した島の洋館。<br>閂のかかった書庫で、弁護士が死んでいた。"
+    "lead": "嵐で孤立した島の洋館。<br>閂のかかった書庫で、弁護士が死んでいた。",
+    "bg": "island",
+    "bgDim": [0.41, 0.80]
   },
   "prologue": {
     "eyebrow": "PROLOGUE",
