@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>第2作トリック逆算マップ図解</title>
+    <style>
+      button, [role="button"], select, summary { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --paper:#f6f1e7; --paper2:#efe8d8; --card:#fbf8f1; --ink:#23272f; --ink2:#5a5f6a;
+        --navy:#1d2f4d; --navy-soft:#3a4f74; --line:#c9bfa8; --line2:#a99e83;
+        --red:#b3352b; --red-bg:#f9e9e6; --chip:#e9e1cf;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --paper:#171a20; --paper2:#1d212a; --card:#21252f; --ink:#e9e4d6; --ink2:#a9a294;
+          --navy:#9db1d4; --navy-soft:#7d93ba; --line:#454b59; --line2:#5a6172;
+          --red:#e0786a; --red-bg:#3a2624; --chip:#2c303c;
+        }
+      }
+      html{ -webkit-text-size-adjust:100%; }
+      body{ margin:0; background:var(--paper); color:var(--ink);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;
+        line-height:1.65; font-size:15.5px; }
+      .wrap{ max-width:880px; margin:0 auto; padding:20px 16px 56px; }
+      h1,h2,h3{ font-family:"Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif JP",serif; color:var(--navy); margin:0; }
+      /* ---- header ---- */
+      .kicker{ font-size:12px; letter-spacing:.18em; color:var(--ink2); margin:0 0 6px; }
+      h1{ font-size:clamp(24px,5.4vw,34px); line-height:1.3; font-weight:700; }
+      h1 .work{ color:var(--red); }
+      .lede{ margin:12px 0 0; color:var(--ink2); font-size:14.5px; max-width:42em; }
+      .meta{ display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:12px; font-size:12.5px; color:var(--ink2); }
+      .meta b{ color:var(--ink); font-weight:600; }
+      .rule{ border:0; border-top:2px solid var(--navy); margin:20px 0 0; }
+      .rule2{ border:0; border-top:1px solid var(--line); margin:0; }
+      /* ---- legend & controls ---- */
+      .legend{ display:flex; flex-wrap:wrap; gap:8px 18px; margin:16px 0 0; font-size:12.5px; color:var(--ink2); }
+      .legend span{ display:inline-flex; align-items:center; gap:6px; }
+      .sw{ width:22px; height:14px; border:1.5px solid var(--navy); border-radius:3px; background:var(--card); flex:none; }
+      .sw.red{ border-color:var(--red); background:var(--red-bg); }
+      .sw.term{ border-radius:8px; }
+      .controls{ position:sticky; top:0; z-index:5; background:var(--paper); padding:14px 0 10px; margin-top:8px; border-bottom:1px solid var(--line); }
+      .controls .lbl{ font-size:12px; letter-spacing:.12em; color:var(--ink2); margin:0 0 8px; }
+      .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+      .chipbtn{ appearance:none; border:1px solid var(--line2); background:var(--card); color:var(--ink);
+        border-radius:999px; padding:6px 14px; font-size:13.5px; cursor:pointer; min-height:40px; font-family:inherit; }
+      .chipbtn[aria-pressed="true"]{ background:var(--navy); border-color:var(--navy); color:var(--paper); font-weight:700; }
+      @media (prefers-color-scheme: dark){ .chipbtn[aria-pressed="true"]{ color:#171a20; } }
+      .chipbtn:focus-visible, summary:focus-visible, .allbtn:focus-visible{ outline:2px solid var(--red); outline-offset:2px; }
+      .allbtn{ appearance:none; margin-top:10px; border:1px solid var(--navy); background:transparent; color:var(--navy);
+        border-radius:4px; padding:6px 14px; font-size:13px; cursor:pointer; min-height:40px; font-family:inherit; font-weight:600; }
+      .filternote{ font-size:12.5px; color:var(--ink2); margin:8px 0 0; min-height:1.4em; }
+      /* ---- sections ---- */
+      section{ margin-top:36px; }
+      .sec-head{ display:flex; align-items:baseline; gap:12px; border-bottom:2px solid var(--navy); padding-bottom:8px; }
+      .sec-head .no{ font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-size:15px; color:var(--red); font-weight:700; }
+      h2{ font-size:clamp(19px,4.4vw,23px); }
+      .sec-sub{ margin:8px 0 0; font-size:13.5px; color:var(--ink2); }
+      /* conclusion terminal box */
+      .terminal{ margin-top:16px; border:2px solid var(--navy); border-radius:16px; background:var(--paper2); padding:16px 18px; }
+      .terminal .tag{ font-size:11.5px; letter-spacing:.14em; color:var(--red); font-weight:700; margin:0 0 4px; }
+      .terminal p{ margin:0; font-size:15.5px; }
+      .terminal p b{ color:var(--navy); }
+      /* chain */
+      .chain{ margin-top:6px; }
+      .node{ border:1.5px solid var(--navy-soft); border-radius:6px; background:var(--card); padding:14px 16px 10px; transition:opacity .2s; }
+      .node.decisive{ border:2px solid var(--red); background:var(--red-bg); }
+      .node-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 10px; }
+      .step{ font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-weight:700; color:var(--paper); background:var(--navy);
+        border-radius:3px; padding:1px 8px; font-size:13px; flex:none; }
+      .node.decisive .step{ background:var(--red); }
+      .node h3{ font-size:16.5px; flex:1 1 12em; }
+      .ch{ font-size:11.5px; border:1px solid var(--line2); border-radius:999px; padding:1px 9px; color:var(--ink2); background:var(--paper); white-space:nowrap; }
+      .node.decisive .ch{ border-color:var(--red); color:var(--red); font-weight:700; }
+      .node .body{ margin:8px 0 4px; font-size:14.5px; }
+      .node .body b{ color:var(--navy); }
+      .node.decisive .body b{ color:var(--red); }
+      .num{ font-variant-numeric:tabular-nums; white-space:nowrap; }
+      details{ border-top:1px solid var(--line); margin-top:8px; }
+      summary{ cursor:pointer; font-size:13px; font-weight:600; color:var(--navy); padding:8px 2px; list-style:none; display:flex; align-items:center; gap:6px; }
+      summary::-webkit-details-marker{ display:none; }
+      summary::before{ content:"＋"; font-size:12px; color:var(--red); }
+      details[open ] summary::before{ content:"－"; }
+      .det{ font-size:13.5px; color:var(--ink2); padding:0 2px 10px; }
+      .det p{ margin:4px 0; }
+      .det b{ color:var(--ink); }
+      .arrow{ display:flex; justify-content:center; padding:2px 0; }
+      .arrow svg{ display:block; }
+      .node.dim, .tl-item.dim, .gate.dim{ opacity:.28; }
+      .node.hit{ outline:2px solid var(--red); outline-offset:2px; }
+      /* timeline */
+      .tl{ margin-top:16px; border:1.5px solid var(--navy-soft); border-radius:6px; background:var(--card); padding:6px 16px; }
+      .tl-item{ display:grid; grid-template-columns:64px 14px 1fr; gap:0 10px; padding:10px 0; border-bottom:1px solid var(--line); transition:opacity .2s; }
+      .tl-item:last-child{ border-bottom:0; }
+      .tl-time{ font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-weight:700; color:var(--navy); font-size:16px; text-align:right; font-variant-numeric:tabular-nums; }
+      .tl-dot{ position:relative; }
+      .tl-dot::before{ content:""; position:absolute; left:5px; top:8px; width:5px; height:5px; border-radius:50%; background:var(--navy); }
+      .tl-dot::after{ content:""; position:absolute; left:7px; top:20px; bottom:-16px; width:1px; background:var(--line2); }
+      .tl-item:last-child .tl-dot::after{ display:none; }
+      .tl-item.crime .tl-time{ color:var(--red); }
+      .tl-item.crime .tl-dot::before{ background:var(--red); width:7px; height:7px; left:4px; top:7px; }
+      .tl-what{ font-size:14.5px; }
+      .tl-what small{ display:block; color:var(--ink2); font-size:12.5px; margin-top:1px; }
+      .tl-what .false{ color:var(--ink2); text-decoration:line-through; text-decoration-color:var(--red); }
+      .calc{ margin-top:12px; border:1px solid var(--line2); border-left:4px solid var(--red); border-radius:4px; background:var(--paper2); padding:10px 14px; font-size:13.5px; }
+      .calc b{ color:var(--red); }
+      /* gates */
+      .gates{ display:grid; gap:10px; margin-top:16px; }
+      @media (min-width:640px){ .gates{ grid-template-columns:1fr 1fr 1fr; } }
+      .gate{ border:1.5px solid var(--navy-soft); border-radius:6px; background:var(--card); padding:12px 14px; transition:opacity .2s; }
+      .gate .g-no{ font-size:11.5px; letter-spacing:.12em; color:var(--red); font-weight:700; margin:0 0 2px; }
+      .gate h3{ font-size:15.5px; }
+      .gate p{ margin:6px 0 0; font-size:13.5px; color:var(--ink2); }
+      .gate p b{ color:var(--ink); }
+      .join{ text-align:center; font-size:13px; color:var(--ink2); margin-top:10px; }
+      .join b{ color:var(--red); }
+      /* link note */
+      .linknote{ margin-top:14px; border:1.5px dashed var(--red); border-radius:6px; padding:12px 16px; font-size:14px; background:var(--card); }
+      .linknote b{ color:var(--red); }
+      .contrast{ display:grid; gap:10px; margin-top:14px; }
+      @media (min-width:640px){ .contrast{ grid-template-columns:1fr 1fr; } }
+      .contrast div{ border:1px solid var(--line2); border-radius:6px; padding:10px 14px; font-size:13.5px; background:var(--paper2); }
+      .contrast b{ color:var(--navy); display:block; margin-bottom:2px; }
+      /* checklist */
+      .checks{ list-style:none; margin:14px 0 0; padding:0; display:grid; gap:8px; }
+      .checks li{ border:1px solid var(--line); border-radius:6px; background:var(--card); padding:10px 14px 10px 40px; position:relative; font-size:14px; }
+      .checks li::before{ content:"✓"; position:absolute; left:13px; top:9px; color:var(--red); font-weight:700; }
+      .checks li b{ color:var(--navy); }
+      footer{ margin-top:44px; border-top:1px solid var(--line); padding-top:12px; font-size:12.5px; color:var(--ink2); }
+      @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <p class="kicker">ミステリーゲームズ続編シリーズ ／ トリック逆算マップ</p>
+        <h1>第2作 <span class="work">『転落の重心』</span></h1>
+        <p class="lede">結論（真相）から逆向きにたどる制作用マップ。フェリー「しらなみ」の記念運航の夜、磯貝忠が2018年に松浦弘が落ちたのと同じ場所から転落死した。事故に見える死を、「物理」と「時刻」の2つの検証でほどいていく。</p>
+        <div class="meta">
+          <span>舞台 <b>フェリー「しらなみ」・2029年2月（第1作の約3か月後）</b></span>
+          <span>白石の検証 <b>2回まで（重心／漂流の逆算）</b></span>
+          <span>カード総量 <b>約40枚 → 対決時点で「済」により10枚前後</b></span>
+        </div>
+        <hr class="rule" />
+        <div class="legend" aria-label="凡例">
+          <span><i class="sw term"></i>結論（大きく丸い箱）</span>
+          <span><i class="sw red"></i>決め手（赤）</span>
+          <span><i class="sw"></i>逆算の段</span>
+          <span>矢印は直交のみ・影なし</span>
+        </div>
+      </header>
+
+      <div class="controls">
+        <p class="lbl">章フィルタ — 押すと、その章で関わる段だけが残ります</p>
+        <div class="chips" id="chips" role="group" aria-label="章フィルタ"></div>
+        <button class="allbtn" id="toggleAll" type="button">すべての詳細を開く</button>
+        <p class="filternote" id="filternote" aria-live="polite"></p>
+      </div>
+
+      <!-- ================= A ================= -->
+      <section aria-labelledby="secA">
+        <div class="sec-head"><span class="no">A</span><h2 id="secA">現在の事件 — 磯貝忠の転落死</h2></div>
+        <p class="sec-sub">犯人＝根岸修（常務）／共犯＝久保田健一の偽証言。根岸の狙いは殺人そのものより、2018年の整備記録の差し替えを故人・磯貝になすりつけること。</p>
+
+        <div class="terminal" data-chapters="2 6 7">
+          <p class="tag">結論</p>
+          <p>磯貝は自力では手すりを越えて落ちられない。<b>根岸が <span class="num">22:52</span> ごろ、右舷後方の甲板で磯貝を突き落とした。</b>久保田は根岸に頼まれ「23時ごろ大きく揺れた」と偽証言した。</p>
+        </div>
+
+        <div class="chain" id="chainA">
+          <div class="arrow" aria-hidden="true"><svg width="18" height="26"><path d="M9 0 V18 M3 13 L9 20 L15 13" fill="none" stroke="var(--navy)" stroke-width="1.5"/></svg></div>
+
+          <article class="node decisive" data-chapters="4 6">
+            <div class="node-head"><span class="step">段 1</span><h3>物理の決め手 — 重心の検証</h3><span class="ch">第6章・白石の検証1回目</span></div>
+            <p class="body">手すりの高さと磯貝の体格に、当夜の実測（航行ログの傾斜・最大 <b><span class="num">2.1度</span>は <span class="num">21:14</span> の転回時</b>、波浪記録）を入れても、<b>重心が手すりの外へ出る条件に届かない</b>。自力の転落・事故は物理的にありえない。</p>
+            <details>
+              <summary>詳細 — 前提と補強</summary>
+              <div class="det">
+                <p><b>前提：</b>静止状態の計算だけでは「波で揺れたら」が立つ。実測データ込みが必須で、蒼の照合（第4章）と組で初めて立つ。</p>
+                <p><b>補強：</b>第2章の朝、陽が落ちた場所の手すりを自分で確かめる —「支柱にも手すりにも、曲がりひとつない」。「手すりが壊れて落ちた」線は、目で見た事実で消す。</p>
+              </div>
+            </details>
+          </article>
+
+          <div class="arrow" aria-hidden="true"><svg width="18" height="26"><path d="M9 0 V18 M3 13 L9 20 L15 13" fill="none" stroke="var(--navy)" stroke-width="1.5"/></svg></div>
+
+          <article class="node decisive" data-chapters="2 7">
+            <div class="node-head"><span class="step">段 2</span><h3>時刻の決め手 — 漂流の逆算</h3><span class="ch">第7章・白石の検証2回目</span></div>
+            <p class="body">回収位置（<span class="num">0:05</span> 回収・海保の記録）から海流を逆算した落下地点は <b>「<span class="num">22:52</span> に船がいた位置」と一致</b>し、「<span class="num">23:00</span> に船がいた位置」とは<b>約 <span class="num">3.7km</span> ずれる</b>。落下は 22:52 ごろで、久保田の「23時に手すりにいた」は成り立たない。</p>
+            <details>
+              <summary>詳細 — 効くのは船の移動の差</summary>
+              <div class="det">
+                <p><b>計算：</b>海流は南西 <span class="num">0.8ノット × 約73分 ＝ 約1.8km</span>。効くのは海流の差ではなく<b>船の移動の差</b> — <span class="num">15ノット × 8分 ＝ 約3.7km</span>。</p>
+                <p><b>材料の出し手：</b>回収位置・時刻は堂島（海保）。航跡記録（GPS）は船橋に残り、船長が管理。</p>
+                <p><b>線引き：</b>第2章の回収カードでは数値を出さず、「緯度・経度で記録に残してある」まで。回収数値は第7章まで出さない。</p>
+              </div>
+            </details>
+          </article>
+
+          <div class="arrow" aria-hidden="true"><svg width="18" height="26"><path d="M9 0 V18 M3 13 L9 20 L15 13" fill="none" stroke="var(--navy)" stroke-width="1.5"/></svg></div>
+
+          <article class="node" data-chapters="4 7">
+            <div class="node-head"><span class="step">段 3</span><h3>久保田の偽証言の崩壊</h3><span class="ch">第4章で一歩 → 第7章で完全</span></div>
+            <p class="body">第4章、航行ログ（<span class="num">23:00</span> の傾斜 <span class="num">0.8度</span>）を見せられ「勘違いだったかも」と後退。第7章、漂流の逆算で時刻が潰れ、<b>「根岸に頼まれた」と認める</b>。</p>
+            <details>
+              <summary>詳細 — 線引き</summary>
+              <div class="det">
+                <p><b>線引き：</b>久保田は突き落とす場面を見ていない。彼の自白は根岸への決定打にはならず、対決の3ゲートの1つにとどめる。</p>
+                <p><b>点検証言（B案）：</b>「点検表に載ってるところは、全部見ました」— 人ではなく書類を指す言い方。第4章の様式の話とつながる。</p>
+              </div>
+            </details>
+          </article>
+
+          <div class="arrow" aria-hidden="true"><svg width="18" height="26"><path d="M9 0 V18 M3 13 L9 20 L15 13" fill="none" stroke="var(--navy)" stroke-width="1.5"/></svg></div>
+
+          <article class="node" data-chapters="2 6">
+            <div class="node-head"><span class="step">段 4</span><h3>アリバイの矛盾</h3><span class="ch">主張は第2章／目撃は第6章</span></div>
+            <p class="body">根岸の主張「22時半に自室に戻って、朝まで出ていない」× 西田の目撃<b>「<span class="num">22:45</span> に根岸が甲板方面へ向かうのを見た」</b>。</p>
+            <details>
+              <summary>詳細 — 置き方</summary>
+              <div class="det">
+                <p><b>名乗り出る条件：</b>西田が名乗り出るのは第6章で殺人が確定した後。それまでは事故だと思っている。</p>
+                <p><b>第2章の置き方：</b>根岸の主張は文言そのままでカード化。捜索中、根岸は部屋の電話で船橋に指示を出していて表に出てこなかった事実を置き、「常務が現場に出ない」小さな違和感を伏線にする。</p>
+              </div>
+            </details>
+          </article>
+
+          <div class="arrow" aria-hidden="true"><svg width="18" height="26"><path d="M9 0 V18 M3 13 L9 20 L15 13" fill="none" stroke="var(--navy)" stroke-width="1.5"/></svg></div>
+
+          <article class="node" data-chapters="2">
+            <div class="node-head"><span class="step">段 5</span><h3>犯行の機会 — いつもの場所</h3><span class="ch">第2章</span></div>
+            <p class="body">磯貝は毎年、松浦が落ちた場所（右舷のいちばん後ろ）に黙って立つ習慣があった。根岸はそれを知っていた。<span class="num">22:40</span> に磯貝が甲板へ、<span class="num">22:52</span> に転落。落水音を聞いた者はいない（夜の甲板は無人、風と機関の音）。</p>
+            <details>
+              <summary>詳細 — 発見の連鎖</summary>
+              <div class="det">
+                <p><b>発見：</b><span class="num">23:12</span> に西田が巡回で手すりの根元に磯貝の手袋（片方）を発見 → 客室に応答なし → 船橋へ報告 → 捜索開始 → <span class="num">0:05</span> 回収。</p>
+                <p><b>注意：</b>23:12 は手袋の発見であって、落水音ではない。</p>
+              </div>
+            </details>
+          </article>
+
+          <div class="arrow" aria-hidden="true"><svg width="18" height="26"><path d="M9 0 V18 M3 13 L9 20 L15 13" fill="none" stroke="var(--navy)" stroke-width="1.5"/></svg></div>
+
+          <article class="node" data-chapters="7">
+            <div class="node-head"><span class="step">段 6</span><h3>動機 — 差し替えのなすりつけ</h3><span class="ch">第7章・対決</span></div>
+            <p class="body">来月の記録の移管・点検で、整備記録の様式のずれはいずれ表に出る。記録には磯貝の決裁印がある。差し替えを磯貝の仕業にするには、聞き取りで否定できない状態 ＝ <b>磯貝の死が必要だった</b>。</p>
+            <details>
+              <summary>詳細 — 駆動因と線引き</summary>
+              <div class="det">
+                <p><b>駆動因：</b>根岸の読み違い。連載への感想、記録処分への反対、転落場所に立つ習慣を「話すつもりだ」と読んだ。</p>
+                <p><b>線引き：</b>磯貝が本当に話すつもりだったかは最後まで確定させない。磯貝に告白の素振りは置かない。</p>
+              </div>
+            </details>
+          </article>
+        </div>
+
+        <h3 style="margin-top:28px; font-size:17px;">当夜の時刻表 — 事件の夜</h3>
+        <div class="tl" id="timeline">
+          <div class="tl-item" data-chapters="4 6"><div class="tl-time">21:14</div><div class="tl-dot"></div><div class="tl-what">船の転回 — 当夜の傾斜の最大値 2.1度<small>航行ログ。最大の揺れは事件の1時間半以上前</small></div></div>
+          <div class="tl-item" data-chapters="2"><div class="tl-time">22:40</div><div class="tl-dot"></div><div class="tl-what">磯貝が甲板へ<small>毎年、松浦が落ちた場所（右舷のいちばん後ろ）に立つ習慣</small></div></div>
+          <div class="tl-item" data-chapters="6"><div class="tl-time">22:45</div><div class="tl-dot"></div><div class="tl-what">西田が目撃 — 根岸が甲板方面へ<small>名乗り出るのは第6章、殺人が確定した後</small></div></div>
+          <div class="tl-item crime" data-chapters="7"><div class="tl-time">22:52</div><div class="tl-dot"></div><div class="tl-what"><b>転落 — 根岸が磯貝を突き落とす</b><small>漂流の逆算が指す落下時刻。落水音を聞いた者はいない</small></div></div>
+          <div class="tl-item" data-chapters="3 4"><div class="tl-time">23:00</div><div class="tl-dot"></div><div class="tl-what"><span class="false">久保田「23時ごろ大きく揺れた」</span><small>偽証言。この時刻の傾斜は 0.8度。船は 22:52 の位置から約3.7km先にいる</small></div></div>
+          <div class="tl-item" data-chapters="2"><div class="tl-time">23:12</div><div class="tl-dot"></div><div class="tl-what">西田が手袋（片方）を発見<small>手すりの根元。ここから捜索開始へ</small></div></div>
+          <div class="tl-item" data-chapters="2 7"><div class="tl-time">0:05</div><div class="tl-dot"></div><div class="tl-what">回収（海保の記録）<small>堂島が出す公式データ。第2章では数値を出さず、第7章の逆算の起点になる</small></div></div>
+        </div>
+        <div class="calc">決め手の計算 — <b>15ノット × 8分 ＝ 約3.7km</b>。8分の証言のずれは、海流（南西0.8ノット×約73分＝約1.8km）ではなく、船そのものが進んだ距離で効いてくる。</div>
+
+        <h3 style="margin-top:28px; font-size:17px;">対決の3ゲート — 第7章</h3>
+        <div class="gates">
+          <div class="gate" data-chapters="6 7"><p class="g-no">ゲート 1</p><h3>西田の目撃</h3><p><b>アリバイ崩し。</b>22:45、根岸は自室にはいなかった。</p></div>
+          <div class="gate" data-chapters="7"><p class="g-no">ゲート 2</p><h3>久保田の自白</h3><p><b>偽証言の出どころ。</b>「根岸に頼まれた」。ただし犯行は見ていない。</p></div>
+          <div class="gate" data-chapters="6 7"><p class="g-no">ゲート 3</p><h3>重心の検証</h3><p><b>事故の否定。</b>実測込みで、自力では落ちられない。</p></div>
+        </div>
+        <p class="join">どれか1つでは足りない。<b>3つそろって</b>根岸が崩れる組み立てにする。</p>
+      </section>
+
+      <!-- ================= B ================= -->
+      <section aria-labelledby="secB">
+        <div class="sec-head"><span class="no">B</span><h2 id="secB">2018年の転落と隠蔽</h2></div>
+        <p class="sec-sub">真実は事故、隠されたのは「原因」。克己の記事は会社の説明を裏取りせずに書いた。</p>
+
+        <div class="terminal" data-chapters="4 5">
+          <p class="tag">結論</p>
+          <p>松浦弘は飲酒していない。転落の原因は<b>右舷後方スタンション溶接部の腐食・折損</b>。会社は整備記録を差し替え、アルコールチェック記録（<span class="num">0.00</span>）を出さず、「本人の過失」で処理した。</p>
+        </div>
+
+        <div class="chain">
+          <div class="arrow" aria-hidden="true"><svg width="18" height="26"><path d="M9 0 V18 M3 13 L9 20 L15 13" fill="none" stroke="var(--navy)" stroke-width="1.5"/></svg></div>
+
+          <article class="node" data-chapters="4">
+            <div class="node-head"><span class="step">段 1</span><h3>改ざんの形跡 — 様式の年代</h3><span class="ch">第4章・蒼の照合</span></div>
+            <p class="body">差し替え版の用紙が<b>2019年改訂の様式</b>。決裁日は2018年に合わせてあるが、様式の年代が合わない。</p>
+            <details>
+              <summary>詳細 — 本来の記録と差し替え</summary>
+              <div class="det">
+                <p><b>本来の記録：</b>「右舷後方スタンション溶接部に腐食・亀裂。要交換」（久保田が書き、磯貝が決裁）。</p>
+                <p><b>差し替え：</b>事故直後ではなく、2019年の社内安全監査の前。差し替え版にも磯貝の決裁印がある — 磯貝も隠蔽に加担していた。</p>
+                <p><b>現物：</b>手すりは事故3日後に全面交換済み。発注記録の理由欄「老朽化のため」だけが残る。</p>
+              </div>
+            </details>
+          </article>
+
+          <div class="arrow" aria-hidden="true"><svg width="18" height="26"><path d="M9 0 V18 M3 13 L9 20 L15 13" fill="none" stroke="var(--navy)" stroke-width="1.5"/></svg></div>
+
+          <article class="node decisive" data-chapters="4 5">
+            <div class="node-head"><span class="step">段 2</span><h3>飲酒の否定 — 0.00 の記録</h3><span class="ch">第4〜5章</span></div>
+            <p class="body">当直前のアルコールチェック記録で松浦は <b><span class="num">0.00</span></b>（勤務記録綴りに現存。会社は遺族にも海保にも出さなかった）。記事の核の文「飲酒していた可能性がある」が崩れる。</p>
+            <details>
+              <summary>詳細 — 空き缶の否定と赤字</summary>
+              <div class="det">
+                <p><b>空き缶：</b>松浦はビールを飲まない焼酎派（澄子の証言＋家族写真の焼酎の瓶）。缶が誰の物かは特定しない。</p>
+                <p><b>赤字「飲酒？」：</b>克己自身の疑いだったことが、第5章で梓が見つける克己の取材メモ（同じ「飲酒？」が克己の字で）とつながる。線引き：差出人の正体には触れない。</p>
+              </div>
+            </details>
+          </article>
+
+          <div class="arrow" aria-hidden="true"><svg width="18" height="26"><path d="M9 0 V18 M3 13 L9 20 L15 13" fill="none" stroke="var(--navy)" stroke-width="1.5"/></svg></div>
+
+          <article class="node" data-chapters="2">
+            <div class="node-head"><span class="step">段 3</span><h3>現在の事件との接続 — 同じ場所</h3><span class="ch">第2章・朝の甲板</span></div>
+            <p class="body">2018年と同じ場所（右舷の後ろ）で磯貝が落ちたことを、第2章の朝に堂島が軽く口にする —「記録だと2018年の転落も右舷の後ろなんですよねえ。まあ、偶然でしょう」。</p>
+            <details>
+              <summary>詳細 — 出どころ</summary>
+              <div class="det">
+                <p><b>自然さ：</b>海保が2018年の記録を持っているので、出どころは自然。第2章の題「同じ場所」はここから来る。</p>
+              </div>
+            </details>
+          </article>
+        </div>
+
+        <div class="linknote"><b>B → A への直結：</b>様式のずれ（B・段1）が表に出る日が近づくほど、差し替えを磯貝になすりつける動機（A・段6）が強くなる。2018年の隠蔽が、2029年の殺人の理由そのもの。</div>
+
+        <div class="contrast">
+          <div><b>2018年 — 本物の事故</b>隠したのは「原因」（腐食・折損）。会社の見解は事故のまま、責任だけを消した。</div>
+          <div><b>2029年 — 偽の事故</b>隠すのは「事件性」。会社の事故見解は「押し通そうとする見解」として描く。</div>
+        </div>
+      </section>
+
+      <!-- ================= checks ================= -->
+      <section aria-labelledby="secC">
+        <div class="sec-head"><span class="no">✓</span><h2 id="secC">穴チェック</h2></div>
+        <ul class="checks">
+          <li><b>落水音を 23:12 に置かない</b>（落ちた瞬間にしか聞こえない）。23:12 は手袋の発見。</li>
+          <li><b>久保田の点検証言はB案で固定</b>：「点検表に載ってるところは、全部見ました」。限定の言い方は性格と書類の線を見せるためで、事実の範囲は甲板全体。</li>
+          <li><b>久保田の手袋への口はさみ</b>（「風で飛ばされてきただけかもしれない」）はカード化しない。手袋カードの説明に添え、朝の堂島の「同じ場所」で弱くなる。</li>
+          <li><b>堂島の線引き</b>：会社の線に納得しがちで深掘りしない。ただし公式データ（回収位置・時刻）は正確に出す。おちゃらけが消えるのは第7章の連行の1回だけ。</li>
+          <li><b>2018年は絵で見せない</b>（語りと記録のみ。第1作と同じ）。</li>
+          <li><b>白石の検証は2回まで</b>（重心／漂流の逆算）。それ以外は蒼の照合と証言で進める。</li>
+        </ul>
+      </section>
+
+      <footer>
+        <p>数値・文言は設計書（work2-design-draft）の固定記録が正。食い違う場合は設計書を直してから、このマップを直す。読み方：各段は「決め手 → 根拠 → 入手の章と経路 → 前提 → 穴チェック」の順。</p>
+      </footer>
+    </div>
+
+    <script>
+      (function(){
+        var chipsEl = document.getElementById('chips');
+        var note = document.getElementById('filternote');
+        var labels = ['すべて','第1章','第2章','第3章','第4章','第5章','第6章','第7章','第8章'];
+        var current = 0;
+        var targets = Array.prototype.slice.call(document.querySelectorAll('[data-chapters]'));
+        labels.forEach(function(lbl, i){
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'chipbtn'; b.textContent = lbl;
+          b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+          b.addEventListener('click', function(){ setFilter(i); });
+          chipsEl.appendChild(b);
+        });
+        function setFilter(ch){
+          current = ch;
+          Array.prototype.forEach.call(chipsEl.children, function(b, i){
+            b.setAttribute('aria-pressed', i === ch ? 'true' : 'false');
+          });
+          var hitCount = 0;
+          targets.forEach(function(el){
+            el.classList.remove('dim'); el.classList.remove('hit');
+            if (ch === 0) return;
+            var list = el.getAttribute('data-chapters').split(' ');
+            if (list.indexOf(String(ch)) >= 0){ el.classList.add('hit'); hitCount++; }
+            else { el.classList.add('dim'); }
+          });
+          note.textContent = ch === 0 ? '' : ('第' + ch + '章に関わる段・記録は ' + hitCount + ' 件。赤枠がその章の関わりです。');
+        }
+        var toggle = document.getElementById('toggleAll');
+        var open = false;
+        toggle.addEventListener('click', function(){
+          open = !open;
+          Array.prototype.forEach.call(document.querySelectorAll('details'), function(d){ d.open = open; });
+          toggle.textContent = open ? 'すべての詳細を閉じる' : 'すべての詳細を開く';
+        });
+      })();
+    </script>
+  </body>
+</html>
