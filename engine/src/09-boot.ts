@@ -116,7 +116,7 @@ const sim = {
 };
 
 document.title = D.title;
-window.__mg = { get state() { return S; }, get said() { return said; }, get sound() { return snd.state; }, flow: cid => flowGraph(cid), openFlow, openBoard, openPuzzle, cond, D, openNotebook, toastLog, sim, startChapter: id => { $('wrap').classList.remove('hide'); startChapter(id); } };
+window.__mg = { get state() { return S; }, get said() { return said; }, get sound() { return snd.state; }, flow: cid => flowGraph(cid), openFlow, openBoard, openPuzzle, cond, D, openNotebook, toastLog, toTitle, sim, startChapter: id => { $('wrap').classList.remove('hide'); startChapter(id); } };
 preload().then(failed => {
   $('loading').classList.add('hide');
   toTitle();

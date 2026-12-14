@@ -26,7 +26,9 @@
   "titleScreen": {
     "eyebrow": "陽の名で　第三作",
     "title": "最後の<br>訂正",
-    "lead": "汐見への帰還。<br>再び疑われる男と、書き終えられなかった赤字。"
+    "lead": "汐見への帰還。<br>再び疑われる男と、書き終えられなかった赤字。",
+    "bg": "you3-shiomi-street",
+    "bgDim": [0.41, 0.80]
   },
   "prologue": {
     "eyebrow": "PROLOGUE",

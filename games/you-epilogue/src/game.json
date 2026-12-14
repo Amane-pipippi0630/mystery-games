@@ -8,10 +8,27 @@
     "ch1"
   ],
   "nbTitle": "メモ",
+  "look": "darkgold",
+  "theme": {
+    "--on-accent": "#141c2e",
+    "--glow": "#1d2840",
+    "--bg": "#0b0f1a",
+    "--panel": "#141c2ee0",
+    "--panel2": "#1d2840",
+    "--line": "#c9a86a73",
+    "--text": "#f2ead8",
+    "--sub": "#b9b2a3",
+    "--accent": "#c9a86a",
+    "--accent2": "#c2553f",
+    "--blue": "#a9bfdc",
+    "--done": "#9d9c9b"
+  },
   "titleScreen": {
     "eyebrow": "陽の名で　隠しエピローグ",
     "title": "次の<br>ページ",
-    "lead": "訂正が載ったあとの、二つの場面。"
+    "lead": "訂正が載ったあとの、二つの場面。",
+    "bg": "you3-bochi",
+    "bgDim": [0.57, 0.84]
   },
   "prologue": {
     "eyebrow": "EPILOGUE",

@@ -2561,6 +2561,37 @@ def item_info(b):
 
 
 @test
+def title_bg(b):
+    """タイトル画面に titleScreen.bg の絵を敷く（暗いグラデーション＋彩度を落とす）。絵がなければ無地。鍵の表示にも敷く。ボタンは押せる"""
+    errs = []
+    pg = page(b, YEPI, cleared=["you-shomei", "you-tenraku", "you-teisei"])
+    st = pg.evaluate("""(() => { const t = document.getElementById('title'), c = getComputedStyle(t, '::before');
+      return { has: t.classList.contains('has-bg'), img: c.backgroundImage, filter: c.filter, pe: c.pointerEvents, pos: c.position,
+               src: window.__mg.D.assets.bg['you3-bochi'].slice(0, 40) }; })()""")
+    if not st["has"]: errs.append("has-bg が付いていない")
+    if "0.57" not in st["img"] or "0.84" not in st["img"]: errs.append("bgDim が効いていない：" + st["img"][:80])
+    if st["src"] not in st["img"]: errs.append("D.assets.bg の絵を使っていない")
+    if "saturate(0.82)" not in st["filter"]: errs.append("彩度：" + st["filter"])
+    if st["pe"] != "none" or st["pos"] != "fixed": errs.append(f"飾りの設定：{st['pe']} {st['pos']}")
+    # 背景があってもボタンは押せる（前に何もかぶっていない）
+    hit = pg.evaluate("(() => { const b = [...document.querySelectorAll('#title .big')].find(x => x.textContent === 'はじめから'); const r = b.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b; })()")
+    if not hit: errs.append("はじめから の上に何かかぶっている")
+    # bgDim を省略すると [0.41, 0.80]、bg がない・見つからないときは無地
+    img = pg.evaluate("(() => { const T = window.__mg.D.titleScreen; delete T.bgDim; window.__mg.toTitle(); return getComputedStyle(document.getElementById('title'), '::before').backgroundImage; })()")
+    if "0.41" not in img or "0.8)" not in img: errs.append("bgDim の省略時：" + img[:80])
+    for v in ("'nope'", "undefined"):
+        r = pg.evaluate(f"(() => {{ window.__mg.D.titleScreen.bg = {v}; window.__mg.toTitle(); const t = document.getElementById('title'); return [t.classList.contains('has-bg'), getComputedStyle(t, '::before').content, t.innerText.includes('はじめから')]; }})()")
+        if r[0] or r[1] not in ("none", "normal") or not r[2]: errs.append(f"bg={v} で無地にならない：{r}")
+    pg.close()
+    # 前作未クリアの鍵の表示にも敷き、作品選択へ は押せる
+    pg = page(b, TEI, cleared=["you-shomei"])
+    r = pg.evaluate("(() => { const t = document.getElementById('title'); return [t.classList.contains('has-bg'), !!t.querySelector('.lock'), [...t.querySelectorAll('.big')].map(x => x.textContent)]; })()")
+    if r != [True, True, ["作品選択へ"]]: errs.append(f"鍵の表示：{r}")
+    pg.close()
+    return errs
+
+
+@test
 def item_doc_link(b):
     """もちものと同じ id の資料を持っていれば、説明に「全文を読む」が出る。資料を一枚ずつ開く作品は資料の画面、一覧で見せる作品は資料のタブの該当の場所へ"""
     errs = []

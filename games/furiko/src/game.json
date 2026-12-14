@@ -17,7 +17,9 @@
  "titleScreen": {
   "eyebrow": "汐見ミステリー 第二作",
   "title": "振り子の<br>止まる夜",
-  "lead": "下町の時計店。<br>三十の時計のうち、一台だけが十七秒遅れていた。"
+  "lead": "下町の時計店。<br>三十の時計のうち、一台だけが十七秒遅れていた。",
+  "bg": "shop",
+  "bgDim": [0.41, 0.80]
  },
  "prologue": {
   "eyebrow": "PROLOGUE",

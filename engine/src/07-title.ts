@@ -5,6 +5,7 @@ function toTitle() {
   $('wrap').classList.add('hide'); $('prologue').classList.add('hide');
   const a = store.get('auto');
   t.innerHTML = `<div class="eyebrow">${T.eyebrow || ''}</div><h1>${T.title}</h1><p>${T.lead || ''}</p>`;
+  titleBg(t, T);
   snd.deduce(false); snd.amb(null); snd.bgm(D.audio && D.audio.title);
   const add = (label, fn, cls?) => { const b = document.createElement('button'); b.className = 'big' + (cls ? ' ' + cls : ''); b.textContent = label; b.onclick = fn; t.appendChild(b); };
   // 前の作品をクリアしていないと遊べない（game.json の requires: [{id, title}]）。URL を直接開いたとき用
@@ -24,6 +25,16 @@ function toTitle() {
   if (DEBUG) debugJumpUI(t);
   if (D.audio && D.audio.credit) t.insertAdjacentHTML('beforeend', `<p class="credit">${esc(D.audio.credit)}</p>`);
   t.classList.remove('hide');
+}
+// タイトル画面の背景（titleScreen.bg・bgDim）。絵は雰囲気で、題とボタンが主役。
+// 絵は #title の ::before に敷く（スクロールしても動かない・読み上げない・タップを邪魔しない）。絵がなければ無地のまま
+function titleBg(t, T) {
+  const src = T && T.bg && D.assets && D.assets.bg && D.assets.bg[T.bg];
+  t.classList.toggle('has-bg', !!src);
+  if (!src) { t.style.removeProperty('--tbg'); return; }
+  const d = Array.isArray(T.bgDim) && T.bgDim.length === 2 ? T.bgDim : [0.41, 0.80];
+  t.style.setProperty('--tbg', `url("${src}")`);
+  t.style.setProperty('--tdim1', String(d[0])); t.style.setProperty('--tdim2', String(d[1]));
 }
 function newGame() {
   S = fresh();

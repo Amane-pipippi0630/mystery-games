@@ -90,6 +90,21 @@ interface ChapterDef {
   steps?: StepDef[];
   [k: string]: any;
 }
+/** タイトル画面（はじめから／つづきから が出る画面） */
+interface TitleScreenDef {
+  eyebrow?: string;
+  /** 題（<br> 可） */
+  title: string;
+  lead?: string;
+  /** 敷く背景（src/bg の名前）。絵の上に暗いグラデーションを重ね、彩度を落として敷く。なければ無地 */
+  bg?: string;
+  /**
+   * 背景の暗さ [上, 下]（0〜1。重ねる黒の濃さ）。省略時は [0.41, 0.80]
+   * @minItems 2
+   * @maxItems 2
+   */
+  bgDim?: number[];
+}
 interface GameData {
   id: string;
   title?: string;
@@ -112,6 +127,7 @@ interface GameData {
   theme?: Record<string, string>;
   /** 見た目の型（"darkgold"：ダークのパネルに金の細罫、太字を使わない書体） */
   look?: string;
+  titleScreen?: TitleScreenDef;
   needTalkHint?: string;
   needLookHint?: string;
   semiAsk?: string;

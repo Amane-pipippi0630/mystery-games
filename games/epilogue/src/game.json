@@ -15,7 +15,9 @@
  "titleScreen": {
   "eyebrow": "汐見ミステリー 隠しエピローグ",
   "title": "最後の<br>ページ",
-  "lead": "六十七年前に預かった封筒を、<br>持ち主の娘に届けに行く。"
+  "lead": "六十七年前に預かった封筒を、<br>持ち主の娘に届けに行く。",
+  "bg": "room",
+  "bgDim": [0.41, 0.80]
  },
  "prologue": {
   "eyebrow": "EPILOGUE",

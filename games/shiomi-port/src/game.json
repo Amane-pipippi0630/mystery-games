@@ -11,7 +11,9 @@
   "titleScreen": {
     "eyebrow": "MYSTERY ADVENTURE",
     "title": "汐見港<br>殺人事件",
-    "lead": "港町・汐見で、水産会社の社長が<br>鍵のかかった書斎で死んでいた。"
+    "lead": "港町・汐見で、水産会社の社長が<br>鍵のかかった書斎で死んでいた。",
+    "bg": "study",
+    "bgDim": [0.41, 0.80]
   },
   "prologue": {
     "eyebrow": "PROLOGUE",
