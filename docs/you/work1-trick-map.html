@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>第1作トリック逆算マップ図解 — 『署名のない記事』</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+  button,[role="button"],select,summary{ min-height:2.25rem; }
+  *{ box-sizing:border-box; }
+  :root{
+    --paper:#f6f1e6;
+    --paper-2:#fffdf6;
+    --paper-3:#efe8d6;
+    --ink:#1c2742;
+    --ink-2:#4b5468;
+    --ink-3:#7a8194;
+    --line:#d9d0b8;
+    --line-strong:#b9ad8e;
+    --accent:#b42318;
+    --accent-ink:#8f1a12;
+    --accent-bg:#fdf0ee;
+    --accent-line:#e8b4ae;
+    --radius:6px;
+    --radius-pill:999px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#131722;
+      --paper-2:#1a1f2e;
+      --paper-3:#222839;
+      --ink:#ece7d9;
+      --ink-2:#b6bac6;
+      --ink-3:#8b90a0;
+      --line:#2e3548;
+      --line-strong:#454e68;
+      --accent:#e0685e;
+      --accent-ink:#f0928a;
+      --accent-bg:#2c1e1e;
+      --accent-line:#5c3532;
+    }
+  }
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } *{ transition:none !important; } }
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 27px, color-mix(in srgb, var(--line) 28%, transparent) 27px, color-mix(in srgb, var(--line) 28%, transparent) 28px);
+    color:var(--ink);
+    font-family:"Noto Sans JP", system-ui, sans-serif;
+    font-size:15px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{ max-width:920px; margin:0 auto; padding:0 20px 72px; }
+
+  /* ── header ── */
+  header{ padding:40px 0 0; }
+  .series-line{ display:flex; flex-wrap:wrap; gap:8px 14px; align-items:baseline; font-size:12.5px; letter-spacing:.14em; color:var(--ink-2); font-weight:700; }
+  .series-line .dot{ color:var(--accent); }
+  h1{ font-family:"Noto Serif JP", serif; font-weight:900; font-size:clamp(28px,6vw,44px); line-height:1.25; margin:10px 0 4px; letter-spacing:.01em; }
+  h1 .work{ color:var(--accent-ink); }
+  .subtitle{ font-family:"Noto Serif JP", serif; font-size:clamp(15px,3vw,19px); font-weight:600; color:var(--ink-2); margin:0; }
+  .spoiler{ margin-top:18px; display:flex; gap:10px; align-items:flex-start; border:1px solid var(--accent-line); background:var(--accent-bg); border-radius:var(--radius); padding:10px 14px; font-size:13px; line-height:1.6; }
+  .spoiler b{ color:var(--accent-ink); white-space:nowrap; }
+
+  /* ── overview strip ── */
+  .overview{ margin-top:22px; display:grid; grid-template-columns:1fr 1fr 1fr; border:1px solid var(--line-strong); border-radius:var(--radius); background:var(--paper-2); overflow:hidden; }
+  .overview div{ padding:14px 16px; }
+  .overview div + div{ border-left:1px solid var(--line); }
+  .overview .k{ font-size:11px; letter-spacing:.16em; font-weight:700; color:var(--ink-3); margin:0 0 2px; }
+  .overview .v{ font-family:"Noto Serif JP", serif; font-weight:700; font-size:15.5px; margin:0; line-height:1.5; }
+  .overview .v small{ display:block; font-family:"Noto Sans JP",sans-serif; font-weight:400; font-size:12.5px; color:var(--ink-2); }
+
+  /* ── how to read ── */
+  .howto{ margin-top:28px; }
+  .howto h2, section > h2{ font-family:"Noto Serif JP", serif; font-size:20px; font-weight:900; margin:0; }
+  .steps{ display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin-top:12px; border:1px solid var(--line); border-radius:var(--radius); background:var(--paper-2); overflow:hidden; }
+  .step{ padding:12px 14px; position:relative; }
+  .step + .step{ border-left:1px solid var(--line); }
+  .step .n{ font-family:"Noto Serif JP",serif; font-weight:900; color:var(--accent-ink); font-size:18px; line-height:1; }
+  .step p{ margin:4px 0 0; font-size:12.5px; line-height:1.6; color:var(--ink-2); }
+  .step p b{ color:var(--ink); }
+
+  section{ margin-top:44px; }
+  .sec-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; border-bottom:2px solid var(--ink); padding-bottom:8px; }
+  .sec-head .tag{ font-size:11px; font-weight:700; letter-spacing:.18em; border:1px solid var(--ink); border-radius:var(--radius-pill); padding:1px 10px; }
+  .sec-head .tag.hot{ border-color:var(--accent); color:var(--accent-ink); }
+  .sec-head p{ width:100%; margin:2px 0 0; font-size:13px; color:var(--ink-2); }
+
+  /* ── filter ── */
+  .filterbar{ position:sticky; top:0; z-index:20; margin-top:36px; background:var(--paper); border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:10px 0; }
+  .filterbar .label{ font-size:11px; letter-spacing:.14em; font-weight:700; color:var(--ink-3); margin:0 0 6px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chip{ appearance:none; border:1px solid var(--line-strong); background:var(--paper-2); color:var(--ink); border-radius:var(--radius-pill); padding:4px 14px; font:inherit; font-size:13px; font-weight:500; cursor:pointer; min-height:36px; }
+  .chip[aria-pressed="true"]{ background:var(--ink); color:var(--paper-2); border-color:var(--ink); }
+  .chip:focus-visible, .node-toggle:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .filter-note{ font-size:12px; color:var(--ink-3); margin:6px 0 0; min-height:1.4em; }
+
+  /* ── chain diagram ── */
+  .chain{ margin-top:20px; }
+  .node{
+    border:1px solid var(--line-strong);
+    background:var(--paper-2);
+    border-radius:var(--radius);
+    padding:16px 18px;
+    transition:opacity .18s ease, border-color .18s ease;
+  }
+  .node.dim{ opacity:.32; }
+  .node.hit{ border-color:var(--accent); }
+  .node.conclusion{
+    border:1.5px solid var(--accent);
+    background:var(--accent-bg);
+    border-radius:var(--radius-pill);
+    padding:18px 26px;
+    text-align:center;
+  }
+  .node.conclusion .c-k{ font-size:11px; letter-spacing:.2em; font-weight:700; color:var(--accent-ink); margin:0; }
+  .node.conclusion .c-t{ font-family:"Noto Serif JP",serif; font-weight:900; font-size:clamp(16px,3.4vw,20px); line-height:1.55; margin:4px 0 0; }
+  .node.conclusion .c-t em{ font-style:normal; color:var(--accent-ink); }
+  .connector{ display:flex; flex-direction:column; align-items:center; height:34px; }
+  .connector .stem{ width:2px; flex:1; background:var(--line-strong); }
+  .connector.main .stem{ background:var(--accent); }
+  .connector .head{ width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-top:8px solid var(--line-strong); }
+  .connector.main .head{ border-top-color:var(--accent); }
+  .connector .cap{ font-size:11px; color:var(--ink-3); letter-spacing:.08em; background:var(--paper); padding:0 6px; margin-top:-2px; }
+
+  .node-top{ display:flex; gap:12px; align-items:flex-start; }
+  .node-num{
+    flex:none; width:34px; height:34px; border-radius:50%;
+    border:1.5px solid var(--ink); display:grid; place-items:center;
+    font-family:"Noto Serif JP",serif; font-weight:900; font-size:16px; line-height:1;
+  }
+  .node.hot-node .node-num{ border-color:var(--accent); color:var(--accent-ink); }
+  .node-main{ flex:1; min-width:0; }
+  .node-title{ font-family:"Noto Serif JP",serif; font-weight:700; font-size:16.5px; line-height:1.5; margin:2px 0 0; }
+  .node-title .red{ color:var(--accent-ink); }
+  .ch-badge{ flex:none; font-size:11.5px; font-weight:700; border:1px solid var(--line-strong); border-radius:var(--radius-pill); padding:1px 9px; color:var(--ink-2); white-space:nowrap; margin-top:4px; }
+  .node-lead{ margin:6px 0 0; font-size:13.5px; color:var(--ink-2); line-height:1.7; }
+  .node-lead b{ color:var(--ink); }
+  .quote{
+    margin:10px 0 0; border-left:3px solid var(--accent); background:var(--paper-3);
+    padding:8px 12px; font-size:13.5px; line-height:1.65; border-radius:0 var(--radius) var(--radius) 0;
+  }
+  .quote .who{ display:block; font-size:11.5px; color:var(--ink-3); font-weight:700; letter-spacing:.06em; }
+  .node-toggle{
+    margin-top:10px; appearance:none; background:none; border:none; border-top:1px solid var(--line);
+    width:100%; text-align:left; padding:8px 2px 0; font:inherit; font-size:12.5px; font-weight:700;
+    color:var(--ink-2); cursor:pointer; display:flex; justify-content:space-between; align-items:center;
+  }
+  .node-toggle .chev{ transition:transform .18s ease; font-size:11px; }
+  .node-toggle[aria-expanded="true"] .chev{ transform:rotate(180deg); }
+  .node-detail{ display:none; margin-top:8px; }
+  .node-detail.open{ display:block; }
+  .detail-grid{ display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+  .detail-grid > div{ padding:10px 12px; background:var(--paper); }
+  .detail-grid > div:nth-child(odd){ border-right:1px solid var(--line); }
+  .detail-grid > div:nth-child(n+3){ border-top:1px solid var(--line); }
+  .detail-grid .dk{ font-size:11px; letter-spacing:.14em; font-weight:700; color:var(--ink-3); margin:0; }
+  .detail-grid .dv{ font-size:12.5px; line-height:1.65; margin:2px 0 0; }
+
+  /* ── timeline ── */
+  .timeline{ margin-top:18px; border:1px solid var(--line-strong); border-radius:var(--radius); background:var(--paper-2); padding:6px 0; }
+  .tl-row{ display:grid; grid-template-columns:118px 22px 1fr; gap:0 10px; padding:9px 18px 9px 14px; align-items:start; }
+  .tl-row + .tl-row{ border-top:1px solid var(--line); }
+  .tl-time{ font-family:"Noto Serif JP",serif; font-weight:700; font-size:13.5px; white-space:nowrap; text-align:right; padding-top:1px; }
+  .tl-dot{ display:flex; flex-direction:column; align-items:center; padding-top:5px; }
+  .tl-dot i{ width:9px; height:9px; border-radius:50%; border:2px solid var(--ink-3); background:var(--paper-2); display:block; }
+  .tl-row.crime .tl-dot i{ border-color:var(--accent); background:var(--accent); }
+  .tl-row.crime .tl-time{ color:var(--accent-ink); }
+  .tl-body{ font-size:13.5px; line-height:1.65; }
+  .tl-body b{ font-weight:700; }
+  .tl-body .sub{ color:var(--ink-2); font-size:12.5px; }
+  .tl-legend{ display:flex; gap:18px; flex-wrap:wrap; font-size:12px; color:var(--ink-2); margin-top:10px; }
+  .tl-legend span::before{ content:"●"; margin-right:5px; font-size:9px; vertical-align:2px; }
+  .tl-legend .l-crime::before{ color:var(--accent); }
+  .tl-legend .l-norm::before{ color:var(--ink-3); }
+
+  /* ── structure flow (C) ── */
+  .flow{ margin-top:18px; display:grid; grid-template-columns:1fr auto 1fr auto 1fr auto 1fr; align-items:stretch; }
+  .flow-box{ border:1px solid var(--line-strong); background:var(--paper-2); border-radius:var(--radius); padding:12px 14px; font-size:13px; line-height:1.6; }
+  .flow-box b{ display:block; font-family:"Noto Serif JP",serif; font-size:14px; margin-bottom:2px; }
+  .flow-box.end{ border-color:var(--accent); background:var(--accent-bg); }
+  .flow-arrow{ display:flex; align-items:center; padding:0 4px; }
+  .flow-arrow svg{ display:block; }
+  .axes{ margin-top:16px; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .axis{ border:1px solid var(--line); border-radius:var(--radius); background:var(--paper-2); padding:12px 14px; }
+  .axis .an{ font-family:"Noto Serif JP",serif; font-weight:900; color:var(--accent-ink); }
+  .axis p{ margin:2px 0 0; font-size:13px; }
+  .axis p b{ display:block; font-size:14px; }
+
+  /* ── checks ── */
+  .checks{ margin-top:18px; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .check-card{ border:1px solid var(--line); border-radius:var(--radius); background:var(--paper-2); padding:14px 16px; }
+  .check-card h3{ font-family:"Noto Serif JP",serif; font-size:14.5px; margin:0 0 8px; }
+  .check-card ul{ list-style:none; margin:0; padding:0; }
+  .check-card li{ display:flex; gap:9px; font-size:12.5px; line-height:1.65; color:var(--ink-2); padding:5px 0; }
+  .check-card li + li{ border-top:1px dashed var(--line); }
+  .check-card li::before{ content:"済"; flex:none; font-size:10.5px; font-weight:700; color:var(--accent-ink); border:1px solid var(--accent-line); background:var(--accent-bg); border-radius:3px; padding:0 5px; height:fit-content; margin-top:3px; line-height:1.7; }
+
+  footer{ margin-top:48px; border-top:1px solid var(--line); padding-top:14px; font-size:12px; color:var(--ink-3); line-height:1.7; }
+
+  @media (max-width:720px){
+    .overview{ grid-template-columns:1fr; }
+    .overview div + div{ border-left:none; border-top:1px solid var(--line); }
+    .steps{ grid-template-columns:1fr 1fr; }
+    .step:nth-child(3){ border-left:none; border-top:1px solid var(--line); }
+    .step:nth-child(4){ border-top:1px solid var(--line); }
+    .detail-grid{ grid-template-columns:1fr; }
+    .detail-grid > div:nth-child(odd){ border-right:none; }
+    .detail-grid > div + div{ border-top:1px solid var(--line); }
+    .flow{ grid-template-columns:1fr; }
+    .flow-arrow{ justify-content:center; padding:5px 0; transform:rotate(90deg); }
+    .axes, .checks{ grid-template-columns:1fr; }
+    .tl-row{ grid-template-columns:96px 18px 1fr; padding-left:8px; padding-right:12px; }
+    .node.conclusion{ padding:16px 18px; }
+    .node{ padding:14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="series-line"><span>シリーズ『陽の名で』</span><span class="dot">●</span><span>第1作</span><span class="dot">●</span><span>制作用資料</span></p>
+    <h1>トリック逆算マップ <span class="work">『署名のない記事』</span></h1>
+    <p class="subtitle">結論から逆向きにたどる ― 二つの事件、一人の犯人</p>
+    <div class="spoiler"><b>ネタバレ注意</b><span>この図は制作側の設計資料です。犯人・トリック・決め手のすべてを含みます。未プレイの方は閲覧にご注意ください。</span></div>
+
+    <div class="overview">
+      <div><p class="k">舞台</p><p class="v">湯ノ原町・旅館「松葉館」<small>今シーズン限りで廃業が決まっている老舗旅館</small></p></div>
+      <div><p class="k">現在 ― 2028年</p><p class="v">大野菊蔵（78）の死<small>露天風呂で発見。「事故死」で終わらせたがる町と館</small></p></div>
+      <div><p class="k">過去 ― 2008年</p><p class="v">松葉館火災と誤報<small>戸田圭介（当時24）が「火の不始末」と書かれた火災</small></p></div>
+    </div>
+  </header>
+
+  <div class="howto">
+    <h2>この図の読み方</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><p><b>結論</b>から読む。各チェーンは一番上の丸い箱＝真相から始まる</p></div>
+      <div class="step"><span class="n">2</span><p>下へ進むほど<b>根拠</b>になる。矢印は「これが崩れると上が成立しない」方向</p></div>
+      <div class="step"><span class="n">3</span><p>各ノードの「詳細」を開くと<b>入手の章と経路／前提</b>まで確認できる</p></div>
+      <div class="step"><span class="n">4</span><p>上の<b>章フィルタ</b>で、その章で効いてくるノードだけを浮かび上がらせられる</p></div>
+    </div>
+  </div>
+
+  <div class="filterbar">
+    <p class="label">章で絞る ― タップした章に関わるノードを強調</p>
+    <div class="chips" role="group" aria-label="章フィルタ">
+      <button class="chip" data-ch="all" aria-pressed="true">すべて</button>
+      <button class="chip" data-ch="1" aria-pressed="false">第1章</button>
+      <button class="chip" data-ch="2" aria-pressed="false">第2章</button>
+      <button class="chip" data-ch="3" aria-pressed="false">第3章</button>
+      <button class="chip" data-ch="4" aria-pressed="false">第4章</button>
+      <button class="chip" data-ch="5" aria-pressed="false">第5章</button>
+      <button class="chip" data-ch="6" aria-pressed="false">第6章</button>
+      <button class="chip" data-ch="7" aria-pressed="false">第7章</button>
+      <button class="chip" data-ch="8" aria-pressed="false">第8章</button>
+    </div>
+    <p class="filter-note" id="filterNote"></p>
+  </div>
+
+  <!-- ══════════ A ══════════ -->
+  <section id="chain-a">
+    <div class="sec-head">
+      <span class="tag hot">A ― 現在の事件</span>
+      <h2>大野菊蔵の死</h2>
+      <p>犯人＝真鍋宗一（52・現経営者）。立証は白石の検証ではなく、証言の矛盾つきと蒼の記録照合で崩す。</p>
+    </div>
+
+    <div class="chain">
+      <div class="node conclusion" data-chs="7">
+        <p class="c-k">結論 ― 真相</p>
+        <p class="c-t">大野は事故死ではない。<em>宗一が手すりのネジを緩め</em>、晩酌後の大野が体重をかけて転倒・頭部打撲・溺死した。宗一は死を確認してネジを締め直し、大野の部屋から<em>手記（封筒）を持ち去った</em>。</p>
+      </div>
+
+      <div class="connector main"><div class="stem"></div><div class="head"></div></div>
+
+      <div class="node hot-node" data-chs="6 7">
+        <div class="node-top">
+          <span class="node-num">1</span>
+          <div class="node-main">
+            <p class="node-title">対峙の決め手 ― <span class="red">ボイラー運転日報</span></p>
+            <p class="node-lead">日報の控え「<b>21:23 給湯停止（点検）／21:47 再開、担当・宗一</b>」が、宗一の証言と正面から食い違う。</p>
+            <div class="quote"><span class="who">宗一の証言（第2章）</span>「21時には帳場に戻っていた。風呂の見回りは21時前に済ませた」</div>
+          </div>
+          <span class="ch-badge">第7章</span>
+        </div>
+        <button class="node-toggle" aria-expanded="false">詳細 ― 入手経路と前提 <span class="chev">▾</span></button>
+        <div class="node-detail"><div class="detail-grid">
+          <div><p class="dk">入手</p><p class="dv">第6〜7章。旅館の日報の束は第4章で消えているため、出どころはボイラー点検業者の控え（定期点検時に写しを取っている）</p></div>
+          <div><p class="dk">前提</p><p class="dv">日報は日常の設備記録なので、事故処理の中で警察が参照しないのは自然、という立て付け</p></div>
+          <div><p class="dk">温存の決まり</p><p class="dv">日報の中身は第2章では読ませない。第4章で「束の消失」を置き、第6〜7章まで温存する</p></div>
+          <div><p class="dk">効き方</p><p class="dv">決定的な物証ではなく、アリバイ崩しの決め手。崩れるのは宗一の「21時には戻っていた」の一点</p></div>
+        </div></div>
+      </div>
+
+      <div class="connector"><div class="stem"></div><div class="head"></div></div>
+
+      <div class="node" data-chs="2 7">
+        <div class="node-top">
+          <span class="node-num">2</span>
+          <div class="node-main">
+            <p class="node-title">細工の実在 ― 蒼の観察（工学の目）</p>
+            <p class="node-lead">蒼が気づくのは緩みそのものではなく、<b>締め直された痕跡</b>。「ネジ頭の傷だけが新しく光っている／取り付け位置が数ミリずれている」。</p>
+          </div>
+          <span class="ch-badge">第2章 → 第7章</span>
+        </div>
+        <button class="node-toggle" aria-expanded="false">詳細 ― 根拠と前提 <span class="chev">▾</span></button>
+        <div class="node-detail"><div class="detail-grid">
+          <div><p class="dk">根拠</p><p class="dv">手すりは前年に交換したばかり。1年湯気にさらされた金具はくすむはず。点検記録には宗一の担当印で「異常なし」</p></div>
+          <div><p class="dk">入手</p><p class="dv">第2章、熊谷の所見（酔って足を滑らせた）を聞いた後の「矛盾つき」でカード化。第7章で再使用する</p></div>
+          <div><p class="dk">前提</p><p class="dv">発見時点で手すりは締め直されて正常に見える。工具痕は「点検担当が最近触った」程度にしか読めず、警察が見抜けない理由が立つ</p></div>
+          <div><p class="dk">合理性</p><p class="dv">宗一が締め直すのは合理的行動。緩んだまま残すと、点検担当である自分の管理責任になる</p></div>
+        </div></div>
+      </div>
+
+      <div class="connector"><div class="stem"></div><div class="head"></div></div>
+
+      <div class="node" data-chs="1">
+        <div class="node-top">
+          <span class="node-num">3</span>
+          <div class="node-main">
+            <p class="node-title">被害者の条件 ― 陽の最初の違和感</p>
+            <p class="node-lead">大野「<b>膝が悪く、手すりがないと露天には入れない</b>」＋タエ「大野は毎晩、晩酌をしてから露天風呂に入る」。</p>
+          </div>
+          <span class="ch-badge">第1章</span>
+        </div>
+        <button class="node-toggle" aria-expanded="false">詳細 ― 効き方 <span class="chev">▾</span></button>
+        <div class="node-detail"><div class="detail-grid">
+          <div><p class="dk">効き方 ①</p><p class="dv">「手すりがないと入れない人が、夜中に一人で入って死んだ」― 陽の最初の違和感の土台</p></div>
+          <div><p class="dk">効き方 ②</p><p class="dv">手すりへの細工が殺害手段になる前提そのもの。酒は大野自身の習慣で、誰かが混ぜたものではない</p></div>
+          <div><p class="dk">約束</p><p class="dv">大野は「明日の朝に話す」と約束する。その夜に死ぬことで、約束が果たされない形になる</p></div>
+          <div><p class="dk">廃案メモ</p><p class="dv">睡眠導入剤は廃案。検視・解剖で検出される可能性が高く、トリックとして弱いため</p></div>
+        </div></div>
+      </div>
+
+      <div class="connector"><div class="stem"></div><div class="head"></div></div>
+
+      <div class="node" data-chs="2 7">
+        <div class="node-top">
+          <span class="node-num">4</span>
+          <div class="node-main">
+            <p class="node-title">機会 ― 当夜の二つの空白</p>
+            <p class="node-lead"><b>21:23–21:47</b> 浴場に一人でいる口実（ボイラー点検）があった。<b>22:18–22:36</b> は帳場を離れ、死の確認・締め直し・封筒の持ち去り。</p>
+          </div>
+          <span class="ch-badge">時刻表参照</span>
+        </div>
+        <button class="node-toggle" aria-expanded="false">詳細 ― 目撃の空白の担保 <span class="chev">▾</span></button>
+        <div class="node-detail"><div class="detail-grid">
+          <div><p class="dk">動線</p><p class="dv">すべて従業員側の裏の廊下。客室のある棟を通らない。その夜の宿泊客は陽と蒼だけで、二人は客室の中</p></div>
+          <div><p class="dk">他の人々</p><p class="dv">佳代子は22:10に自室へ、村瀬は22:05に自室へ、タエは自室。22:10以降、帳場には宗一ひとり</p></div>
+          <div><p class="dk">佳代子の証言</p><p class="dv">「22:00に帳場で宗一を見た」は嘘ではない。その時刻はいた。崩れるのは宗一の「21時には戻っていた」のほう</p></div>
+          <div><p class="dk">設計判断</p><p class="dv">アリバイは目撃ではなく日報で崩れる構造にする。誰かに見られていれば事件が早く解けてしまうので、目撃証言は置かない</p></div>
+        </div></div>
+      </div>
+
+      <div class="connector"><div class="stem"></div><div class="head"></div></div>
+
+      <div class="node" data-chs="1 2 6">
+        <div class="node-top">
+          <span class="node-num">5</span>
+          <div class="node-main">
+            <p class="node-title">動機と証拠隠し ― 消えた封筒、残った下書き</p>
+            <p class="node-lead">大野は翌朝、2008年の真実を陽に話す約束だった。封筒（「三島様」）は第1章で机に見せ、<b>第2章で消えた</b>ことに気づける。</p>
+          </div>
+          <span class="ch-badge">第1章 → 第6章</span>
+        </div>
+        <button class="node-toggle" aria-expanded="false">詳細 ― 残り方 <span class="chev">▾</span></button>
+        <div class="node-detail"><div class="detail-grid">
+          <div><p class="dk">持ち去り</p><p class="dv">手記そのものは宗一が持ち去った。封筒の中身は2008年の夜の目撃の記録</p></div>
+          <div><p class="dk">残ったもの</p><p class="dv">大野のノートに手記の下書き（写し）が残り、第6章で蒼が見つける。現在の死の立証がここで進む</p></div>
+          <div><p class="dk">警察の扱い</p><p class="dv">警察を無能に描かない。検視で不審な点はあり捜査継続中。足りないのは動機と証拠で、陽だけが「大野が真実を話したがっていた」を知る</p></div>
+          <div><p class="dk">接続</p><p class="dv">この動機は、そのまま過去のチェーン B「大野の沈黙の理由」につながる</p></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ Timeline ══════════ -->
+  <section id="timeline">
+    <div class="sec-head">
+      <span class="tag">当夜の時刻表</span>
+      <h2>第1章の日の夜 ― 18:30 から発見まで</h2>
+      <p>一度決めたら動かさない固定記録。赤い点が犯行に関わる動き。</p>
+    </div>
+    <div class="timeline">
+      <div class="tl-row"><span class="tl-time">18:30</span><span class="tl-dot"><i></i></span><div class="tl-body"><b>夕食</b> <span class="sub">客は部屋出し。大野も自分の部屋で</span></div></div>
+      <div class="tl-row"><span class="tl-time">20:00 ごろ</span><span class="tl-dot"><i></i></span><div class="tl-body"><b>大野が部屋で晩酌を始める</b> <span class="sub">いつもの習慣。酒は大野自身のもの</span></div></div>
+      <div class="tl-row crime"><span class="tl-time">21:23–21:47</span><span class="tl-dot"><i></i></span><div class="tl-body"><b>宗一が「ボイラーの点検」と称して浴場へ</b> <span class="sub">手すりのネジを緩める。日報に「21:23 給湯停止（点検）／21:47 再開、担当・宗一」と残る</span></div></div>
+      <div class="tl-row"><span class="tl-time">21:55 ごろ</span><span class="tl-dot"><i></i></span><div class="tl-body"><b>タエが大野を見かける</b> <span class="sub">タオルを持って浴場へ向かう大野</span></div></div>
+      <div class="tl-row"><span class="tl-time">22:00</span><span class="tl-dot"><i></i></span><div class="tl-body"><b>陽が客室で足音を聞く</b> <span class="sub">大野が渡り廊下を浴場へ向かう音。佳代子はこの時刻、帳場で伝票をつける宗一を見ている（根拠はニュースの始まり）</span></div></div>
+      <div class="tl-row crime"><span class="tl-time">22:00 すぎ</span><span class="tl-dot"><i></i></span><div class="tl-body"><b>大野が転倒し、溺れる</b> <span class="sub">緩んだ手すりに体重をかけ、岩に頭を打って意識を失う</span></div></div>
+      <div class="tl-row"><span class="tl-time">22:05 ごろ</span><span class="tl-dot"><i></i></span><div class="tl-body"><b>村瀬が自室に戻る</b> <span class="sub">板場の片づけを終えて。以後、帳場の不在に気づく余地はない</span></div></div>
+      <div class="tl-row"><span class="tl-time">22:10 ごろ</span><span class="tl-dot"><i></i></span><div class="tl-body"><b>佳代子が自室に戻り休む</b> <span class="sub">台所の片づけを済ませて。以後、帳場には宗一ひとり</span></div></div>
+      <div class="tl-row crime"><span class="tl-time">22:18–22:36</span><span class="tl-dot"><i></i></span><div class="tl-body"><b>宗一が帳場を離れる</b> <span class="sub">浴場で死を確認し、ネジを締め直してから、大野の部屋から封筒を持ち去り、帳場に戻る。誰にも見られていない</span></div></div>
+      <div class="tl-row"><span class="tl-time">翌 6:30 ごろ</span><span class="tl-dot"><i></i></span><div class="tl-body"><b>タエが大野を発見</b> <span class="sub">朝の清掃と湯の確認で露天風呂へ。陽と蒼は騒ぎを聞いて駆けつける</span></div></div>
+    </div>
+    <div class="tl-legend"><span class="l-crime">犯行に関わる動き</span><span class="l-norm">その他の動き・目撃</span></div>
+  </section>
+
+  <!-- ══════════ B ══════════ -->
+  <section id="chain-b">
+    <div class="sec-head">
+      <span class="tag hot">B ― 過去の事件</span>
+      <h2>2008年の放火と誤報</h2>
+      <p>犯人＝真鍋宗一（保険金目的）。誤報＝篠原克己の詳報（支局版のみ掲載）。決め手は白石の検証 ― 本作で使う1回はここに充てる。</p>
+    </div>
+
+    <div class="chain">
+      <div class="node conclusion" data-chs="6 8">
+        <p class="c-k">結論 ― 真相</p>
+        <p class="c-t">出火点は調理場ではなく<em>別棟の倉庫側</em>。宗一が保険金目的で倉庫に火をつけた。戸田圭介の「揚げ物の油の不始末」は<em>存在しない</em>。保険金は2009年2月に入金され、同じ週に宗一の借金返済へ流れた。</p>
+      </div>
+
+      <div class="connector main"><div class="stem"></div><div class="head"></div></div>
+
+      <div class="node hot-node" data-chs="5 6">
+        <div class="node-top">
+          <span class="node-num">1</span>
+          <div class="node-main">
+            <p class="node-title">決め手 ― <span class="red">白石の検証（延焼の再検証）</span></p>
+            <p class="node-lead">「<b>出火点は板場ではありえず、倉庫側から燃え広がった</b>」― 戸田の無実の決定的な裏取り。</p>
+          </div>
+          <span class="ch-badge">第6章</span>
+        </div>
+        <button class="node-toggle" aria-expanded="false">詳細 ― 材料と入手 <span class="chev">▾</span></button>
+        <div class="node-detail"><div class="detail-grid">
+          <div><p class="dk">材料</p><p class="dv">未公開ネガ全12コマ ＋ 建物図面 ＋ 2008年11月15日の気象記録（北西の風・約4m/s）</p></div>
+          <div><p class="dk">入手</p><p class="dv">ネガと図面は梓が資料室から出す（梓の見せ場）。第5章の説得 → 第6章で梓自身がコピーを取る</p></div>
+          <div><p class="dk">回数の決まり</p><p class="dv">白石の検証は各作2回まで使えるが、本作では1回だけ使う（温存も判断材料）</p></div>
+          <div><p class="dk">不在の扱い</p><p class="dv">第4章では白石は不在（アマゾン調査）で頼れない。第6章の帰国で検証が動く</p></div>
+        </div></div>
+      </div>
+
+      <div class="connector"><div class="stem"></div><div class="head"></div></div>
+
+      <div class="node" data-chs="5">
+        <div class="node-top">
+          <span class="node-num">2</span>
+          <div class="node-main">
+            <p class="node-title">写真の食い違い ― 炎の位置</p>
+            <p class="node-lead">掲載写真では、炎が<b>倉庫の側（調理場と反対の端）</b>から上がっている。撮影者は克己本人。</p>
+          </div>
+          <span class="ch-badge">第5章</span>
+        </div>
+        <button class="node-toggle" aria-expanded="false">詳細 ― 線引き <span class="chev">▾</span></button>
+        <div class="node-detail"><div class="detail-grid">
+          <div><p class="dk">線引き</p><p class="dv">写真の説明文に時刻は入れない（確定済み）。矛盾は炎の位置だけで作る</p></div>
+          <div><p class="dk">第5章の着地</p><p class="dv">「この写真だけでは言い切れない」にとどめる。決め手は第6章の検証に残す</p></div>
+          <div><p class="dk">保管</p><p class="dv">ネガは克己の取材資料と一緒に書庫に保管されていた</p></div>
+          <div><p class="dk">梓の弧</p><p class="dv">梓は父の署名記事だと知って動揺する（弧の起点）。赤字入りのコピーは梓に見せない ― 情報提供者の保護</p></div>
+        </div></div>
+      </div>
+
+      <div class="connector"><div class="stem"></div><div class="head"></div></div>
+
+      <div class="node" data-chs="6">
+        <div class="node-top">
+          <span class="node-num">3</span>
+          <div class="node-main">
+            <p class="node-title">献立の矛盾 ― 揚げ物はなかった</p>
+            <p class="node-lead">火災の日の夕食に<b>揚げ物はなかった</b>。記事の「揚げ物の油の始末を怠った疑い」と正面からぶつかる。</p>
+          </div>
+          <span class="ch-badge">第6章</span>
+        </div>
+        <button class="node-toggle" aria-expanded="false">詳細 ― 根拠 <span class="chev">▾</span></button>
+        <div class="node-detail"><div class="detail-grid">
+          <div><p class="dk">根拠 ①</p><p class="dv">未公開ネガの1コマ ― 献立黒板が写り込んでいる</p></div>
+          <div><p class="dk">根拠 ②</p><p class="dv">村瀬の献立ノート。旅館側の記録でも裏が取れる</p></div>
+          <div><p class="dk">赤字の範囲</p><p class="dv">切り抜きの赤字は時刻への疑いだけを示す。結論や献立のことは赤字に出さない</p></div>
+          <div><p class="dk">効き方</p><p class="dv">「落ち度」の具体的な中身そのものを消す。延焼検証と合わせて戸田の無実を固める</p></div>
+        </div></div>
+      </div>
+
+      <div class="connector"><div class="stem"></div><div class="head"></div></div>
+
+      <div class="node" data-chs="3 4">
+        <div class="node-top">
+          <span class="node-num">4</span>
+          <div class="node-main">
+            <p class="node-title">時刻と場所のずれ ― 調査の入口</p>
+            <p class="node-lead">保険会社の査定報告書「出火は<b>22:10ごろ、別棟倉庫付近</b>から煙」× 消防記録「覚知23:02／出火推定<b>22:45／調理場付近</b>」。</p>
+          </div>
+          <span class="ch-badge">第4章・蒼の照合</span>
+        </div>
+        <button class="node-toggle" aria-expanded="false">詳細 ― 効き方 <span class="chev">▾</span></button>
+        <div class="node-detail"><div class="detail-grid">
+          <div><p class="dk">ずれの中身</p><p class="dv">35分のずれと場所の食い違い。消防の推定は館側の申告と証言に引っ張られたもの</p></div>
+          <div><p class="dk">効き方</p><p class="dv">第5〜6章の調査の入口にする。決め手にはしない</p></div>
+          <div><p class="dk">赤字との接続</p><p class="dv">切り抜きの赤字「22時45分？」は時刻への疑いだけを示し、この入口につなぐ。第3章末に切り抜きが届く</p></div>
+          <div><p class="dk">視点</p><p class="dv">第4章は蒼視点。消防記録・保険記録と記事を照合する章</p></div>
+        </div></div>
+      </div>
+
+      <div class="connector"><div class="stem"></div><div class="head"></div></div>
+
+      <div class="node" data-chs="4 6">
+        <div class="node-top">
+          <span class="node-num">5</span>
+          <div class="node-main">
+            <p class="node-title">動機の裏付け ― 保険金の使途</p>
+            <p class="node-lead">蒼が見つけるのは増額ではなく<b>使途</b>。2009年2月の入金 → 同じ週に信用金庫への返済出金。</p>
+          </div>
+          <span class="ch-badge">蒼の照合</span>
+        </div>
+        <button class="node-toggle" aria-expanded="false">詳細 ― 置かないもの <span class="chev">▾</span></button>
+        <div class="node-detail"><div class="detail-grid">
+          <div><p class="dk">保険の素性</p><p class="dv">先代の時代から評価額に見合う高額なもの。もともと高額なので不審ではない</p></div>
+          <div><p class="dk">置かないもの</p><p class="dv">直前の増額のような、調べればすぐ分かる分かりやすい不審は置かない（廃案）</p></div>
+          <div><p class="dk">金額</p><p class="dv">金額そのものは出さない。動機は金額の大きさではなく使い道で示す</p></div>
+          <div><p class="dk">示し方</p><p class="dv">松葉館の帳簿に、入金と同じ週の返済出金があることだけを示す</p></div>
+        </div></div>
+      </div>
+
+      <div class="connector"><div class="stem"></div><div class="head"></div></div>
+
+      <div class="node" data-chs="6 8">
+        <div class="node-top">
+          <span class="node-num">6</span>
+          <div class="node-main">
+            <p class="node-title">大野の沈黙の理由 ― 恩と因縁</p>
+            <p class="node-lead">火災の夜、大野は<b>倉庫の近くにいる宗一を見ていた</b>。先代夫婦に拾われて育った恩から、館と跡取りを守って黙った。</p>
+          </div>
+          <span class="ch-badge">A の動機へ直結</span>
+        </div>
+        <button class="node-toggle" aria-expanded="false">詳細 ― 二つの事件の接続 <span class="chev">▾</span></button>
+        <div class="node-detail"><div class="detail-grid">
+          <div><p class="dk">接続</p><p class="dv">この沈黙が、現在の事件の動機に直結する ― 「話そうとして殺される」</p></div>
+          <div><p class="dk">テイスト</p><p class="dv">横溝正史的な「村の沈黙と過去の因縁」。怪奇色はなし</p></div>
+          <div><p class="dk">手記の内容</p><p class="dv">大野の手記には、この夜の目撃が書かれている。だからこそ宗一は封筒を持ち去った</p></div>
+          <div><p class="dk">第7章の山場</p><p class="dv">宗一は「あいつにも落ち度はあった」と反省の色を見せない。陽が平静を装いつつ怒気を孕んだ台詞を吐く場面につながる</p></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ C ══════════ -->
+  <section id="chain-c">
+    <div class="sec-head">
+      <span class="tag">C ― 構造</span>
+      <h2>誤報が成立した構造</h2>
+      <p>訂正記事の軸につながる線。第8章の選択は、この構造のどこに光を当てるかの選択として読めるようにする。</p>
+    </div>
+
+    <div class="flow" role="img" aria-label="警察と館側の話だけで書かれた詳報が、消防発表の転記を経て戸田の名前を出し、訂正が出ないまま2028年へ至る流れ">
+      <div class="flow-box"><b>裏取りなしの詳報</b>警察と館側の話だけで書かれた。裏取りがなかった</div>
+      <div class="flow-arrow"><svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><line x1="0" y1="6" x2="18" y2="6" stroke="var(--line-strong)" stroke-width="2"/><path d="M18 1 L26 6 L18 11 Z" fill="var(--line-strong)"/></svg></div>
+      <div class="flow-box"><b>消防発表の転記</b>時刻（22:45）も場所（調理場）も、発表をそのまま写した</div>
+      <div class="flow-arrow"><svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><line x1="0" y1="6" x2="18" y2="6" stroke="var(--line-strong)" stroke-width="2"/><path d="M18 1 L26 6 L18 11 Z" fill="var(--line-strong)"/></svg></div>
+      <div class="flow-box"><b>戸田の名前が出る</b>不起訴になったものの、町にいられなくなり町を出た</div>
+      <div class="flow-arrow"><svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><line x1="0" y1="6" x2="18" y2="6" stroke="var(--accent)" stroke-width="2"/><path d="M18 1 L26 6 L18 11 Z" fill="var(--accent)"/></svg></div>
+      <div class="flow-box end"><b>訂正は出ないまま</b>2028年へ。検証連載「訂正」第1回が、ここに届く</div>
+    </div>
+
+    <p style="font-size:12.5px;color:var(--ink-2);margin:14px 0 0;">補足 ― 詳報は支局版にのみ掲載。陽が最初から調べていない理由は資料の範囲（渡されたのは本紙版と消防記録だけ）で説明済みで、誰の落ち度にもしない。戸田の消息（2026年に病死）は第7〜8章まで出さない。</p>
+
+    <h3 style="font-family:'Noto Serif JP',serif;font-size:16px;margin:22px 0 0;">第8章 ― 訂正記事の軸の選択</h3>
+    <p style="font-size:13px;color:var(--ink-2);margin:4px 0 0;">真実は全部書く前提で、書き方だけを選ぶ。締めの選択はこの3つのどれに光を当てるか。</p>
+    <div class="axes">
+      <div class="axis"><span class="an">①</span><p><b>戸田の名誉回復</b>誤報で町を追われた人の名を正すことに光を当てる</p></div>
+      <div class="axis"><span class="an">②</span><p><b>故記者の責任</b>裏取りをしなかった篠原克己の記事そのものに向き合う</p></div>
+      <div class="axis"><span class="an">③</span><p><b>裏取り体制の仕組み</b>個人ではなく、誤報を生んだ体制の問題として書く</p></div>
+    </div>
+  </section>
+
+  <!-- ══════════ Checks ══════════ -->
+  <section id="checks">
+    <div class="sec-head">
+      <span class="tag">穴チェック</span>
+      <h2>成立条件の確認済みリスト</h2>
+      <p>設計の穴を先に潰した項目。数値・文言は設計書の固定記録が正。</p>
+    </div>
+    <div class="checks">
+      <div class="check-card">
+        <h3>A ― 現在の事件</h3>
+        <ul>
+          <li>睡眠導入剤は廃案。検出されやすく弱い。酒は大野自身の習慣で通す</li>
+          <li>警察を無能に描かない。捜査継続中で、足りないのは動機と証拠</li>
+          <li>日報の中身は第2章で読ませない。第4章で束の消失を置く</li>
+          <li>締め直しは犯人の合理的行動として説明できる（管理責任の回避）</li>
+        </ul>
+      </div>
+      <div class="check-card">
+        <h3>B ― 2008年の放火と誤報</h3>
+        <ul>
+          <li>詳報は支局版のみ掲載。陽が調べていない理由は資料の範囲で説明済み</li>
+          <li>戸田の消息（2026年病死）は第7〜8章まで出さない</li>
+          <li>赤字入りのコピーは梓に見せない。照合は陽が自分で見るだけ</li>
+          <li>保険の直前増額は置かない。動機は使途（入金→同週の返済）で示す</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    出典 ― 『陽の名で』第1作『署名のない記事』トリック逆算マップ（docs/sequel/work1-trick-map.md）および詳細設計をもとに図解化。数値・文言が食い違う場合は設計書の固定記録が正。<br>
+    図の作法 ― 地の色＋アクセント1色（校正の赤）、影なし・細い線のみ、矢印は直交のみ、結論だけを丸い箱にして形で種類が分かるようにした。
+  </footer>
+</div>
+
+<script>
+(function(){
+  // Chapter filter: highlight nodes whose data-chs includes the chapter
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var nodes = Array.prototype.slice.call(document.querySelectorAll('.node[data-chs]'));
+  var note = document.getElementById('filterNote');
+  var labels = { '1':'第1章','2':'第2章','3':'第3章','4':'第4章','5':'第5章','6':'第6章','7':'第7章','8':'第8章' };
+  function apply(ch){
+    chips.forEach(function(c){ c.setAttribute('aria-pressed', c.getAttribute('data-ch')===ch ? 'true':'false'); });
+    if(ch==='all'){
+      nodes.forEach(function(n){ n.classList.remove('dim'); n.classList.remove('hit'); });
+      note.textContent = '';
+      return;
+    }
+    var count = 0;
+    nodes.forEach(function(n){
+      var list = (n.getAttribute('data-chs')||'').split(' ');
+      var hit = list.indexOf(ch) !== -1;
+      n.classList.toggle('hit', hit);
+      n.classList.toggle('dim', !hit);
+      if(hit) count++;
+    });
+    note.textContent = labels[ch] + ' に関わるノードは ' + count + ' 件です。薄くなったノードはその章では前面に出ません。';
+  }
+  chips.forEach(function(c){
+    c.addEventListener('click', function(){ apply(c.getAttribute('data-ch')); });
+  });
+
+  // Node detail toggles
+  var toggles = Array.prototype.slice.call(document.querySelectorAll('.node-toggle'));
+  toggles.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+      var detail = btn.nextElementSibling;
+      if(detail) detail.classList.toggle('open', !open);
+    });
+  });
+})();
+</script>
+</body>
+</html>
