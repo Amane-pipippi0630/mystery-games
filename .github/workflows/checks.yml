@@ -37,7 +37,7 @@ jobs:
       - name: 道具を入れる
         run: |
           npm install -g typescript@7.0.2
-          pip install playwright==1.63.0 pillow
+          pip install playwright==1.63.0 pillow jsonschema==4.26.0
           python -m playwright install --with-deps chromium
 
       - name: 組み立て（全作品・テスト用シナリオ・作品選択）
