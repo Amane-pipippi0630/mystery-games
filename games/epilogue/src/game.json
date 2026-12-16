@@ -212,7 +212,7 @@
   }
  ],
  "audio": {
-  "base": "../../audio/",
+  "base": "../../assets/audio/",
   "credit": "音楽：OpenTracks（旧DOVA-SYNDROME）。音源の抜き出し・転用・再配布は禁止です。",
   "title": "epilogue_daily",
   "bgm": "epilogue_daily",

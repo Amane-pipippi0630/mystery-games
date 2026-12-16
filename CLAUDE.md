@@ -1,16 +1,16 @@
 このリポジトリは、スマホで遊ぶ推理アドベンチャー「汐見ミステリー」の連作。
-素の JavaScript のエンジン（engine/）が、作品ごとの JSON シナリオ（games/<id>/src/）を動かす。
+素の JavaScript のエンジン（common/engine/）が、作品ごとの JSON シナリオ（games/<id>/src/）を動かす。
 作者はぴっぴ（Amane-pipippi0630）。やり取りは日本語。
 
 ## 共通のルール
 
 - マージは、ぴっぴが「マージして」と書いたときだけ。PR を作ったら止まって待つ
 - games/<id>/index.html と bg/*.webp は組み立ての生成物なので直接編集しない。
-  src を直して tools/build.py で組み立てる
+  src を直して common/tools/build.py で組み立てる
 - 判断が分かれる所（ネタバレの線引き、話の描写を足すかなど）は決めずに、理由をつけて聞く。
   Action 上では対話ができないので、コメントに質問を書いて止まる
-- 検証の手順は docs/verification.md
-- エンジン・道具を変えるときのテストの決まりは docs/testing.md（テストを先に書く、1回壊して確かめる、たまに落ちるテストは報告する など）
+- 検証の手順は docs/spec/verification.md
+- エンジン・道具を変えるときのテストの決まりは docs/spec/testing.md（テストを先に書く、1回壊して確かめる、たまに落ちるテストは報告する など）
 - 不具合が見つかったら、直す前にまず Issue で報告する（本来の仕様・事象・再現手順を最優先に。型は .github/ISSUE_TEMPLATE/bug.md）
 
 ## Action を呼び出す文字列の書き方

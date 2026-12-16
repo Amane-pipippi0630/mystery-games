@@ -129,7 +129,7 @@
   "assistant": "ao",
   "hintTopic": "hint",
   "assistantHint": "蒼「三島さん、{name}さん、まだ何か話してくれそうですよ」",
-  "audio": {"base": "../../audio/", "credit": "音楽：OpenTracks（旧DOVA-SYNDROME）。音源の抜き出し・転用・再配布は禁止です。", "title": "you_title", "bgm": "you_daily", "deduce": "common_deduce", "ending": "you_ending", "step": "wood", "amb": {"minato": "amb_harbor_winter", "deck": "amb_you_sea", "dining": "amb_you_sea", "cabin": "amb_you_ship_night", "engine": "amb_room", "bridge": "amb_harbor_winter", "jimusho": "amb_room", "matsura": "amb_room", "office": "amb_room", "kishi": "amb_harbor_winter"}},
+  "audio": {"base": "../../assets/audio/", "credit": "音楽：OpenTracks（旧DOVA-SYNDROME）。音源の抜き出し・転用・再配布は禁止です。", "title": "you_title", "bgm": "you_daily", "deduce": "common_deduce", "ending": "you_ending", "step": "wood", "amb": {"minato": "amb_harbor_winter", "deck": "amb_you_sea", "dining": "amb_you_sea", "cabin": "amb_you_ship_night", "engine": "amb_room", "bridge": "amb_harbor_winter", "jimusho": "amb_room", "matsura": "amb_room", "office": "amb_room", "kishi": "amb_harbor_winter"}},
   "endings": {
     "end_a": {
       "bg": "you-minato",

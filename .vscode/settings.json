@@ -1,7 +1,7 @@
 {
   "json.schemas": [
-    { "fileMatch": ["games/*/src/game.json", "tests/fixtures/*/src/game.json"], "url": "./schemas/game.schema.json" },
-    { "fileMatch": ["games/*/src/ch*.json", "tests/fixtures/*/src/ch*.json"], "url": "./schemas/chapter.schema.json" },
-    { "fileMatch": ["hub/hub.json"], "url": "./schemas/hub.schema.json" }
+    { "fileMatch": ["games/*/src/game.json", "common/tests/fixtures/*/src/game.json"], "url": "./common/schemas/game.schema.json" },
+    { "fileMatch": ["games/*/src/ch*.json", "common/tests/fixtures/*/src/ch*.json"], "url": "./common/schemas/chapter.schema.json" },
+    { "fileMatch": ["hub/hub.json"], "url": "./common/schemas/hub.schema.json" }
   ]
 }
