@@ -9,7 +9,7 @@
 - 時代は**現代**（2027年1月、真冬）。舞台は東京・墨田区の下町（架空の時雨町）
 - 絵柄は汐見港殺人事件・鴎島館の背景にそろえる：アニメ調の背景美術、やわらかい映画的な光
 - ファイル名は下の「名前」（例：`shop.jpg`）。`games/furiko/src/bg/` に置く（いまは同じ名前の仮の絵がある）
-- 取り込む前に `engine/README.md` の「AIで作った画像の点検」を確かめる
+- 取り込む前に `common/engine/README.md` の「AIで作った画像の点検」を確かめる
 
 **共通部分（すべての指示文の頭につける）**
 > anime style background art for a mystery visual novel, no people, no text, soft cinematic lighting, highly detailed, 16:9

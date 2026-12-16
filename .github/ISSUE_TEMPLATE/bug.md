@@ -1,6 +1,6 @@
 ---
 name: 不具合の報告
-about: 直す前に、まずこの形で報告する（docs/testing.md「不具合が見つかったとき」）
+about: 直す前に、まずこの形で報告する（docs/spec/testing.md「不具合が見つかったとき」）
 labels: bug
 ---
 
@@ -26,5 +26,5 @@ labels: bug
 - [ ] 
 
 ## 規約
-<!-- 守る決まり：docs/testing.md、関係する仕様書 など -->
-- docs/testing.md
+<!-- 守る決まり：docs/spec/testing.md、関係する仕様書 など -->
+- docs/spec/testing.md

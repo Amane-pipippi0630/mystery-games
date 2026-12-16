@@ -235,7 +235,7 @@
   "needLookHint": "蒼「{place}の{name}、まだ見てないですよね」",
   "semiAsk": "蒼「まだ聞けそうな話がありますけど、行きますか？」",
   "audio": {
-    "base": "../../audio/",
+    "base": "../../assets/audio/",
     "credit": "音楽：OpenTracks（旧DOVA-SYNDROME）。音源の抜き出し・転用・再配布は禁止です。",
     "title": "you_title",
     "bgm": "you_daily",

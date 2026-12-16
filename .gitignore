@@ -1,4 +1,4 @@
-tests/fixtures/*/index.html
+common/tests/fixtures/*/index.html
 __pycache__/
 
 # 秘密情報（APIキー・鍵）を入れない。検査は .githooks/pre-commit（説明は .githooks/README.md）
@@ -11,4 +11,4 @@ __pycache__/
 *.p12
 *.pfx
 *.key
-tests/fixtures/*/item/
+common/tests/fixtures/*/item/

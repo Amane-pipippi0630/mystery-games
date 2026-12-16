@@ -1,0 +1,26 @@
+{
+  "//": "置き場所の決まり。リポジトリに入っているファイルは、どれかの place に当てはまらないといけない。点検は common/tools/check_layout.py（PR の自動検証でも回る）。説明は docs/README.md。* は / をまたがない、** はまたぐ",
+  "places": [
+    {"glob": "{index.html,README.md,CLAUDE.md,LICENSE,.gitignore,.gitattributes,.nojekyll}", "what": "リポジトリの入口（作品選択の公開ページ・説明・決まり）"},
+    {"glob": "{.github,.githooks,.vscode,.claude}/**", "what": "GitHub・コミットの検査・エディタ・Claude の設定"},
+    {"glob": "hub/**", "what": "作品選択の元（hub.json・ひな形・サムネイル）"},
+    {"glob": "games/*/{index.html,bg/*.webp}", "what": "作品の公開ページ（組み立ての生成物。直接編集しない）"},
+    {"glob": "games/*/src/{game.json,ch*.json,bg/*.jpg,bg/*.png,item/*}", "what": "作品ごとのシナリオと元の絵"},
+    {"glob": "common/**", "what": "共通：エンジン・道具・テスト・形の定義"},
+    {"glob": "assets/audio/*", "what": "音（全作品で共通）と、その出典・使い方"},
+    {"glob": "docs/README.md", "what": "資料の索引"},
+    {"glob": "docs/spec/**", "what": "仕様書（テストの決まり・検証の手順・部品ごとの仕様書 components/）"},
+    {"glob": "docs/design/**", "what": "設計書"},
+    {"glob": "docs/works/*/**", "what": "作品ごとの資料（シリーズごと：shiomi・you）"},
+    {"glob": "docs/spoilers/*/**", "what": "ネタバレ（真相・トリック・攻略が主の文書）"},
+    {"glob": "docs/art/**", "what": "背景の資料（描き方・描く物リスト・参考画像）"},
+    {"glob": "docs/reports/**", "what": "道具が書き出した報告"},
+    {"glob": "archive/**", "what": "使わなくなったもの"}
+  ],
+  "hints": [
+    {"glob": "games/**/*.md", "say": "作品の攻略・ネタバレは docs/spoilers/<シリーズ>/ へ、作品の資料は docs/works/<シリーズ>/ へ"},
+    {"glob": "docs/*", "say": "docs の直下には置かない。仕様書は docs/spec/、設計書は docs/design/、作品の資料は docs/works/<シリーズ>/、ネタバレは docs/spoilers/<シリーズ>/"},
+    {"glob": "{engine,tools,tests,schemas}/**", "say": "共通の物は common/ の下へ"},
+    {"glob": "audio/**", "say": "音は assets/audio/ へ"}
+  ]
+}

@@ -1,7 +1,8 @@
-# PR のたびに、組み立て・テスト・検証を自動で回す（docs/testing.md「8. いつ全件を回すか」を仕組みで守る）。
+# PR のたびに、組み立て・テスト・検証を自動で回す（docs/spec/testing.md「8. いつ全件を回すか」を仕組みで守る）。
+# 0. 置き場所の点検（common/layout.json）
 # 1. 全作品・テスト用シナリオ・作品選択を組み立て直し、コミットされた生成物と違えば失敗（組み立て忘れ）
-# 2. テスト全件（tests/run.py）
-# 3. この PR で src が変わった作品だけ tools/verify.py（詰み・エラー）
+# 2. テスト全件（common/tests/run.py）
+# 3. この PR で src が変わった作品だけ common/tools/verify.py（詰み・エラー）
 
 name: PR checks
 
@@ -40,30 +41,33 @@ jobs:
           pip install playwright==1.63.0 pillow jsonschema==4.26.0
           python -m playwright install --with-deps chromium
 
+      - name: 置き場所の点検（common/layout.json）
+        run: python3 common/tools/check_layout.py
+
       - name: 組み立て（全作品・テスト用シナリオ・作品選択）
         run: |
-          for g in games/*/; do python3 tools/build.py "$(basename "$g")" > /dev/null; done
-          for f in tests/fixtures/*/; do python3 tools/build.py "$f" > /dev/null; done
-          python3 tools/build_hub.py > /dev/null
+          for g in games/*/; do python3 common/tools/build.py "$(basename "$g")" > /dev/null; done
+          for f in common/tests/fixtures/*/; do python3 common/tools/build.py "$f" > /dev/null; done
+          python3 common/tools/build_hub.py > /dev/null
 
       - name: 組み立て忘れがないか
         run: |
           if [ -n "$(git status --porcelain -- games index.html hub)" ]; then
-            echo "::error::組み立て直すと生成物が変わります。tools/build.py と tools/build_hub.py を実行してコミットしてください"
+            echo "::error::組み立て直すと生成物が変わります。common/tools/build.py と common/tools/build_hub.py を実行してコミットしてください"
             git status --short -- games index.html hub
             exit 1
           fi
 
       - name: テスト全件
-        run: python3 tests/run.py
+        run: python3 common/tests/run.py
 
       - name: 変わった作品の検証（verify.py）
         if: github.event_name == 'pull_request'
         run: |
           base="${{ github.event.pull_request.base.sha }}"
           ids=$(git diff --name-only "$base" HEAD -- 'games/*/src/*' | cut -d/ -f2 | sort -u)
-          if git diff --name-only "$base" HEAD | grep -q '^engine/'; then ids=$(ls games); fi
+          if git diff --name-only "$base" HEAD | grep -q '^common/engine/'; then ids=$(ls games); fi
           if [ -z "$ids" ]; then echo "シナリオ・エンジンの変更なし"; exit 0; fi
           fail=0
-          for g in $ids; do echo "== $g"; python3 tools/verify.py "$g" || fail=1; done
+          for g in $ids; do echo "== $g"; python3 common/tools/verify.py "$g" || fail=1; done
           exit $fail
