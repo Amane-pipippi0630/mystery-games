@@ -25,6 +25,7 @@
 ## 開発
 
 エンジンとシナリオの書き方は [engine/README.md](engine/README.md) にあります。
+AI に作業を任せるときの決まりは [AGENTS.md](AGENTS.md) と [docs/ai-development.md](docs/ai-development.md) にあります。
 
 ```sh
 python3 tools/build.py shiomi-port   # games/shiomi-port/src から index.html を組み立てる

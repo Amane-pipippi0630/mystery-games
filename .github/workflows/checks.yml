@@ -2,6 +2,8 @@
 # 1. 全作品・テスト用シナリオ・作品選択を組み立て直し、コミットされた生成物と違えば失敗（組み立て忘れ）
 # 2. テスト全件（tests/run.py）
 # 3. この PR で src が変わった作品だけ tools/verify.py（詰み・エラー）
+# 別のジョブ（quick）で、追加された行のキー検査・Python の Lint・キー検査のテストを先に回す（数十秒で終わる）。
+# 外部のアクションはコミットハッシュで固定する（更新は Dependabot が PR を出す。.github/dependabot.yml）。
 
 name: PR checks
 
@@ -18,19 +20,46 @@ permissions:
   contents: read
 
 jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: 追加された行にキーがないか（.githooks/pre-commit と同じ検査を PR 全体に）
+        if: github.event_name == 'pull_request'
+        env:
+          SECRET_SCAN_BASE: ${{ github.event.pull_request.base.sha }}
+        run: sh .githooks/pre-commit
+
+      - name: キー検査のテスト
+        run: |
+          git config --global user.email ci@example.com
+          git config --global user.name ci
+          sh tests/secret_scan.sh
+
+      - name: Python の Lint（ruff。規則は ruff.toml）
+        run: |
+          pip install ruff==0.16.9
+          ruff check tools tests
+
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
 

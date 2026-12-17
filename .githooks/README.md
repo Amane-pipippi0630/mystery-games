@@ -17,6 +17,13 @@ Windows（Git for Windows）でも、そのまま動く。確かめるには `gi
 - `.env`（`.env.example` などは除く）・`*.pem`・`*.p12`・`*.pfx`・`id_rsa` などのファイルを止める
 - 止めたときは、ファイル名とキーの先頭6文字だけを表示する（値は表示しない）
 
+## 同じ検査を使う所
+
+- キーの型は `secret-patterns` に1か所でまとめている。型を足すときはここだけ直す
+- 同じ型を、Claude Code のフック（`.claude/hooks/secret-guard.sh`、ファイルに書く前）と CI（PR に追加された行）でも使う
+- CI では `SECRET_SCAN_BASE=<比べる元のコミット> sh .githooks/pre-commit` で、PR 全体の追加行を見る
+- テスト: `sh tests/secret_scan.sh`
+
 ## 注意
 
 - 前からある行は検査しない。開発用のダミー（`appsettings.Development.json` や `.env.example` の `dev-only…`）は対象外

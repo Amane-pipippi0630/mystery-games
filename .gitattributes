@@ -1,2 +1,4 @@
 # フックは Windows でも LF のまま（CRLF になると動かない）
 .githooks/* text eol=lf
+.claude/hooks/* text eol=lf
+tests/*.sh text eol=lf
