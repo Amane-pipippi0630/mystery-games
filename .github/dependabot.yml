@@ -1,0 +1,13 @@
+# GitHub Actions をコミットハッシュで固定しているので、新しい版が出たら Dependabot に PR を出させる。
+# PR は他と同じく、ぴっぴが中身（変更点・リリースノート）を見て「マージして」のときだけマージする。
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci"

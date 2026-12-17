@@ -4,22 +4,31 @@
 # 有効にする（クローンごとに1回）:
 #   git config core.hooksPath .githooks
 #
-# 検査するのは「今回コミットに追加される行」だけ。前からある行は見ない。
+# 検査するのは「今回コミットに追加される行」だけ。前からある行は見ない（SECRET_SCAN_BASE は下を参照）。
 # 誤検知の行は、行のどこかに  secret-scan:allow  と書くと通る（本物のキーには使わないこと）。
 
-pat='AIza[0-9A-Za-z_-]{35}'                                   # Google（Gemini / AI Studio など）
-pat="$pat"'|(^|[^A-Za-z0-9])sk-ant-[A-Za-z0-9_-]{20,}'        # Anthropic
-pat="$pat"'|(^|[^A-Za-z0-9])sk-(proj-)?[A-Za-z0-9_-]{20,}'    # OpenAI など
-pat="$pat"'|gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,}'  # GitHub
-pat="$pat"'|AKIA[0-9A-Z]{16}'                                 # AWS
-pat="$pat"'|xox[abprs]-[A-Za-z0-9-]{10,}'                     # Slack
-pat="$pat"'|-----BEGIN [A-Z ]*PRIVATE KEY-----'               # 秘密鍵
+# キーの型は secret-patterns に置く（Claude Code のフック・CI と同じものを使う）
+top=$(git rev-parse --show-toplevel) || exit 1
+pat=$(grep -vE '^(#|$)' "$top/.githooks/secret-patterns" | paste -sd'|' -)
+if [ -z "$pat" ]; then
+  echo "✋ .githooks/secret-patterns が読めません" >&2
+  exit 1
+fi
+
+# SECRET_SCAN_BASE にコミットを渡すと、そこから HEAD までに追加された行を見る（CI で PR 全体を見るとき）。
+# 渡さなければ、今回コミットに追加される行（ステージした分）を見る。
+if [ -n "$SECRET_SCAN_BASE" ]; then
+  range="$SECRET_SCAN_BASE HEAD"
+else
+  range="--cached"
+fi
 
 found=0
 
 list=$(mktemp) || exit 1
 trap 'rm -f "$list"' EXIT
-git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR > "$list"
+# shellcheck disable=SC2086
+git -c core.quotePath=false diff $range --name-only --diff-filter=ACMR > "$list"
 
 # 1) キーを入れるためのファイルそのものを止める
 while IFS= read -r f; do
@@ -34,7 +43,7 @@ done < "$list"
 
 # 2) 追加される行にキーらしい文字列がないか見る
 while IFS= read -r f; do
-  hits=$(git diff --cached -U0 --no-color -- "$f" \
+  hits=$(git diff $range -U0 --no-color -- "$f" \
     | grep -E '^\+' | grep -vE '^\+\+\+ ' \
     | grep -v 'secret-scan:allow' \
     | grep -oE "$pat" | sed -E 's/^[^A-Za-z-]//')
